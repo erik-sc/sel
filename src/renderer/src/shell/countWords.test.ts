@@ -81,16 +81,16 @@ describe('labels', () => {
   const counts = { words: 1240, characters: 7312, cjkWords: 0, cjkCharacters: 0 }
 
   it('says words and reading time for a page', () => {
-    expect(describePage(counts)).toBe('1,240 words · 6 min read')
-    expect(describePage({ ...counts, words: 1 })).toBe('1 word · 1 min read')
+    expect(describePage(counts)).toBe('1.240 palavras · 6 min de leitura')
+    expect(describePage({ ...counts, words: 1 })).toBe('1 palavra · 1 min de leitura')
     expect(describePage(NO_TEXT)).toBe('')
   })
 
   it('says how much is selected and what the characters are', () => {
-    expect(describeSelection({ ...counts, words: 38 })).toBe('38 words selected')
-    expect(describeSelection({ ...counts, words: 1 })).toBe('1 word selected')
-    expect(describeDetail(counts)).toBe('1,240 words · 7,312 characters')
-    expect(describeDetail({ ...counts, words: 1, characters: 1 })).toBe('1 word · 1 character')
+    expect(describeSelection({ ...counts, words: 38 })).toBe('38 palavras selecionadas')
+    expect(describeSelection({ ...counts, words: 1 })).toBe('1 palavra selecionada')
+    expect(describeDetail(counts)).toBe('1.240 palavras · 7.312 caracteres')
+    expect(describeDetail({ ...counts, words: 1, characters: 1 })).toBe('1 palavra · 1 caractere')
   })
 })
 

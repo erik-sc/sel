@@ -179,24 +179,24 @@ export function readingMinutes(counts: TextCounts): number {
   return Math.max(1, Math.round(minutes))
 }
 
-const number = new Intl.NumberFormat('en-US')
+const number = new Intl.NumberFormat('pt-BR')
 
 function plural(n: number, one: string, many: string): string {
   return `${number.format(n)} ${n === 1 ? one : many}`
 }
 
-/** The readout for a page: "1,240 words · 6 min read"; empty for a page without words. */
+/** The readout for a page: "1.240 palavras · 6 min de leitura"; empty for a page without words. */
 export function describePage(counts: TextCounts): string {
   if (counts.words === 0) return ''
-  return `${plural(counts.words, 'word', 'words')} · ${number.format(readingMinutes(counts))} min read`
+  return `${plural(counts.words, 'palavra', 'palavras')} · ${number.format(readingMinutes(counts))} min de leitura`
 }
 
-/** The readout for a selection: "38 words selected". */
+/** The readout for a selection: "38 palavras selecionadas". */
 export function describeSelection(counts: TextCounts): string {
-  return `${plural(counts.words, 'word', 'words')} selected`
+  return counts.words === 1 ? '1 palavra selecionada' : `${plural(counts.words, 'palavra', 'palavras')} selecionadas`
 }
 
-/** The longer line shown on hover: "1,240 words · 7,312 characters". */
+/** The longer line shown on hover: "1.240 palavras · 7.312 caracteres". */
 export function describeDetail(counts: TextCounts): string {
-  return `${plural(counts.words, 'word', 'words')} · ${plural(counts.characters, 'character', 'characters')}`
+  return `${plural(counts.words, 'palavra', 'palavras')} · ${plural(counts.characters, 'caractere', 'caracteres')}`
 }

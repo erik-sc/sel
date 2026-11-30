@@ -48,15 +48,15 @@ export function registerTasksIpc({ repo }: { repo: Repository }): { handlers: Ha
     'tasks:importTodoist': async (_args, event): Promise<TodoistImportResult> => {
       const win = BrowserWindow.fromWebContents(event.sender)
       const options = {
-        title: 'Import from Todoist',
+        title: 'Importar do Todoist',
         properties: ['openFile' as const, 'multiSelections' as const],
-        filters: [{ name: 'Todoist export (CSV)', extensions: ['csv'] }]
+        filters: [{ name: 'Exportação do Todoist (CSV)', extensions: ['csv'] }]
       }
       const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
       if (result.canceled || !result.filePaths.length) return { imported: false, tasks: 0, projects: [], skipped: 0 }
       const files: { name: string; text: string }[] = []
       for (const file of result.filePaths.slice(0, 50)) {
-        const bytes = await readFileCapped(file, TODOIST_LIMITS.file, 'That file is too large to be a Todoist export.')
+        const bytes = await readFileCapped(file, TODOIST_LIMITS.file, 'Esse arquivo é grande demais para ser uma exportação do Todoist.')
         files.push({ name: basename(file), text: bytes.toString('utf8') })
       }
       return importTodoistFiles(repo, files)
