@@ -1,3 +1,4 @@
+/// <reference types="node" />
 // Date values with a time of day (`YYYY-MM-DDTHH:mm`) and the `date_is` filter, which
 // reads "today" from the clock. The time zone is pinned so the clock tests are exact.
 process.env.TZ = 'America/Sao_Paulo'

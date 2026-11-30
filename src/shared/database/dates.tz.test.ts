@@ -1,3 +1,4 @@
+/// <reference types="node" />
 // Date handling under a negative-UTC-offset timezone with historical DST transitions
 // at local midnight (America/Sao_Paulo). Runs in its own file because the timezone is
 // process-wide state.

@@ -1,7 +1,7 @@
 // Settings → General → Updates. Part of the settings window's chunk.
 import { useEffect, useState } from 'react'
 import { UPDATES_CHECK_KEY, UPDATES_PREVIEW_KEY } from '@shared/updates'
-import { Segmented } from '@/appearance/controls'
+import { Segmented } from '@/ui/controls'
 import { Button } from '@/ui/Button'
 import { notifyError } from '@/ui/toast'
 import { nextAction, statusLine } from './labels'

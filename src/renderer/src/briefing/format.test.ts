@@ -1,3 +1,4 @@
+/// <reference types="node" />
 process.env.TZ = 'America/Sao_Paulo'
 
 import { describe, expect, it } from 'vitest'

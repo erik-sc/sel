@@ -1,16 +1,10 @@
-import { mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { monitorEventLoopDelay } from 'node:perf_hooks'
-import { DatabaseSync } from 'node:sqlite'
-import { Worker } from 'node:worker_threads'
 import { describe, expect, it, vi } from 'vitest'
 import { pageLink } from '../../shared/pageLink'
 import type { Op } from '../../shared/types'
-import { type DatabaseCheck, inspectDatabase, takeBackup, takeBackupApart } from '../data/backups'
 import { bareRemote, device, GIT } from '../sync/harness'
 import type { Repository, TreeInput } from './repository'
-import { openTestDatabase, openTestRepository } from './testing'
+import { openTestRepository } from './testing'
 
 /**
  * Repository benchmark on a 50k-block workspace. Skipped unless SEL_BENCH=1:
@@ -118,33 +112,6 @@ function count(repo: Repository, id: string): number {
   let n = 0
   for (const b of repo.getTree(id)) n += b.id !== id && (b.type === 'page' || b.type === 'database') ? count(repo, b.id) : 1
   return n
-}
-
-/**
- * copyAndCheck's statements (data/backups.ts) in a worker thread on node:sqlite: what the
- * utility process of the app does, where a plain test can run it.
- */
-function inWorker(file: string, partial: string): Promise<DatabaseCheck> {
-  const code = `
-    const { parentPort, workerData } = require('node:worker_threads')
-    const { DatabaseSync } = require('node:sqlite')
-    const src = new DatabaseSync(workerData.file, { readOnly: true })
-    src.prepare('VACUUM INTO ?').run(workerData.partial)
-    src.close()
-    const copy = new DatabaseSync(workerData.partial, { readOnly: true })
-    const check = copy.prepare('PRAGMA quick_check').all()
-    const row = copy.prepare("SELECT COUNT(*) AS pages FROM blocks WHERE type IN ('page', 'database') AND trashed_at IS NULL").get()
-    copy.close()
-    parentPort.postMessage(check.length === 1 && check[0].quick_check === 'ok' ? { ok: true, pages: Number(row.pages), lastEdit: null } : { ok: false, problem: 'damaged' })
-  `
-  return new Promise((resolve, reject) => {
-    const worker = new Worker(code, { eval: true, workerData: { file, partial } })
-    worker.once('message', (check: DatabaseCheck) => {
-      resolve(check)
-      void worker.terminate()
-    })
-    worker.once('error', reject)
-  })
 }
 
 function print(rows: [string, string][], width = 48): void {
@@ -408,83 +375,4 @@ describe.skipIf(!enabled)('benchmark (SEL_BENCH=1)', () => {
     },
     600_000
   )
-
-  /**
-   * The daily backup (`VACUUM INTO` + `quick_check` + a count) on a database file of about
-   * 200 MB: whether it may stay in the main process (decision 5 of release 0.7.0: move it to a
-   * utilityProcess only above ~300 ms).
-   */
-  it('takeBackup on a 200 MB database', async () => {
-    const dir = mkdtempSync(join(process.env['SEL_BENCH_DIR'] ?? tmpdir(), 'sel-bench-'))
-    try {
-      const file = join(dir, 'sel.db')
-      const { repo, db } = openTestDatabase(file)
-      const target = 200 * 1024 * 1024
-      let pages = 0
-      const started = performance.now()
-      while (repo.byteSize() < target) repo.createTree(page(`Filler ${pages++}`, 2000, 0), null)
-      const built = performance.now() - started
-      // The app checkpoints as it goes: the copy reads the main file, not a long WAL.
-      db.exec('PRAGMA wal_checkpoint(TRUNCATE)')
-      const open = (f: string): DatabaseSync => new DatabaseSync(f, { readOnly: true })
-      const out = join(dir, 'backups')
-      const backup: number[] = []
-      const copy: number[] = []
-      const check: number[] = []
-      let size = 0
-      for (let i = 0; i < 3; i++) {
-        let start = performance.now()
-        const made = takeBackup({ source: repo, dir: out, kind: 'manual', now: Date.UTC(2026, 0, 1 + i * 30), open })
-        backup.push(performance.now() - start)
-        size = made.size
-        start = performance.now()
-        expect(inspectDatabase(open, made.path).ok).toBe(true)
-        check.push(performance.now() - start)
-        rmSync(made.path)
-        const plain = join(dir, `copy-${i}.db`)
-        start = performance.now()
-        repo.copyTo(plain)
-        copy.push(performance.now() - start)
-        rmSync(plain)
-      }
-      // The app makes it apart (takeBackupApart + a utility process running copyAndCheck): here a
-      // worker thread runs the same statements on node:sqlite, and what is timed is how long the
-      // main thread was held up meanwhile.
-      const apart: number[] = []
-      const held: number[] = []
-      for (let i = 0; i < 3; i++) {
-        const loop = monitorEventLoopDelay({ resolution: 1 })
-        loop.enable()
-        const start = performance.now()
-        const made = await takeBackupApart({
-          source: repo,
-          file,
-          dir: out,
-          kind: 'manual',
-          now: Date.UTC(2026, 6, 1 + i * 30),
-          work: (from, partial) => inWorker(from, partial)
-        })
-        apart.push(performance.now() - start)
-        await settle()
-        loop.disable()
-        held.push(loop.max / 1e6)
-        rmSync(made.path)
-      }
-      const bytes = repo.byteSize()
-      repo.close()
-      print(
-        [
-          ['database', `${(bytes / 1024 / 1024).toFixed(0)} MB (${pages} pages of 2k blocks, built in ${(built / 1000).toFixed(1)} s)`],
-          ['takeBackup in the main thread (median of 3)', `${median(backup).toFixed(0)} ms (backup ${(size / 1024 / 1024).toFixed(0)} MB)`],
-          ['  VACUUM INTO alone (median of 3)', `${median(copy).toFixed(0)} ms`],
-          ['  the check alone: quick_check + count (median of 3)', `${median(check).toFixed(0)} ms`],
-          ['takeBackupApart, copy and check in a worker (median of 3)', `${median(apart).toFixed(0)} ms`],
-          ['  longest the main thread was held up (median of 3)', `${median(held).toFixed(1)} ms`]
-        ],
-        60
-      )
-    } finally {
-      rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
-    }
-  }, 600_000)
 })

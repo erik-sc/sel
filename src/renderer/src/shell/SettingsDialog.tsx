@@ -1,6 +1,6 @@
 // The settings window itself. Loaded on demand through SettingsModal.tsx.
 import { Suspense, useEffect, useState } from 'react'
-import '@/appearance/appearance.css'
+import './settings.css'
 import { takeSettingsSection } from '@/briefing/route'
 import { setSettingsOpen, useUi } from '@/store/ui'
 import { IconButton } from '@/ui/Button'

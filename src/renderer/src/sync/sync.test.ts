@@ -195,7 +195,7 @@ describe('store', () => {
     expect(messages()).toEqual([])
   })
 
-  it('hands a synced appearance to the appearance engine of every window', async () => {
+  it('applies nothing for a synced appearance (1.0.0 has no appearance settings)', async () => {
     const posted: unknown[] = []
     ;(globalThis as { BroadcastChannel?: unknown }).BroadcastChannel = class {
       constructor(readonly name: string) {}
@@ -205,11 +205,9 @@ describe('store', () => {
       close(): void {}
     }
     await store.initSync()
-    const data = { version: 1, light: { '--accent': '#ff0000' }, dark: {}, shared: {}, customCss: '', presetId: null }
-    api.app.getSetting.mockResolvedValue(data)
     emit(status({ activity: [activity({ at: 4000, received: 0, appearance: true })] }))
     await new Promise((resolve) => setTimeout(resolve, 0))
-    expect(posted).toEqual([{ channel: 'appearance', message: { type: 'appearance', version: 1, data } }])
+    expect(posted).toEqual([])
     delete (globalThis as { BroadcastChannel?: unknown }).BroadcastChannel
   })
 })

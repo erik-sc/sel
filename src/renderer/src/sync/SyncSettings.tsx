@@ -2,7 +2,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent, JSX } from 'react'
 import { SYNC_LIMITS, type SyncError, type SyncMode, type SyncSetup, type SyncStatus } from '@shared/sync'
-import { Segmented } from '@/appearance/controls'
+import { Segmented } from '@/ui/controls'
 import { Button } from '@/ui/Button'
 import { notifyError, toast } from '@/ui/toast'
 import { SyncAlert, SyncBusy, SyncDone, SyncOff, SyncPending } from './icons'

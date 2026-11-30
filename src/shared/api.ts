@@ -4,7 +4,6 @@ import { TASKS_INVOKE, type TasksApi } from './tasks/api'
 import type { MenuCommand } from './commands'
 import type { InvokeChannels } from './ipc'
 import { MCP_INVOKE, type McpApi } from './mcp'
-import { DATA_INVOKE, type DataApi } from './data'
 import { TRANSFER_INVOKE, type TransferApi } from './transfer'
 import type { Block, ChangeEvent, CreateBlockInput, DatabaseLocation, Op, SearchResult, Theme, UpdateBlockInput } from './types'
 import { UPDATES_INVOKE, type UpdatesApi } from './updates'
@@ -103,12 +102,6 @@ export interface Api {
    * See shared/briefing.ts. A calendar's address goes in once and never comes back.
    */
   briefing: BriefingApi
-
-  /**
-   * Backups of the database kept on this computer, restoring one, and the whole workspace as
-   * Markdown files. Files are chosen in native dialogs; no path crosses over. See shared/data.ts.
-   */
-  data: DataApi
 
   /**
    * Importing a Notion export or an Obsidian vault (shown first, made under one page), and the
@@ -254,7 +247,6 @@ export const INVOKE = {
 
   ...SYNC_INVOKE,
   ...BRIEFING_INVOKE,
-  ...DATA_INVOKE,
   ...TRANSFER_INVOKE,
   ...TASKS_INVOKE,
   ...UPDATES_INVOKE,

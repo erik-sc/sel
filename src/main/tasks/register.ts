@@ -32,7 +32,7 @@ export function registerTasksIpc({ repo }: { repo: Repository }): { handlers: Ha
     registered = null
     if (setting.enabled) {
       try {
-        if (globalShortcut.register(setting.accelerator, () => openQuickAddWindow(repo))) registered = setting.accelerator
+        if (globalShortcut.register(setting.accelerator, () => openQuickAddWindow())) registered = setting.accelerator
       } catch (err) {
         console.error('[main] could not register the quick-add shortcut', err)
       }

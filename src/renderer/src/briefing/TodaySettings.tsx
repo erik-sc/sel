@@ -11,7 +11,7 @@ import {
   type CalendarTestResult,
   type OpenOnLaunch
 } from '@shared/briefing'
-import { ConfirmButton, Segmented } from '@/appearance/controls'
+import { ConfirmButton, Segmented } from '@/ui/controls'
 import { openSyncSettings, useSync } from '@/sync/store'
 import { Button } from '@/ui/Button'
 import { notifyError } from '@/ui/toast'

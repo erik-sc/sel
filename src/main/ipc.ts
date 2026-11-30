@@ -42,7 +42,7 @@ function applyTheme(repo: Repository, theme: unknown): void {
 
 /** What the app's lifecycle needs from sync (see ./sync), without loading it. */
 export interface SyncHooks {
-  /** Starts what waits for the first window: the daily backup, and sync's timers when this device is connected to a repository. */
+  /** Starts what waits for the first window: sync's timers when this device is connected to a repository. */
   start(): void
   /** A last upload on the way out, bounded to a few seconds; null when there is nothing to wait for. */
   beforeQuit(): Promise<void> | null

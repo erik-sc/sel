@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { JSX } from 'react'
 import { MCP_ENABLED_KEY, type McpStatus } from '@shared/mcp'
-import { Segmented } from '@/appearance/controls'
+import { Segmented } from '@/ui/controls'
 import { Advanced } from '@/ui/Advanced'
 import { Button } from '@/ui/Button'
 import { notifyError, toast } from '@/ui/toast'

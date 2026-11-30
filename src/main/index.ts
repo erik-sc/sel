@@ -1,10 +1,9 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, dialog, nativeTheme, screen, session, shell, type Session } from 'electron'
 import { isQuickAddUrl } from './tasks/window'
-import { APPEARANCE_KEY, windowBackground } from './background'
+import { windowBackground } from './background'
 import { DEFAULT_SIZE, fitBounds, MIN_SIZE, type SavedBounds } from './bounds'
 import { keepZoomIn, restoreZoom } from './zoom'
-import { applyStagedRestore } from './data/backups'
 import { openDatabase, type Repository } from './db'
 import { isValidId } from './db/blocks'
 import { ensureTasksDatabase } from './db/tasks'
@@ -107,7 +106,7 @@ function createWindow(pageId?: string): BrowserWindow {
     show: false,
     title: 'sel',
     // What the OS paints until the page has: the wallpaper base of the theme about to render.
-    backgroundColor: windowBackground(repo?.getSetting(APPEARANCE_KEY), nativeTheme.shouldUseDarkColors),
+    backgroundColor: windowBackground(nativeTheme.shouldUseDarkColors),
     // The renderer draws its own title bar and window controls.
     frame: isMac,
     titleBarStyle: isMac ? 'hiddenInset' : 'hidden',
@@ -302,12 +301,6 @@ function scheduleHistoryMaintenance(store: Repository): void {
  */
 function openStore(): Repository | null {
   const userData = app.getPath('userData')
-  try {
-    // A backup chosen in Settings → Data takes the database's place before it is opened.
-    if (applyStagedRestore(userData)) mark('backup put in place')
-  } catch (err) {
-    console.error('[main] could not put the chosen backup in place', err)
-  }
   if (copyBeforeOne(userData, DB_FILE)) mark('copy before 1.0.0 kept')
   try {
     const opened = openDatabase(join(userData, DB_FILE))
@@ -326,15 +319,11 @@ function openStore(): Repository | null {
   }
 }
 
-/** The database did not open: say why, and offer a backup when it is damaged (./data/startup.ts). */
+/** The database did not open: say why and where the file is, then quit (./data/startup.ts). */
 function recoverStore(): void {
   import('./data/startup')
     .then(({ recoverDatabase }) => recoverDatabase(openError, app.getPath('userData')))
-    .then((store) => {
-      if (!store) return app.exit(1)
-      repo = store
-      start(store)
-    })
+    .then(() => app.exit(1))
     .catch((err: unknown) => {
       console.error('[main] could not recover the database', err)
       dialog.showErrorBox('sel could not open its database', err instanceof Error ? err.message : String(err))

@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useId, useState } from 'react'
 import type { JSX } from 'react'
 import type { RemoteConfig, RemoteStatus } from '@shared/mcp'
-import { Segmented } from '@/appearance/controls'
+import { Segmented } from '@/ui/controls'
 import { Button } from '@/ui/Button'
 import { phoneLine } from './phone'
 

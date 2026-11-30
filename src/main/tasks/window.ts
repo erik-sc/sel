@@ -1,7 +1,6 @@
 import { app, BrowserWindow, nativeTheme, screen } from 'electron'
 import { join } from 'node:path'
-import { APPEARANCE_KEY, windowBackground } from '../background'
-import type { Repository } from '../db/repository'
+import { windowBackground } from '../background'
 import { DEV_URL, RENDERER_FILE } from '../security'
 
 /**
@@ -23,7 +22,7 @@ const SIZE = { width: 620, height: 260 }
 
 let current: BrowserWindow | null = null
 
-export function openQuickAddWindow(repo: Repository): void {
+export function openQuickAddWindow(): void {
   if (current && !current.isDestroyed()) {
     current.show()
     current.focus()
@@ -45,7 +44,7 @@ export function openQuickAddWindow(repo: Repository): void {
     alwaysOnTop: true,
     skipTaskbar: true,
     title: 'Add a task',
-    backgroundColor: windowBackground(repo.getSetting(APPEARANCE_KEY), nativeTheme.shouldUseDarkColors),
+    backgroundColor: windowBackground(nativeTheme.shouldUseDarkColors),
     autoHideMenuBar: true,
     // The same sandboxed renderer as the app's windows (see createWindow in ../index.ts).
     webPreferences: {

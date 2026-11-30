@@ -1,14 +1,12 @@
 /*
- * Design tokens — the ONLY place raw style values live. Every token here is
- * user-editable in Settings → Appearance (see src/renderer/src/appearance/schema.ts,
- * which must list exactly the same token names; a unit test enforces it).
+ * Design tokens — the ONLY place raw style values live. Since 1.0.0 they are not
+ * user-editable (the Appearance settings and their presets were removed).
  * Theme is selected with <html data-theme="light|dark">.
  *
  * Default look: "Zen" — one quiet material. Warm paper in light, soft charcoal in dark; the
  * sidebar is the ground itself and the page is a sheet lying on it, told apart by a faint
  * tone shift instead of borders, blur and shadows. Ink text, a single indigo accent, earthy
- * tag colours, serif titles. The "Glass" presets (appearance/presets.ts) restore the frosted
- * look by overriding these values; the mechanism below serves both.
+ * tag colours, serif titles.
  *
  * Two kinds of surface, both in global.css:
  *   .glass        the shell panels (sidebar, content sheet). They sit directly on the wallpaper,

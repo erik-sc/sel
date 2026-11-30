@@ -1,3 +1,4 @@
+/// <reference types="node" />
 /**
  * Renderer benchmark: one cell edit in a database of 5,000 rows. Skipped unless SEL_BENCH=1:
  *

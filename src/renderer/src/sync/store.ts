@@ -15,10 +15,6 @@ interface SyncState {
 
 export const useSync = create<SyncState>(() => ({ status: emptySyncStatus(), loaded: false }))
 
-/** The appearance engine listens on this channel for overrides changed in another window. */
-const APPEARANCE_CHANNEL = 'appearance'
-const APPEARANCE_KEY = 'appearance'
-
 /** The newest activity entry this window has already told the user about. */
 let seenActivity = 0
 /** The problem already announced: one notification per problem, then only the quiet indicator. */
@@ -30,25 +26,11 @@ export function openSyncSettings(): void {
   setSettingsOpen(true)
 }
 
-/**
- * The synced appearance replaced the local one in the settings: hands it to the appearance
- * engine of every window the way another window's edit reaches it (it sanitises what it gets).
- */
-async function adoptAppearance(): Promise<void> {
-  if (typeof BroadcastChannel === 'undefined') return
-  const data = await window.api.app.getSetting<unknown>(APPEARANCE_KEY)
-  if (data === null || typeof data !== 'object') return
-  const channel = new BroadcastChannel(APPEARANCE_CHANNEL)
-  channel.postMessage({ type: 'appearance', version: 1, data })
-  channel.close()
-}
-
 function announce(status: SyncStatus, entry: SyncActivity | undefined): void {
   if (entry && entry.at > seenActivity) {
     if (entry.conflicts.length) {
       toast(conflictMessage(entry), { duration: 12_000 })
     }
-    if (entry.appearance) void adoptAppearance().catch((error) => console.error('could not apply the synced appearance', error))
   }
   const problem = status.state === 'syncing' ? announced : (status.lastError?.code ?? null)
   if (problem && problem !== announced && status.lastError) {

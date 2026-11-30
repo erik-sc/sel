@@ -1,7 +1,7 @@
 // The General section of Settings: the theme, pages, data, updates and what sel is.
 import { useState } from 'react'
 import type { Theme } from '@shared/types'
-import { Segmented } from '@/appearance/controls'
+import { Segmented } from '@/ui/controls'
 import { HomeSettingsRows } from '@/home/HomeSettings'
 import { setSettingsOpen, setTheme, setWordCount, useUi } from '@/store/ui'
 import { Button } from '@/ui/Button'

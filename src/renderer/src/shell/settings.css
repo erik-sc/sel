@@ -1,5 +1,6 @@
 /*
- * Settings window (two-pane layout, `settings2-*`) and the appearance editor (`ap-*`).
+ * Settings window (two-pane layout, `settings2-*`) and its rows and groups (`ap-*`, a name kept
+ * from the appearance editor, removed in 1.0.0; its own rules go with the re-skin of stage 2).
  * Built from the tokens in styles/tokens.css. The only raw lengths are the preferred size of
  * the settings window below and the breakpoints of the media queries, which cannot use
  * custom properties.
