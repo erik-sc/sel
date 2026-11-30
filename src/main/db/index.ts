@@ -1,4 +1,5 @@
 import Database from 'better-sqlite3'
+import { dropRemovedSettings } from '../data/removedSettings'
 import { Repository } from './repository'
 
 export { Repository } from './repository'
@@ -12,7 +13,14 @@ export type { SqlDriver, SqlStatement } from './driver'
 export function openDatabase(file: string): Repository {
   const db = new Database(file)
   try {
-    return new Repository(db)
+    const repo = new Repository(db)
+    try {
+      // The settings of the features 1.0.0 removed (../data/removedSettings.ts).
+      dropRemovedSettings(db)
+    } catch (err) {
+      console.error('[db] could not drop the settings of removed features', err)
+    }
+    return repo
   } catch (err) {
     db.close()
     throw err
