@@ -12,7 +12,7 @@ import { readTheme, registerIpc, type SyncHooks } from './ipc'
 import { adoptLegacyProfile, DB_FILE } from './legacy'
 import { copyBeforeOne } from './data/beforeOne'
 import { revealFinance } from './data/financeLegacy'
-import { ensureBudgetSum, ensureFinanceNote, ensureTasksNote } from './data/notepad'
+import { ensureBudgetSum, ensureFinanceNote, ensureTasksNote, repairTasksHome } from './data/notepad'
 import { startsHidden, startStayRunning, type StayRunning } from './stayRunning'
 import { LOGS_DIR, startLog } from './log'
 import { attachShortcuts, buildMenu } from './menu'
@@ -365,6 +365,13 @@ async function seedWorkspace(store: Repository): Promise<void> {
     if (ensureTasksNote(store)) mark('Tarefas note made')
   } catch (err) {
     console.error('[main] could not make the Tarefas note', err)
+  }
+  // Every start: the Tasks database is never left in the trash or inside a database (an older
+  // version on another device could put it there through sync).
+  try {
+    if (repairTasksHome(store)) mark('Tasks database brought back to a live note')
+  } catch (err) {
+    console.error('[main] could not bring the Tasks database back', err)
   }
   try {
     if (ensureFinanceNote(store)) mark('Finanças note made')

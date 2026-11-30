@@ -130,6 +130,82 @@ describe('built-in databases', () => {
     expect(made.props.system).toBeUndefined()
   })
 
+  it('survive a bullet that held their note being deleted and the trash being emptied', () => {
+    const outer = page('Outer')
+    const bullet = repo.create({ type: 'bulleted_list', parentId: outer.id, props: { title: [['item']] } })
+    const note = page('Tarefas', bullet.id)
+    const db = tasks()
+    const row = repo.create({ type: 'page', parentId: db.id, props: { title: [['Buy milk']] } })
+    repo.move(db.id, note.id)
+    repo.delete(bullet.id)
+    // The note goes to the trash; the built-in database goes out to the nearest live page first.
+    expect(repo.get(note.id)?.trashedAt).not.toBeNull()
+    expect(repo.get(db.id)?.trashedAt).toBeNull()
+    expect(repo.get(db.id)?.parentId).toBe(outer.id)
+    repo.deleteForever(note.id)
+    expect(repo.get(db.id)).not.toBeNull()
+    expect(repo.get(row.id)).not.toBeNull()
+  })
+
+  it('survive delete forever of a trashed note that still holds them', () => {
+    const note = page('Tarefas')
+    const db = tasks()
+    repo.move(db.id, note.id)
+    // As a 0.15 device or an older bug could leave it: the note in the trash, the database inside.
+    repo.applySync({ put: [{ ...(repo.get(note.id) as Block), trashedAt: 1 }], remove: [], snapshots: [], foreign: [], resetPages: [], settings: {} })
+    expect(repo.get(note.id)?.trashedAt).not.toBeNull()
+    repo.deleteForever(note.id)
+    expect(repo.get(note.id)).toBeNull()
+    const after = repo.get(db.id)
+    expect(after?.trashedAt).toBeNull()
+    expect(after?.parentId).toBeNull()
+  })
+
+  it('go to the nearest live page when the note that holds them sits under a bullet', () => {
+    const outer = page('Outer')
+    const bullet = repo.create({ type: 'bulleted_list', parentId: outer.id, props: { title: [['item']] } })
+    const note = page('Tarefas', bullet.id)
+    const db = tasks()
+    repo.move(db.id, note.id)
+    repo.delete(note.id)
+    expect(repo.get(db.id)?.parentId).toBe(outer.id)
+  })
+
+  it('cannot be carried into a database by moving the note that holds them', () => {
+    const note = page('Tarefas')
+    const db = tasks()
+    repo.move(db.id, note.id)
+    const table = repo.create({ type: 'database', parentId: null, props: { title: [['Table']] } })
+    expect(() => repo.move(note.id, table.id)).toThrow(/root or in a page/)
+    const row = repo.create({ type: 'page', parentId: table.id, props: { title: [['Row']] } })
+    expect(() => repo.move(note.id, row.id)).toThrow(/root or in a page/)
+    expect(repo.get(note.id)?.parentId).toBeNull()
+    // Elsewhere it moves as before.
+    const other = page('Other')
+    repo.move(note.id, other.id)
+    expect(repo.get(note.id)?.parentId).toBe(other.id)
+    const bullet = repo.create({ type: 'bulleted_list', parentId: other.id, props: { title: [['item']] } })
+    repo.move(note.id, bullet.id)
+    expect(repo.get(note.id)?.parentId).toBe(bullet.id)
+  })
+
+  it('are put back at a live home at start when they ended up in the trash or in a database', () => {
+    const outer = page('Outer')
+    const note = page('Tarefas', outer.id)
+    const db = tasks()
+    repo.move(db.id, note.id)
+    repo.applySync({ put: [{ ...(repo.get(note.id) as Block), trashedAt: 1 }], remove: [], snapshots: [], foreign: [], resetPages: [], settings: {} })
+    expect(repo.rehomeSystem(db.id)).toBe(true)
+    expect(repo.get(db.id)?.parentId).toBe(outer.id)
+    expect(repo.rehomeSystem(db.id)).toBe(false)
+    const table = repo.create({ type: 'database', parentId: null, props: { title: [['Table']] } })
+    const row = repo.create({ type: 'page', parentId: table.id, props: { title: [['Row']] } })
+    repo.applySync({ put: [{ ...(repo.get(db.id) as Block), parentId: row.id }], remove: [], snapshots: [], foreign: [], resetPages: [], settings: {} })
+    expect(repo.rehomeSystem(db.id)).toBe(true)
+    expect(repo.get(db.id)?.parentId).toBeNull()
+    expect(repo.listRoot().some((b) => b.id === db.id)).toBe(true)
+  })
+
   it('leave their rows free to come and go', () => {
     const db = tasks()
     const row = repo.create({ type: 'page', parentId: db.id, props: { title: [['Buy milk']] } })

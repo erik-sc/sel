@@ -358,12 +358,69 @@ export class Repository {
    * that is neither a row of a database nor in the trash ("Tarefas" holds the Tasks database).
    */
   private checkSystemHome(parentId: string | null): void {
-    if (parentId === null) return
+    if (!this.isSystemHome(parentId)) throw new Error('A built-in database lives at the workspace root or in a page')
+  }
+
+  /**
+   * True when a built-in database may live in `parentId`: the root, or a page that is neither in
+   * a database (a row, or anything below one) nor in the trash, nor below a page that is.
+   */
+  private isSystemHome(parentId: string | null): boolean {
+    if (parentId === null) return true
     const parent = this.head(parentId)
-    const parentOfParent = parent?.parent_id ? this.head(parent.parent_id) : undefined
-    if (!parent || parent.type !== 'page' || parent.trashed_at != null || parentOfParent?.type === 'database') {
-      throw new Error('A built-in database lives at the workspace root or in a page')
+    if (!parent || parent.type !== 'page') return false
+    return this.chainIsLive(parentId)
+  }
+
+  /** True when neither `id` nor any block above it is a database or in the trash. */
+  private chainIsLive(id: string): boolean {
+    const seen = new Set<string>()
+    let cur: string | null = id
+    while (cur !== null && !seen.has(cur)) {
+      seen.add(cur)
+      const h = this.head(cur)
+      if (!h || h.type === 'database' || h.trashed_at != null) return false
+      cur = h.parent_id
     }
+    return cur === null
+  }
+
+  /** Where a built-in database below `id` goes when `id` leaves: the nearest page above it that may hold one, or the root. */
+  private systemRefuge(id: string): string | null {
+    const seen = new Set<string>([id])
+    let cur: string | null = this.head(id)?.parent_id ?? null
+    while (cur !== null && !seen.has(cur)) {
+      seen.add(cur)
+      if (this.isSystemHome(cur)) return cur
+      cur = this.head(cur)?.parent_id ?? null
+    }
+    return null
+  }
+
+  /**
+   * Moves every live built-in database below `id` out, to the nearest page above `id` that may
+   * hold one (or the root), placed after `id`. Runs before `id` goes to the trash or away for good.
+   */
+  private rescueSystems(id: string): void {
+    const below = this.systemBelow(id)
+    if (!below.length) return
+    const refuge = this.systemRefuge(id)
+    for (const system of below) this.moveOne(system, refuge, id)
+  }
+
+  /**
+   * Start-up repair (1.0.0): a built-in database found in the trash (a note above it trashed) or
+   * inside a database moves out to the nearest live page above it, or the root. True when it moved.
+   */
+  rehomeSystem(id: string): boolean {
+    assertId(id)
+    return this.write(() => {
+      const b = this.head(id)
+      if (!b || b.trashed_at != null || !isPageLike(b.type) || this.systemOf(b.rid) === null) return false
+      if (this.isSystemHome(b.parent_id)) return false
+      this.moveOne(id, this.systemRefuge(id))
+      return true
+    })
   }
 
   /**
@@ -848,8 +905,14 @@ export class Repository {
     const b = this.head(id)
     if (!b) throw new Error(`Block not found: ${id}`)
     if (b.trashed_at != null) throw new Error('Cannot move a block that is in the trash')
-    // A built-in database moves among the root pages and into notes, never into a row or the trash.
-    if (isPageLike(b.type) && this.systemOf(b.rid) !== null) this.checkSystemHome(parentId)
+    // A built-in database moves among the root pages and into notes, never into a row or the trash,
+    // and neither does a note that holds one.
+    if (isPageLike(b.type)) {
+      if (this.systemOf(b.rid) !== null) this.checkSystemHome(parentId)
+      else if (parentId !== null && this.systemBelow(id).length > 0 && !this.chainIsLive(parentId)) {
+        throw new Error('A built-in database lives at the workspace root or in a page')
+      }
+    }
     if (parentId === null) {
       if (!isPageLike(b.type)) throw new Error('Only pages and databases can live at the workspace root')
     } else {
@@ -889,8 +952,8 @@ export class Repository {
     if (isPageLike(b.type)) this.assertNotSystem(b, 'deleted')
     // A linked view holds no data: it is removed like an ordinary block, and its source is not touched.
     if (isPageLike(b.type) && !this.isLinked(b) && b.trashed_at == null) {
-      // A built-in database inside goes out first, to where the page was: it never goes to the trash.
-      for (const system of this.systemBelow(id)) this.moveOne(system, b.parent_id, id)
+      // A built-in database inside goes out first, to the nearest live page above (or the root): it never goes to the trash.
+      this.rescueSystems(id)
     }
     const page = this.dirty(b.parent_id)
     if (isPageLike(b.type) && !this.isLinked(b)) {
@@ -917,6 +980,8 @@ export class Repository {
    * the document.
    */
   private purge(id: string, keepPages: boolean): number {
+    // A built-in database below never goes to the trash nor away for good: it moves out first.
+    this.rescueSystems(id)
     const root = this.head(id)
     const stack: { id: string; rid: number | undefined; type: string }[] = [{ id, rid: root?.rid, type: root?.type ?? '' }]
     const seen = new Set<string>()

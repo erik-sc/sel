@@ -1,6 +1,6 @@
 // 1.0.0 is a notepad: Tasks is a note holding the Tasks database, and a note "Finanças" holds the
 // budget table. Both made once, on a real repository, without deleting or moving any row.
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { plainText } from '../../shared/richtext'
 import { TASK_PROPS, TASKS_DATABASE_ID, TASKS_LIST_VIEW_ID, TASKS_NOTE_ID } from '../../shared/tasks'
 import type { DatabaseView } from '../../shared/types'
@@ -18,6 +18,7 @@ import {
   ensureTasksNote,
   FINANCE_NOTE_ID,
   FINANCE_NOTE_MARK,
+  repairTasksHome,
   TASKS_NOTE_MARK
 } from './notepad'
 
@@ -79,6 +80,36 @@ describe('the Tarefas note', () => {
     other.create({ id: TASKS_NOTE_ID, type: 'page', parentId: null, props: { title: [['Tarefas']] } })
     expect(ensureTasksNote(other)).toBe(false)
     expect(other.getSetting(TASKS_NOTE_MARK)).not.toBeNull()
+  })
+
+  it('is made in one write: a failure leaves nothing half-made', () => {
+    oldTasks()
+    const fail = (): never => {
+      throw new Error('disk full')
+    }
+    vi.spyOn(repo, 'move').mockImplementation(fail)
+    vi.spyOn(repo, 'update').mockImplementation(fail)
+    vi.spyOn(repo, 'apply').mockImplementation(fail)
+    expect(() => ensureTasksNote(repo)).toThrow(/disk full/)
+    vi.restoreAllMocks()
+    expect(repo.get(TASKS_NOTE_ID)).toBeNull()
+    expect(repo.get(TASKS_DATABASE_ID)?.parentId).toBeNull()
+    expect(repo.getSetting(TASKS_NOTE_MARK)).toBeNull()
+    expect(ensureTasksNote(repo)).toBe(true)
+    expect(repo.get(TASKS_DATABASE_ID)?.parentId).toBe(TASKS_NOTE_ID)
+  })
+
+  it('takes the Tasks database out of the trash or a database at start, to the nearest live note', () => {
+    ensureTasksDatabase(repo)
+    ensureTasksNote(repo)
+    expect(repairTasksHome(repo)).toBe(false)
+    const note = repo.get(TASKS_NOTE_ID)
+    if (!note) throw new Error('no note')
+    repo.applySync({ put: [{ ...note, trashedAt: 5 }], remove: [], snapshots: [], foreign: [], resetPages: [], settings: {} })
+    expect(repairTasksHome(repo)).toBe(true)
+    expect(repo.get(TASKS_DATABASE_ID)?.parentId).toBeNull()
+    expect(repo.get(TASKS_DATABASE_ID)?.trashedAt).toBeNull()
+    expect(repairTasksHome(repo)).toBe(false)
   })
 
   it('is made in a new workspace too', () => {

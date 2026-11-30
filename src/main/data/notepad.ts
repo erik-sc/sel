@@ -50,21 +50,32 @@ export function ensureTasksNote(repo: Repository, now: () => number = Date.now):
     if (database) repo.setSetting(TASKS_NOTE_MARK, now())
     return false
   }
-  repo.create({
-    id: TASKS_NOTE_ID,
-    type: 'page',
-    parentId: database.parentId,
-    afterId: database.id,
-    props: { title: [['Tarefas']] }
-  })
-  repo.move(TASKS_DATABASE_ID, TASKS_NOTE_ID)
   const views = Array.isArray(database.props.views) ? (database.props.views as DatabaseView[]) : []
   const props: Record<string, unknown> = {}
   if (!views.some((view) => view.id === TASKS_LIST_VIEW_ID)) props.views = [tasksListView(), ...views]
   if (TASKS_TITLES.has(plainText(database.props.title ?? []).trim())) props.title = [['Tarefas']]
-  if (Object.keys(props).length) repo.update(TASKS_DATABASE_ID, { props })
+  // One write: a failure leaves neither a note without the database nor a half-renamed database.
+  const ops: Op[] = [
+    {
+      op: 'create',
+      input: { id: TASKS_NOTE_ID, type: 'page', parentId: database.parentId, afterId: database.id, props: { title: [['Tarefas']] } }
+    },
+    { op: 'move', id: TASKS_DATABASE_ID, parentId: TASKS_NOTE_ID }
+  ]
+  if (Object.keys(props).length) ops.push({ op: 'update', id: TASKS_DATABASE_ID, patch: { props } })
+  repo.apply(ops)
   repo.setSetting(TASKS_NOTE_MARK, now())
   return true
+}
+
+/**
+ * Start-up repair (1.0.0), every start, idempotent: the Tasks database found in the trash (a note
+ * above it was trashed, here or by an older version on another device) or inside a database moves
+ * out to the nearest live note above it, or the root. Nothing is deleted. True when it moved.
+ */
+export function repairTasksHome(repo: Repository): boolean {
+  if (!repo.get(TASKS_DATABASE_ID)) return false
+  return repo.rehomeSystem(TASKS_DATABASE_ID)
 }
 
 function fold(text: string): string {
