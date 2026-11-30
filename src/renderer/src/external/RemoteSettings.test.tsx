@@ -3,7 +3,7 @@
 // missing, and that everything else is under Advanced.
 import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { RemoteStatus, TunnelStatus } from '@shared/mcp'
+import type { RemoteScope, RemoteStatus, TunnelStatus } from '@shared/mcp'
 import { cleanup, fakeApi, render, seriousViolations, settle } from '@/a11y/testing'
 import { McpSection as McpSettings } from './McpSettings'
 import { phoneLine } from './RemoteSettings'
@@ -45,7 +45,8 @@ const ON = status({
       client: 'Claude',
       redirectHost: 'claude.ai',
       login: 'erik-sc',
-      scopes: ['read', 'tasks', 'finance'],
+      // Granted before 1.0.0 removed the finance scope: what is left is shown.
+      scopes: ['read', 'tasks', 'finance'] as unknown as RemoteScope[],
       createdAt: 1,
       lastUsedAt: null
     }
@@ -140,7 +141,7 @@ describe('Settings → MCP', () => {
     expect(text()).toContain('On. It starts with sel, by itself.')
     expect(text()).toContain('https://erik-pc.tail1234.ts.net/mcp')
     expect(text()).toContain('Claude · claude.ai')
-    expect(text()).toContain('erik-sc · reads, manages tasks, manages finances')
+    expect(text()).toContain('erik-sc · reads, manages tasks')
     await click(button('Allow for 10 minutes'))
     expect(pairRemote).toHaveBeenCalled()
     await click(button('Off'))

@@ -4,7 +4,7 @@
  * computer and writes, in the profile folder, where it is and the token it takes; the client
  * starts sel's MCP server script (out/main/mcp.js) with sel's own executable, and the script
  * asks the running app. Connected apps get the tools of every block (src/main/tools): they read
- * and write pages, databases, tasks and finances. What they delete goes to the trash, never for
+ * and write pages, databases and tasks. What they delete goes to the trash, never for
  * good. Nothing goes on the network. See src/main/external.
  *
  * Pure: no Electron, Node or React. Both sides and the tests import it.
@@ -134,8 +134,11 @@ export const DEFAULT_REMOTE_CONFIG: RemoteConfig = {
   tunnel: 'manual'
 }
 
-/** What the remote connector may be granted, as the consent screen lists them. */
-export const REMOTE_SCOPES = ['read', 'tasks', 'write', 'finance'] as const
+/**
+ * What the remote connector may be granted, as the consent screen lists them. 'finance' went with
+ * the Finance block in 1.0.0: a grant stored with it keeps it and gets no tool for it.
+ */
+export const REMOTE_SCOPES = ['read', 'tasks', 'write'] as const
 export type RemoteScope = (typeof REMOTE_SCOPES)[number]
 
 /** A clean public address: https, a host, no credentials, query or fragment; the trailing slash dropped. Null otherwise. */

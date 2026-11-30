@@ -34,28 +34,6 @@ export const TOOL_LABELS: Record<string, string> = {
   create_database: 'Create a database',
   add_database_property: 'Add a property',
   add_select_options: 'Add options',
-  finance_month: 'Finances: the month',
-  finance_entries: 'Finances: entries',
-  finance_balances: 'Finances: who owes whom',
-  finance_projection: 'Finances: projection',
-  finance_review: 'Finances: review',
-  finance_add: 'Finances: add an entry',
-  finance_receipt: 'Finances: add a receipt',
-  finance_update: 'Finances: change an entry',
-  finance_delete: 'Finances: delete',
-  finance_settle: 'Finances: settle up',
-  finance_recurring: 'Finances: recurring line',
-  finance_pay: 'Finances: pay a bill',
-  finance_pay_invoice: 'Finances: pay an invoice',
-  finance_budget: 'Finances: budget',
-  finance_account: 'Finances: account',
-  finance_box: 'Finances: box',
-  split_summary: 'Shared bills: summary',
-  split_config: 'Shared bills: set up',
-  split_add: 'Shared bills: add an expense',
-  split_bill: 'Shared bills: fixed bill',
-  split_launch: 'Shared bills: launch a bill',
-  split_settle: 'Shared bills: settle up',
   unknown: 'Unknown tool'
 }
 
@@ -90,11 +68,10 @@ export function remoteLine(status: RemoteStatus): { text: string; error: boolean
 const SCOPE_WORDS: Record<RemoteScope, string> = {
   read: 'reads',
   tasks: 'manages tasks',
-  write: 'writes pages',
-  finance: 'manages finances'
+  write: 'writes pages'
 }
 
-/** What a grant may do, in words: "reads, manages tasks". */
-export function scopeWords(scopes: readonly RemoteScope[]): string {
-  return scopes.map((scope) => SCOPE_WORDS[scope]).join(', ') || 'nothing'
+/** What a grant may do, in words: "reads, manages tasks". A scope 1.0.0 removed (finance) says nothing. */
+export function scopeWords(scopes: readonly string[]): string {
+  return scopes.flatMap((scope) => (Object.hasOwn(SCOPE_WORDS, scope) ? [SCOPE_WORDS[scope as RemoteScope]] : [])).join(', ') || 'nothing'
 }

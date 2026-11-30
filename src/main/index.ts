@@ -12,6 +12,7 @@ import { handleFileProtocol, registerFileScheme } from './files'
 import { readTheme, registerIpc, type SyncHooks } from './ipc'
 import { adoptLegacyProfile, DB_FILE } from './legacy'
 import { copyBeforeOne } from './data/beforeOne'
+import { revealFinance } from './data/financeLegacy'
 import { LOGS_DIR, startLog } from './log'
 import { attachShortcuts, buildMenu } from './menu'
 import { raiseNotice } from './notices'
@@ -311,6 +312,12 @@ function openStore(): Repository | null {
   try {
     const opened = openDatabase(join(userData, DB_FILE))
     mark('db open')
+    try {
+      // The Finance block was removed in 1.0.0: its page shows in the tree, named for what it is now.
+      if (revealFinance(opened)) mark('old Finance page shown')
+    } catch (err) {
+      console.error('[main] could not rename the old Finance page', err)
+    }
     return opened
   } catch (err) {
     console.error('[main] could not open the database', err)

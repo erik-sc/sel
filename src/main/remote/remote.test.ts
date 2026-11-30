@@ -158,8 +158,8 @@ describe('the task tools', () => {
       'reopen_task',
       'delete_task'
     ])
-    expect(names(['read', 'tasks', 'write'])).not.toContain('finance_month')
-    expect(names(['finance'])).toContain('finance_add')
+    // The finance tools went with the Finance block (1.0.0).
+    expect(names(['read', 'tasks', 'write']).some((name) => name.startsWith('finance_') || name.startsWith('split_'))).toBe(false)
     expect(names(['read'])).not.toContain('delete_page')
     expect(names(['write'])).toContain('delete_page')
     expect(names(['read', 'tasks'])).not.toContain('create_page')

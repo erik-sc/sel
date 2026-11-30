@@ -21,7 +21,7 @@ describe('the catalog of blocks', () => {
       expect(spec.inputSchema).toMatchObject({ type: 'object', additionalProperties: false })
       expect(REMOTE_SCOPES).toContain(scope)
     }
-    expect(PACKS.map((pack) => pack.id)).toEqual(['tasks', 'workspace', 'finance', 'split'])
+    expect(PACKS.map((pack) => pack.id)).toEqual(['tasks', 'workspace'])
     for (const name of names) expect(PACK_OF.has(name)).toBe(true)
   })
 
@@ -47,7 +47,6 @@ describe('the catalog of blocks', () => {
       'add_database_property',
       'add_select_options'
     ])
-    expect(names(['finance']).every((name) => name.startsWith('finance_') || name.startsWith('split_'))).toBe(true)
     expect(names([])).toEqual([])
     expect(names([...REMOTE_SCOPES])).toHaveLength(EXTERNAL_TOOL_SPECS.length)
   })
@@ -70,7 +69,6 @@ describe('running the tools of every block', () => {
     expect(run('list_tasks', { list: 'all' })).toContain('Buy milk')
     expect(run('create_page', { title: 'Notes', markdown: 'Hello' })).toContain('Created Notes')
     expect(run('search', { query: 'Hello' })).toContain('Notes')
-    expect(run('finance_month')).toContain('has nothing yet')
     expect(() => run('format_disk')).toThrow(new ToolError('There is no tool called format_disk.'))
     // Every tool listed has a runner that knows it.
     for (const { name } of EXTERNAL_TOOL_SPECS) {
@@ -171,6 +169,14 @@ describe('running the tools of every block', () => {
     expect(row).toContain('Dune')
     expect(run('read_database', { id })).toMatch(/Dune .*Status: Done .*Pages: 600 .*Author: Herbert/u)
     expect(() => run('create_database', {})).toThrow(/title/)
+  })
+
+  it('answers a tool 1.0.0 removed as unknown, and goes on answering', () => {
+    for (const name of ['finance_add', 'split_summary']) {
+      expect(() => run(name, {})).toThrow(new ToolError(`There is no tool called ${name}.`))
+    }
+    run('create_page', { title: 'Still here', markdown: 'Yes' })
+    expect(run('search', { query: 'Still' })).toContain('Still here')
   })
 
   it('keeps a private page private to MCP', () => {

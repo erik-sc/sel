@@ -79,14 +79,15 @@ describe('tree refresh on change events', () => {
 })
 
 describe('what the root of the sidebar leaves out', () => {
-  it('keeps the built-in blocks and the Finance block’s page out of the tree', async () => {
-    const { FINANCE_PAGE_ID } = await import('../../../shared/finance')
+  it('keeps the built-in blocks out of the tree, and shows the old Finance page', async () => {
+    // The page the Finance block made (removed in 1.0.0) is an ordinary page now.
+    const oldFinance = 'f17a2ce0-f17a-4f17-8f17-f17a2ce00001'
     api.pages.listRoot.mockResolvedValueOnce([
       block('notes', 'page', null),
       { ...block('tasks', 'database', null), props: { system: 'tasks' } },
-      block(FINANCE_PAGE_ID, 'page', null)
+      block(oldFinance, 'page', null)
     ])
     await tree.loadTreeChildren(tree.ROOT)
-    expect(tree.useTree.getState().children[tree.ROOT]).toEqual(['notes'])
+    expect(tree.useTree.getState().children[tree.ROOT]).toEqual(['notes', oldFinance])
   })
 })

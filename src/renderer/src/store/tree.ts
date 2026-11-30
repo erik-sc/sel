@@ -1,5 +1,4 @@
 import { create } from 'zustand'
-import { FINANCE_PAGE_ID } from '../../../shared/finance'
 import { isSystemBlock } from '../../../shared/system'
 import { notifyError } from '../ui/toast'
 import { addCacheRoots, fetchBlocks, getBlock } from './blocks'
@@ -36,7 +35,7 @@ async function fetchChildren(key: string): Promise<string[]> {
   // Built-in blocks at the root (the Tasks database, the ink notebook) have places of their own in
   // the sidebar, above the tree; so does the page that holds the Finance block's databases, which
   // the Finances and Shared bills screens stand for.
-  return blocks.filter((b) => key !== ROOT || !(isSystemBlock(b) || b.id === FINANCE_PAGE_ID)).map((b) => b.id)
+  return blocks.filter((b) => key !== ROOT || !isSystemBlock(b)).map((b) => b.id)
 }
 
 export async function loadTreeChildren(key: string): Promise<void> {

@@ -11,7 +11,6 @@ import { RemoteServer, type RemoteServerOptions } from './server'
  *   read    → the task lists and the reading tools (search, outline, read_page, the trash…)
  *   tasks   → add, complete, change, reopen and delete tasks
  *   write   → create, rewrite, move and delete pages, databases and rows
- *   finance → read and write the Finance block
  * Loaded the first time the user turns it on, or when sel starts with it on.
  */
 

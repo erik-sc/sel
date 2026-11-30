@@ -64,8 +64,7 @@ const escape = (text: string): string =>
 const SCOPE_TEXT: Record<RemoteScope, string> = {
   read: 'Search and read your pages, databases and tasks',
   tasks: 'Add, complete, change and delete tasks',
-  write: 'Create, rewrite, move and delete pages, databases and rows',
-  finance: 'Read and write your finances: accounts, cards, bills, budget and shared expenses'
+  write: 'Create, rewrite, move and delete pages, databases and rows'
 }
 
 function page(title: string, body: string): string {
