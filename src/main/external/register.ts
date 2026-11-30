@@ -1,7 +1,7 @@
 import { readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { app, safeStorage } from 'electron'
-import { MCP_ENABLED_KEY, type McpStatus } from '../../shared/mcp'
+import { MCP_ENABLED_KEY, MCP_STAY_KEY, type McpStatus } from '../../shared/mcp'
 import { toolScript } from '../tools/toolscript'
 import type { Repository } from '../db/repository'
 import type { Handlers } from '../invoke'
@@ -10,6 +10,7 @@ import { DISCOVERY_FILE } from './protocol'
 import { connectSnippets } from './snippets'
 import { defineFeature, type Registered } from '../feature'
 import { registerRemote } from '../remote/register'
+import { stayRunningChanged } from '../stayRunning'
 
 /**
  * The `mcp:*` channels and the endpoint other apps connect to (see ./endpoint.ts). Nothing of
@@ -136,7 +137,8 @@ export const mcpFeature = defineFeature({
       handlers: hooks.handlers,
       // Other apps were let in or shut out: the endpoint for them opens or closes.
       onSettingChanged: (key) => {
-        if (key.startsWith('mcp.')) hooks.settingChanged()
+        if (key === MCP_STAY_KEY) stayRunningChanged()
+        else if (key.startsWith('mcp.')) hooks.settingChanged()
       }
     }
   }

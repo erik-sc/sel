@@ -132,11 +132,12 @@ describe('Settings → MCP', () => {
     expect(await seriousViolations()).toEqual([])
   })
 
-  it('turning it on opens the way in', async () => {
+  it('turning it on keeps sel running and starting with the computer, then opens the way in', async () => {
     install(status(), ON)
     await render(<McpSettings />)
     await settle()
     await click(button('On'))
+    expect(setSetting).toHaveBeenCalledWith('mcp.stayRunning', true)
     expect(phone).toHaveBeenCalledWith(true)
     expect(text()).toContain('On. It starts with sel, by itself.')
     expect(text()).toContain('https://erik-pc.tail1234.ts.net/mcp')

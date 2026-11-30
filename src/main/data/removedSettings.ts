@@ -30,6 +30,11 @@ export const REMOVED_SETTING_PREFIXES: readonly string[] = [
 
 /** Deletes the rows of `settings` whose key starts with a removed prefix. How many went. */
 export function dropRemovedSettings(db: SqlDriver): number {
+  // The alarms' "stay in the notification area" is the phone connector's now (../stayRunning.ts):
+  // a choice made in 0.15 is kept before the alarms' settings go.
+  db.prepare(
+    "INSERT OR IGNORE INTO settings (key, value) SELECT 'mcp.stayRunning', 'true' FROM settings WHERE key = 'alarms.tray' AND value = 'true'"
+  ).run()
   let dropped = 0
   const remove = db.prepare('DELETE FROM settings WHERE substr(key, 1, length(?)) = ?')
   for (const prefix of REMOVED_SETTING_PREFIXES) {

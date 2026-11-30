@@ -12,7 +12,7 @@ import { readTheme, registerIpc, type SyncHooks } from './ipc'
 import { adoptLegacyProfile, DB_FILE } from './legacy'
 import { copyBeforeOne } from './data/beforeOne'
 import { revealFinance } from './data/financeLegacy'
-import { clearOldLoginItem } from './data/loginItem'
+import { startsHidden, startStayRunning, type StayRunning } from './stayRunning'
 import { LOGS_DIR, startLog } from './log'
 import { attachShortcuts, buildMenu } from './menu'
 import { raiseNotice } from './notices'
@@ -27,6 +27,8 @@ let repo: Repository | null = null
 /** Why the database did not open, for the recovery that follows (see ./data/startup.ts). */
 let openError: unknown = null
 let syncHooks: SyncHooks | null = null
+/** Whether sel stays in the notification area when its windows close (./stayRunning.ts). */
+let stay: StayRunning | null = null
 /** How long after the first window is shown the first sync starts. */
 const SYNC_START_DELAY_MS = 1500
 
@@ -369,8 +371,6 @@ function start(store: Repository): void {
   // The second instance's command line and working directory are deliberately ignored:
   // nothing a launcher (or a crafted link) passes is interpreted as a path, url or flag.
   app.on('second-instance', focusExisting)
-  // The alarms' start-with-the-computer went with them in 1.0.0 (./data/loginItem.ts).
-  if (clearOldLoginItem(app)) mark('old login item turned off')
   hardenWebContents()
 
   app
@@ -384,10 +384,20 @@ function start(store: Repository): void {
       handleFileProtocol()
       const hooks = registerIpc({ repo: store, ready: seedWorkspace(store), createWindow: (pageId) => void createWindow(pageId) })
       syncHooks = hooks
-      const first = createWindow()
-      // Sync never competes with the first paint: it starts once the window is on screen.
-      first.once('show', () => setTimeout(() => hooks.start(), SYNC_START_DELAY_MS).unref())
-      mark('window created')
+      stay = startStayRunning(
+        (key) => store.getSetting(key),
+        () => void createWindow()
+      )
+      if (startsHidden(process.argv, stay.on())) {
+        // Started with the computer for the phone connector: only the icon, and sync a little later.
+        setTimeout(() => hooks.start(), SYNC_START_DELAY_MS).unref()
+        mark('started hidden')
+      } else {
+        const first = createWindow()
+        // Sync never competes with the first paint: it starts once the window is on screen.
+        first.once('show', () => setTimeout(() => hooks.start(), SYNC_START_DELAY_MS).unref())
+        mark('window created')
+      }
       scheduleHistoryMaintenance(store)
       // On macOS the menu is the menu bar and owns the app shortcuts. Elsewhere it is never
       // shown (frameless window) and only carries role accelerators (reload, zoom, full
@@ -406,7 +416,8 @@ function start(store: Repository): void {
     })
 
   app.on('window-all-closed', () => {
-    if (process.platform !== 'darwin') app.quit()
+    // Kept running in the notification area for the phone connector (./stayRunning.ts).
+    if (process.platform !== 'darwin' && !stay?.on()) app.quit()
   })
 
   // What is still to upload goes out on the way out, when that takes a few seconds at most.

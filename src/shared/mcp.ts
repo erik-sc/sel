@@ -17,11 +17,13 @@ import type { InvokeChannels } from './ipc'
 export const MCP_ENABLED_KEY = 'mcp.enabled'
 
 /** The keys a renderer may write. */
-export const MCP_KEYS = [MCP_ENABLED_KEY] as const
+/** sel stays running in the notification area and starts with the computer, for the phone connector (main/stayRunning.ts). */
+export const MCP_STAY_KEY = 'mcp.stayRunning'
+export const MCP_KEYS = [MCP_ENABLED_KEY, MCP_STAY_KEY] as const
 
 /** The value an MCP setting accepts from a renderer, or undefined when it does not. */
 export function cleanMcpSetting(key: string, value: unknown): unknown {
-  return key === MCP_ENABLED_KEY && typeof value === 'boolean' ? value : undefined
+  return (key === MCP_ENABLED_KEY || key === MCP_STAY_KEY) && typeof value === 'boolean' ? value : undefined
 }
 
 /** One call a connected app made: which tool, when, whether it worked. Never what it asked or got. */
@@ -205,7 +207,7 @@ export interface RemoteStatus extends RemoteConfig {
   calls: McpCall[]
   /** Until when new apps may register (after "Connect a new app"), or null: registration is closed. */
   pairingUntil: number | null
-  /** Whether sel stays running when its windows close. Never since 1.0.0 (the tray went with the alarms). */
+  /** Whether sel stays running in the notification area when its windows close (`mcp.stayRunning`): the server needs it. */
   staysRunning: boolean
   /** The tunnel sel keeps by itself, when it does. */
   tunnelStatus: TunnelStatus

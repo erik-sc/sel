@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useId, useState } from 'react'
 import type { JSX } from 'react'
 import type { RemoteConfig, RemoteStatus } from '@shared/mcp'
+import { MCP_STAY_KEY } from '@shared/mcp'
 import { Segmented } from '@/ui/controls'
 import { Button } from '@/ui/Button'
 import { phoneLine } from './phone'
@@ -58,8 +59,10 @@ export function PhoneSection({ remote }: { remote: Remote }): JSX.Element {
 
   const turn = (on: boolean): void => {
     setBusy(true)
-    window.api.mcp
-      .phone(on)
+    // The server lives in sel: sel has to stay running, and start with the computer (main/stayRunning.ts).
+    const stay = on ? window.api.app.setSetting(MCP_STAY_KEY, true) : Promise.resolve()
+    stay
+      .then(() => window.api.mcp.phone(on))
       .then((next) => {
         remote.set(next)
         if (on && next.tunnelStatus.state === 'on') toast('On. Now add sel to Claude, below.', { kind: 'success' })

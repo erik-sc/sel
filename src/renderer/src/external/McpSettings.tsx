@@ -1,7 +1,7 @@
 // Settings → MCP: other apps connected to the notes. A chunk of its own, loaded when the section opens.
 import { useCallback, useEffect, useState } from 'react'
 import type { JSX } from 'react'
-import { MCP_ENABLED_KEY, type McpStatus } from '@shared/mcp'
+import { MCP_ENABLED_KEY, MCP_STAY_KEY, type McpStatus } from '@shared/mcp'
 import { Segmented } from '@/ui/controls'
 import { Advanced } from '@/ui/Advanced'
 import { Button } from '@/ui/Button'
@@ -90,6 +90,27 @@ export function McpSection(): JSX.Element {
                   value={enabled ? 'on' : 'off'}
                   options={ON_OFF}
                   onChange={(value) => setEnabled(value === 'on')}
+                />
+              </div>
+            </div>
+            <div className="ap-row">
+              <div className="ap-row-text">
+                <span className="ap-row-label">Keep running in the notification area</span>
+                <span className="ap-row-help">
+                  sel stays running when its windows close and starts with the computer, so Claude on your phone can reach it.
+                </span>
+              </div>
+              <div className="ap-row-control">
+                <Segmented
+                  label="Keep running in the notification area"
+                  value={remote.status?.staysRunning ? 'on' : 'off'}
+                  options={ON_OFF}
+                  onChange={(value) =>
+                    void window.api.app
+                      .setSetting(MCP_STAY_KEY, value === 'on')
+                      .then(() => remote.refresh())
+                      .catch((error: unknown) => notifyError('It could not be changed.', error))
+                  }
                 />
               </div>
             </div>

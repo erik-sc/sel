@@ -4,6 +4,7 @@ import { app } from 'electron'
 import {
   cleanPublicUrl,
   cleanRemoteConfig,
+  MCP_STAY_KEY,
   REMOTE_CONFIG_KEY,
   type RemoteConfig,
   type RemoteConfigInput,
@@ -138,7 +139,7 @@ export function registerRemote({ repo, ready, changed }: { repo: Repository; rea
       grants: loaded?.auth.list() ?? [],
       calls: loaded?.server.calls ?? [],
       pairingUntil: loaded?.server.running ? loaded.auth.pairingUntil : null,
-      staysRunning: false,
+      staysRunning: repo.getSetting(MCP_STAY_KEY) === true,
       tunnelStatus: current.enabled && current.tunnel === 'tailscale' ? tunnel : { state: 'off', address: '', approveUrl: null }
     }
   }
