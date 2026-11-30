@@ -31,8 +31,8 @@ describe('dates and times', () => {
   })
 
   it('says when the briefing was updated', () => {
-    expect(updatedLabel(at(8, 5), at(9), 'en-GB')).toBe('Updated 08:05')
-    expect(updatedLabel(at(22, 5, 12), at(9), 'en-GB')).toBe('Updated 12 Oct, 22:05')
+    expect(updatedLabel(at(8, 5), at(9), 'pt-BR')).toBe('Atualizado às 08:05')
+    expect(updatedLabel(at(22, 5, 12), at(9), 'pt-BR')).toBe('Atualizado em 12 de out, 22:05')
   })
 
   it('counts down to the next local midnight', () => {
@@ -54,14 +54,14 @@ describe('calendars that could not be read', () => {
         { label: 'Club', error: 'forbidden' }
       ],
       at(9),
-      'en-GB'
+      'pt-BR'
     )
     expect(notes).toEqual([
-      'Work, Home: The calendar could not be reached. You may be offline. Last updated 07:50.',
-      'Club: The calendar refused the request. Its secret address may have been reset.'
+      'Work, Home: Não foi possível acessar o calendário. Talvez você esteja sem internet. Atualizado às 07:50.',
+      'Club: O calendário recusou o pedido. O endereço secreto pode ter sido trocado.'
     ])
     expect(calendarNotes([], at(9))).toEqual([])
-    expect(calendarNotes([{ label: 'X' }], at(9))).toEqual(['X: The calendar could not be read.'])
+    expect(calendarNotes([{ label: 'X' }], at(9))).toEqual(['X: Não foi possível ler o calendário.'])
   })
 })
 

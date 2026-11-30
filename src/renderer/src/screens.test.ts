@@ -16,8 +16,8 @@ describe('the screens', () => {
   })
 
   it('name each screen on its tab, also when a tab holds the page a screen stands for', () => {
-    expect(routeTitle(ROUTES.TODAY_ROUTE)).toBe('Today')
-    expect(routeTitle(ROUTES.CALENDAR_ROUTE)).toBe('Calendar')
+    expect(routeTitle(ROUTES.TODAY_ROUTE)).toBe('Hoje')
+    expect(routeTitle(ROUTES.CALENDAR_ROUTE)).toBe('Calendário')
     // Screens 1.0.0 removed, and the pages they stood for, are no screen.
     for (const notOne of ['a1b2c3', '', null, undefined, '_notebook', 'sel-notebook', '_sky', 'sel-sky', '_finance', '_tasks']) {
       expect(routeTitle(notOne)).toBeNull()

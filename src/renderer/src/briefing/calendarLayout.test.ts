@@ -9,7 +9,15 @@ const next = new Date(2026, 11, 1).getTime()
 describe('the days of a view', () => {
   it('starts weeks on Sunday and months on the Sunday before the 1st, six weeks long', () => {
     expect(viewDays('day', '2026-11-30')).toEqual(['2026-11-30'])
-    expect(viewDays('week', '2026-11-30')).toEqual(['2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05'])
+    expect(viewDays('week', '2026-11-30')).toEqual([
+      '2026-11-29',
+      '2026-11-30',
+      '2026-12-01',
+      '2026-12-02',
+      '2026-12-03',
+      '2026-12-04',
+      '2026-12-05'
+    ])
     const month = viewDays('month', '2026-11-30')
     expect(month).toHaveLength(42)
     expect(month[0]).toBe('2026-11-01')

@@ -75,7 +75,9 @@ function api(): unknown {
     'app.getSetting': null
   }) as Record<string, Record<string, unknown>>
   const wrap = (name: string, extra: Record<string, unknown>): unknown =>
-    new Proxy(base[name], { get: (target, key) => (typeof key === 'string' && key in extra ? extra[key] : (target as Record<string | symbol, unknown>)[key]) })
+    new Proxy(base[name], {
+      get: (target, key) => (typeof key === 'string' && key in extra ? extra[key] : (target as Record<string | symbol, unknown>)[key])
+    })
   return new Proxy(base, {
     get: (target, prop) =>
       prop === 'briefing'
@@ -131,7 +133,11 @@ describe('Calendário', () => {
     await act(async () => (monday.querySelector('[role="checkbox"]') as HTMLElement).click())
     await settle()
     expect(completeTask).toHaveBeenCalledWith('r1')
-    expect(texts(root.querySelectorAll('.cal-wad > div')[1], '.cal-ade-title')).toEqual(['15:00 Ligar pro banco', 'Comprar ração', 'Lavar o carro'])
+    expect(texts(root.querySelectorAll('.cal-wad > div')[1], '.cal-ade-title')).toEqual([
+      '15:00 Ligar pro banco',
+      'Comprar ração',
+      'Lavar o carro'
+    ])
     const toast = useToasts.getState().toasts.at(-1)
     expect(toast?.message).toBe('Pagar luz concluída')
     expect(toast?.action?.label).toBe('Desfazer')

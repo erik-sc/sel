@@ -127,7 +127,9 @@ describe('Hoje', () => {
     const root = await render(<TodayScreen />)
     await settle()
     expect(root.querySelector('#today-agenda')?.textContent).toBe('Agenda')
-    expect([...root.querySelectorAll('.today-event-title')].map((el) => el.textContent?.replace(/(Agora|A seguir)$/, ''))).toEqual(['Daily'])
+    expect([...root.querySelectorAll('.today-event-title')].map((el) => el.textContent?.replace(/(Agora|A seguir)$/, ''))).toEqual([
+      'Daily'
+    ])
     expect(root.querySelector('.today-dot')?.getAttribute('aria-label')).toBe('Érik')
   })
 })

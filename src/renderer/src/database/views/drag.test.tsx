@@ -162,7 +162,15 @@ describe('dragging board cards', () => {
 describe('dragging calendar items', () => {
   const due: PropertySchema = { id: 'due', name: 'Data', type: 'date' }
   const calSchema = { ...schema, due }
-  const calendar: DatabaseView = { id: 'c', name: 'Calendário', type: 'calendar', visibleProperties: ['title'], filters: [], sorts: [], groupBy: 'due' }
+  const calendar: DatabaseView = {
+    id: 'c',
+    name: 'Calendário',
+    type: 'calendar',
+    visibleProperties: ['title'],
+    filters: [],
+    sorts: [],
+    groupBy: 'due'
+  }
   const now = new Date()
   const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
 

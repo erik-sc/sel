@@ -7,7 +7,7 @@ describe('the sections of Settings', () => {
       ['general', 'General'],
       ['sidebar', 'Sidebar'],
       ['sync', 'Sync'],
-      ['today', 'Today'],
+      ['today', 'Calendário'],
       ['mcp', 'MCP']
     ])
     const orders = SETTINGS_SECTIONS.map((section) => section.order)

@@ -22,7 +22,7 @@ describe('a new feature in a window', () => {
   it('has its screen shown in a tab, named on it', () => {
     expect(screenOf(FAKE_ROUTE)).toBeNull()
     expect(screenOf(FAKE_ROUTE, screens)?.title).toBe('Fake')
-    expect(routeTitle('_today')).toBe('Today')
+    expect(routeTitle('_today')).toBe('Hoje')
   })
 
   it('has a handler for its command, as every command does', () => {

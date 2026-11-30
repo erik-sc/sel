@@ -210,7 +210,9 @@ function Agenda({ agenda, now }: { agenda: Agenda; now: number }): JSX.Element |
         Agenda
       </h2>
       {today.length === 0 ? (
-        <p className="today-quiet">{[...sources.values()].some((s) => s.shown) ? 'Nada marcado para hoje.' : 'Seus calendários estão desligados.'}</p>
+        <p className="today-quiet">
+          {[...sources.values()].some((s) => s.shown) ? 'Nada marcado para hoje.' : 'Seus calendários estão desligados.'}
+        </p>
       ) : (
         <ul className="today-list today-agenda">
           {today.map((event, index) => (

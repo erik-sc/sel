@@ -29,14 +29,14 @@ export type CalendarErrorCode =
   | 'failed'
 
 export const CALENDAR_ERROR_TEXT: Record<CalendarErrorCode, string> = {
-  offline: 'The calendar could not be reached. You may be offline.',
-  'not-found': 'There is no calendar at that address any more.',
-  forbidden: 'The calendar refused the request. Its secret address may have been reset.',
-  'not-calendar': 'The address did not return a calendar.',
-  'too-large': 'The calendar is too large to read (over 5 MB).',
-  timeout: 'The calendar took too long to answer.',
-  'blocked-address': 'That address is not allowed: only public https addresses can be used.',
-  failed: 'The calendar could not be read.'
+  offline: 'Não foi possível acessar o calendário. Talvez você esteja sem internet.',
+  'not-found': 'Não há mais um calendário nesse endereço.',
+  forbidden: 'O calendário recusou o pedido. O endereço secreto pode ter sido trocado.',
+  'not-calendar': 'O endereço não devolveu um calendário.',
+  'too-large': 'O calendário é grande demais para ler (mais de 5 MB).',
+  timeout: 'O calendário demorou demais para responder.',
+  'blocked-address': 'Esse endereço não é permitido: só endereços https públicos.',
+  failed: 'Não foi possível ler o calendário.'
 }
 
 export const BRIEFING_LIMITS = {

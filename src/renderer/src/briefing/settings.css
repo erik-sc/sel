@@ -1,5 +1,5 @@
 /*
- * Settings → Today. Built from the settings window's own rows and fields (appearance.css);
+ * Ajustes → Calendário. Built from the settings window's own rows and fields (appearance.css);
  * only what those do not have is here. Tokens only.
  */
 
@@ -155,4 +155,15 @@
 
 .ap-row-control > .ap-unit {
   width: auto;
+}
+
+/* The OAuth client's fields: long values. */
+.ts-wide {
+  width: min(320px, 100%);
+}
+
+.ts-check .ts-dot {
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: middle;
 }

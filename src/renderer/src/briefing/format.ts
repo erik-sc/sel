@@ -63,11 +63,11 @@ export function eventMoments(events: readonly Pick<BriefingEvent, 'start' | 'end
   return moments
 }
 
-/** "Updated 08:05", or with the day when it was not today. */
+/** "Atualizado às 08:05", or with the day when it was not today. */
 export function updatedLabel(at: number, now: number, locale?: string): string {
   const sameDay = new Date(at).toDateString() === new Date(now).toDateString()
-  if (sameDay) return `Updated ${clock(at, locale)}`
-  return `Updated ${new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(at)}, ${clock(at, locale)}`
+  if (sameDay) return `Atualizado às ${clock(at, locale)}`
+  return `Atualizado em ${new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(at).replace('.', '')}, ${clock(at, locale)}`
 }
 
 /**
@@ -90,7 +90,7 @@ export function calendarNotes(
   }
   return [...groups].map(([reason, group]) => {
     const text = CALENDAR_ERROR_TEXT[reason as keyof typeof CALENDAR_ERROR_TEXT] ?? CALENDAR_ERROR_TEXT.failed
-    const last = group.oldest === null ? '' : ` Last updated ${updatedLabel(group.oldest, now, locale).replace(/^Updated /, '')}.`
+    const last = group.oldest === null ? '' : ` ${updatedLabel(group.oldest, now, locale)}.`
     return `${group.labels.join(', ')}: ${text}${last}`
   })
 }

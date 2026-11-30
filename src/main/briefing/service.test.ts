@@ -338,9 +338,9 @@ describe('calendars through the service', () => {
       [{ label: 'x', url: 'https://example.com/a.ics', color: 'green', extra: 1 }, 'Invalid calendar'],
       [{ label: 7, url: 'https://example.com/a.ics', color: 'green' }, 'Invalid calendar'],
       [{ label: 'x', url: 'https://example.com/a.ics', color: 'neon' }, 'Invalid colour'],
-      [{ label: 'x', url: 7, color: 'green' }, 'not allowed'],
-      [{ label: 'x', url: 'http://10.0.0.1/private-SECRETTOKEN', color: 'green' }, 'not allowed'],
-      [{ label: 'x', url: `https://example.com/${'a'.repeat(3000)}`, color: 'green' }, 'not allowed'],
+      [{ label: 'x', url: 7, color: 'green' }, 'não é permitido'],
+      [{ label: 'x', url: 'http://10.0.0.1/private-SECRETTOKEN', color: 'green' }, 'não é permitido'],
+      [{ label: 'x', url: `https://example.com/${'a'.repeat(3000)}`, color: 'green' }, 'não é permitido'],
       [
         new (class Sneaky {
           label = 'x'

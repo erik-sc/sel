@@ -205,7 +205,13 @@ export function CalendarScreen(): JSX.Element {
         if (ticked.has(row.id)) continue
         const slot = map.get(row.date.slice(0, 10))
         const time = /T(\d{2}:\d{2})/.exec(row.date)?.[1]
-        slot?.allDay.push({ kind: 'row', key: row.id, title: `${time ? `${time} ` : ''}${row.title || 'Sem título'}`, color: SEL_COLOR, row })
+        slot?.allDay.push({
+          kind: 'row',
+          key: row.id,
+          title: `${time ? `${time} ` : ''}${row.title || 'Sem título'}`,
+          color: SEL_COLOR,
+          row
+        })
       }
     }
     return map
@@ -227,7 +233,9 @@ export function CalendarScreen(): JSX.Element {
         action: {
           label: 'Desfazer',
           run: () =>
-            void window.api.briefing.undoCompleteTask(token).then(back, (error: unknown) => notifyError('Não foi possível desfazer.', error))
+            void window.api.briefing
+              .undoCompleteTask(token)
+              .then(back, (error: unknown) => notifyError('Não foi possível desfazer.', error))
         }
       })
     } catch (error) {
@@ -270,7 +278,14 @@ export function CalendarScreen(): JSX.Element {
         </div>
         <div className="cal-seg" role="radiogroup" aria-label="Visualização">
           {VIEWS.map((v) => (
-            <button key={v} type="button" role="radio" aria-checked={view === v} className={view === v ? 'is-on' : undefined} onClick={() => choose(v)}>
+            <button
+              key={v}
+              type="button"
+              role="radio"
+              aria-checked={view === v}
+              className={view === v ? 'is-on' : undefined}
+              onClick={() => choose(v)}
+            >
               {VIEW_LABELS[v]}
             </button>
           ))}
@@ -311,7 +326,10 @@ export function CalendarScreen(): JSX.Element {
 
       {details && details.item.kind === 'event' && (
         <Popover open anchor={details.anchor} onClose={() => setDetails(null)} label={details.item.title} className="cal-pop">
-          <EventDetails item={details.item} name={sources.find((s) => s.id === (details.item.kind === 'event' ? details.item.calendar : ''))?.name} />
+          <EventDetails
+            item={details.item}
+            name={sources.find((s) => s.id === (details.item.kind === 'event' ? details.item.calendar : ''))?.name}
+          />
         </Popover>
       )}
     </article>
@@ -329,7 +347,13 @@ function GooglePill({ status }: { status: GoogleStatus | null }): JSX.Element | 
       .connect()
       .then(
         (next) => toast(next.email ? `Conectado como ${next.email}` : 'Google conectado'),
-        (error: unknown) => notifyError(error instanceof Error ? error.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '') : 'Não foi possível conectar com o Google.', error)
+        (error: unknown) =>
+          notifyError(
+            error instanceof Error
+              ? error.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
+              : 'Não foi possível conectar com o Google.',
+            error
+          )
       )
       .finally(() => setBusy(false))
   }
@@ -464,7 +488,6 @@ function WeekGrid({
 }): JSX.Element {
   const scroller = useRef<HTMLDivElement>(null)
   // The grid opens at seven: the night is a scroll away.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: again when the view or its days change
   useEffect(() => {
     if (scroller.current) scroller.current.scrollTop = OPEN_HOUR * HOUR - 8
   }, [view, days[0]])
@@ -476,7 +499,13 @@ function WeekGrid({
       <div className="cal-wh" style={columns}>
         <span />
         {days.map((day) => (
-          <button key={day} type="button" className="cal-whd" onClick={() => onDay(day)} aria-label={`Abrir ${day.split('-').reverse().join('/')}`}>
+          <button
+            key={day}
+            type="button"
+            className="cal-whd"
+            onClick={() => onDay(day)}
+            aria-label={`Abrir ${day.split('-').reverse().join('/')}`}
+          >
             <small>{weekdayShort(day)}</small>
             <span className={day === today ? 'cal-dn is-today' : 'cal-dn'}>{Number(day.slice(8))}</span>
           </button>
@@ -500,7 +529,12 @@ function WeekGrid({
                       onClick={() => onTick(item.row)}
                     />
                   )}
-                  <button type="button" className="cal-ade-title" title={item.kind === 'row' ? `${item.row.databaseTitle}` : item.title} onClick={(event) => onItem(item, event.currentTarget)}>
+                  <button
+                    type="button"
+                    className="cal-ade-title"
+                    title={item.kind === 'row' ? `${item.row.databaseTitle}` : item.title}
+                    onClick={(event) => onItem(item, event.currentTarget)}
+                  >
                     {item.title}
                   </button>
                 </span>
