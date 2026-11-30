@@ -171,6 +171,9 @@ describe('Calendário', () => {
     await settle()
     expect(root.querySelector('.cal-title')?.textContent).toBe('Segunda-feira, 30 de novembro')
     expect(root.querySelectorAll('.cal-whd')).toHaveLength(1)
+    // A day on its own shows every row of the all-day lane.
+    expect(root.querySelectorAll('.cal-ade')).toHaveLength(4)
+    expect(root.querySelector('.cal-wad .cal-more')).toBeNull()
   })
 
   it('moves by week with ‹ and ›, and comes back with Hoje', async () => {

@@ -514,7 +514,8 @@ function WeekGrid({
       <div className="cal-wad" style={columns}>
         <span className="cal-lab">dia todo</span>
         {days.map((day) => {
-          const { shown, more } = capItems(byDay.get(day)?.allDay ?? [], DAY_ITEMS)
+          // A day on its own has the room: the cap (and "+N mais", which opens the day) is for the week.
+          const { shown, more } = capItems(byDay.get(day)?.allDay ?? [], view === 'day' ? Number.POSITIVE_INFINITY : DAY_ITEMS)
           return (
             <div key={day}>
               {shown.map((item) => (
