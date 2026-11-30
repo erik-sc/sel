@@ -24,7 +24,6 @@ export function detectBlockShortcut(before: string): BlockShortcut | null {
   if (before === '>> ') return { type: 'toggle' }
   if (before === '> ' || before === '" ') return { type: 'quote' }
   if (before === '```') return { type: 'code' }
-  if (before === '$$') return { type: 'equation' }
   if (before === '---') return { type: 'divider' }
   return null
 }
@@ -187,7 +186,8 @@ function parseLines(input: string): ParsedLine[] {
               .slice(i + 1, close)
               .join('\n')
               .trim()
-        out.push({ type: 'equation', title: tex ? [[tex]] : [], indent })
+        // 1.0.0 makes no equation blocks: display math is kept as its LaTeX source, in code.
+        out.push({ type: 'code', title: tex ? [[tex]] : [], props: { language: 'latex' }, indent })
         if (close > 0) i = close
         continue
       }

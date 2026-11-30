@@ -611,13 +611,14 @@ export function parseMarkdown(
       continue
     }
 
-    // `$$ … $$` on one line, or `$$` lines around display math: an equation block. Without a
+    // `$$ … $$` on one line, or `$$` lines around display math: its LaTeX source in a code block (1.0.0
+    // makes no equation blocks). Without a
     // closing `$$` the text stays a paragraph.
     if (text.startsWith('$$')) {
       const math = parseDisplayMath(lines, i, indent)
       if (math) {
         flush()
-        container(indent).push({ type: 'equation', props: { title: math.tex ? [[math.tex]] : [] }, children: [] })
+        container(indent).push({ type: 'code', props: { title: math.tex ? [[math.tex]] : [], language: 'latex' }, children: [] })
         i = math.last
         continue
       }

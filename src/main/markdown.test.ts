@@ -228,15 +228,16 @@ describe('equation blocks', () => {
     expect(pageToMarkdown(repo, p.id).markdown).toBe(`# Math\n\n$$\n${tex}\n$$\n\nafter\n`)
   })
 
-  it('import from $$ lines, one-line $$…$$ and inside a list', () => {
+  it('import from $$ lines, one-line $$…$$ and inside a list as LaTeX code (1.0.0 makes no equations)', () => {
     const { nodes } = parseMarkdown('$$\nx^2\n$$\n\n$$ E = mc^2 $$\n\n- item\n\n    $$\n    \\sum_i i\n    $$\n\ncost $$5 and $$6')
     expect(nodes.map((n) => [n.type, plainText(n.props.title)])).toEqual([
-      ['equation', 'x^2'],
-      ['equation', 'E = mc^2'],
+      ['code', 'x^2'],
+      ['code', 'E = mc^2'],
       ['bulleted_list', 'item'],
       ['text', 'cost $$5 and $$6']
     ])
-    expect(nodes[2].children.map((n) => [n.type, plainText(n.props.title)])).toEqual([['equation', '\\sum_i i']])
+    expect(nodes[0].props.language).toBe('latex')
+    expect(nodes[2].children.map((n) => [n.type, plainText(n.props.title)])).toEqual([['code', '\\sum_i i']])
   })
 
   it('leave an unclosed $$ as text', () => {
@@ -244,7 +245,7 @@ describe('equation blocks', () => {
     expect(nodes.map((n) => n.type)).toEqual(['text', 'text'])
   })
 
-  it('round-trip through export and import', () => {
+  it('come back from an export as LaTeX code', () => {
     const p = repo.create({ type: 'page', parentId: null, props: { title: [['Math']] } })
     repo.create({ type: 'equation', parentId: p.id, props: { title: [[tex]] } })
     repo.create({ type: 'text', parentId: p.id, props: { title: [['between']] } })
@@ -252,11 +253,10 @@ describe('equation blocks', () => {
     const once = pageToMarkdown(repo, p.id).markdown
     const copy = importMarkdownText(repo, once, null)
     expect(repo.children(copy.id).map((b) => [b.type, plainText(b.props.title)])).toEqual([
-      ['equation', tex],
+      ['code', tex],
       ['text', 'between'],
-      ['equation', 'e^{i\\pi} + 1 = 0']
+      ['code', 'e^{i\\pi} + 1 = 0']
     ])
-    expect(pageToMarkdown(repo, copy.id).markdown).toBe(once)
   })
 })
 

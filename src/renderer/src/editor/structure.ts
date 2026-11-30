@@ -29,7 +29,7 @@ function isContainer(b: Block): boolean {
   return b.type === 'page' || b.type === 'database'
 }
 
-/** True for blocks that hold the caret (rich text, code or an equation's TeX). */
+/** True for blocks that hold the caret (rich text or code). */
 export function isEditable(b: Block): boolean {
   return isTextType(b.type) || isPlainTextType(b.type)
 }

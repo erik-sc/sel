@@ -9,6 +9,8 @@ import { putBlocks } from '@/store/blocks'
 import { BlockList } from './BlockView'
 import { EditorContext } from './context'
 import { EditorController } from './controller'
+import { detectBlockShortcut, parseMarkdownBlocks } from './markdown'
+import { isEditable } from './structure'
 
 const block = (id: string, type: BlockType, parentId: string, props: BlockProps = {}, content: string[] = []): Block => ({
   id,
@@ -61,5 +63,14 @@ describe('blocks 1.0.0 no longer offers', () => {
     const order = [...host.querySelectorAll('[data-block-id]')].map((el) => el.getAttribute('data-block-id'))
     expect(order).toEqual(['e', 'r1', 'r2', 'k', 'r3'])
     expect(host.textContent).toContain('Inside two')
+  })
+
+  it('makes no new equation: $$ is no shortcut, pasted display math is LaTeX code', () => {
+    expect(detectBlockShortcut('$$')).toBeNull()
+    expect(parseMarkdownBlocks('$$\nx^2\n$$').map((b) => [b.type, b.props?.language])).toEqual([['code', 'latex']])
+  })
+
+  it('does not put the caret in an old equation', () => {
+    expect(isEditable(PAGE[1])).toBe(false)
   })
 })

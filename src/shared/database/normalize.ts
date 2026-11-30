@@ -46,6 +46,15 @@ function isPropertyType(t: unknown): t is PropertyType {
   return typeof t === 'string' && Object.hasOwn(TYPE_LABELS, t)
 }
 
+/** View types 1.0.0 removed: such a view is shown as a table, and its stored type is left as it is. */
+const REMOVED_VIEW_TYPES: readonly string[] = ['chart', 'gallery', 'calc']
+
+/**
+ * Views that differ from what is stored only because their removed type is shown as a table: not
+ * a repair to write back (a device still on 0.15 keeps its chart). Keyed by the normalised view.
+ */
+const shownAsTable = new WeakSet<DatabaseView>()
+
 function isViewType(t: unknown): t is ViewType {
   return typeof t === 'string' && (VIEW_TYPES as string[]).includes(t)
 }
@@ -228,7 +237,12 @@ export function sanitizeViews(views: DatabaseView[], schema: Schema): DatabaseVi
     if (chosen) v.groupBy = chosen.id
     else delete v.groupBy
 
-    out.push(sameValue(v, raw) ? (raw as DatabaseView) : v)
+    if (sameValue(v, raw)) out.push(raw as DatabaseView)
+    else {
+      if (typeof raw.type === 'string' && REMOVED_VIEW_TYPES.includes(raw.type) && sameValue({ ...v, type: raw.type }, raw))
+        shownAsTable.add(v)
+      out.push(v)
+    }
   })
   return out
 }
@@ -252,8 +266,15 @@ export function ensureDatabaseProps(props: BlockProps | undefined | null): Norma
   const rawViews: unknown = source.views
   let views = sanitizeViews(Array.isArray(rawViews) ? (rawViews as DatabaseView[]) : [], schema)
   if (!views.length) views = [createDefaultView('table', schema, DEFAULT_VIEW_ID)]
-  const viewsChanged = !Array.isArray(rawViews) || rawViews.length !== views.length || views.some((v, i) => v !== rawViews[i])
-  if (!viewsChanged) views = rawViews as DatabaseView[]
+  const viewsChanged =
+    !Array.isArray(rawViews) || rawViews.length !== views.length || views.some((v, i) => v !== rawViews[i] && !shownAsTable.has(v))
+  // Unchanged: the stored views themselves, but a removed type still shows as a table.
+  if (!viewsChanged) {
+    const shown = views
+    views = shown.some((v) => shownAsTable.has(v))
+      ? (rawViews as DatabaseView[]).map((raw, i) => (shownAsTable.has(shown[i]) ? shown[i] : raw))
+      : (rawViews as DatabaseView[])
+  }
   return { schema, views, changed: schemaChanged || viewsChanged }
 }
 

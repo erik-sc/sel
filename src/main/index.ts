@@ -12,6 +12,7 @@ import { readTheme, registerIpc, type SyncHooks } from './ipc'
 import { adoptLegacyProfile, DB_FILE } from './legacy'
 import { copyBeforeOne } from './data/beforeOne'
 import { revealFinance } from './data/financeLegacy'
+import { clearOldLoginItem } from './data/loginItem'
 import { LOGS_DIR, startLog } from './log'
 import { attachShortcuts, buildMenu } from './menu'
 import { raiseNotice } from './notices'
@@ -368,6 +369,8 @@ function start(store: Repository): void {
   // The second instance's command line and working directory are deliberately ignored:
   // nothing a launcher (or a crafted link) passes is interpreted as a path, url or flag.
   app.on('second-instance', focusExisting)
+  // The alarms' start-with-the-computer went with them in 1.0.0 (./data/loginItem.ts).
+  if (clearOldLoginItem(app)) mark('old login item turned off')
   hardenWebContents()
 
   app

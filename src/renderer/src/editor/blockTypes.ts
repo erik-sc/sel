@@ -21,9 +21,9 @@ export function isTextType(type: BlockType): boolean {
   return TEXT_TYPES.includes(type)
 }
 
-/** Blocks whose `props.title` is plain text edited in a textarea: code, and an equation's TeX. */
+/** Blocks whose `props.title` is plain text edited in a textarea: code. (An equation from before 1.0.0 is shown, not edited.) */
 export function isPlainTextType(type: BlockType): boolean {
-  return type === 'code' || type === 'equation'
+  return type === 'code'
 }
 
 /** Types that Enter continues on the next line. */
