@@ -127,6 +127,30 @@ describe('export', () => {
   })
 })
 
+describe('export of a database whose first view is a list (the Tasks database in 1.0.0)', () => {
+  const schema = {
+    title: { id: 'title', name: 'Name', type: 'title' },
+    ok: { id: 'ok', name: 'OK', type: 'checkbox' },
+    d: { id: 'd', name: 'When', type: 'date' }
+  }
+  const list = { id: 'l', name: 'Lista', type: 'list', visibleProperties: ['title'], filters: [], sorts: [] }
+
+  it('takes the columns of the first table view', () => {
+    const p = repo.create({ type: 'page', parentId: null, props: { title: [['P']] } })
+    const table = { id: 't', name: 'Tabela', type: 'table', visibleProperties: ['title', 'd'], filters: [], sorts: [] }
+    const db = repo.create({ type: 'database', parentId: p.id, props: { title: [['Tarefas']], schema, views: [list, table] } as never })
+    repo.create({ type: 'page', parentId: db.id, props: { title: [['Pagar']], values: { ok: true, d: { start: '2026-12-01' } } } })
+    expect(pageToMarkdown(repo, p.id).markdown).toContain('| Name | When |\n| --- | --- |\n| Pagar | 2026-12-01 |')
+  })
+
+  it('takes every column of the schema without a table view', () => {
+    const p = repo.create({ type: 'page', parentId: null, props: { title: [['P']] } })
+    const db = repo.create({ type: 'database', parentId: p.id, props: { title: [['Tarefas']], schema, views: [list] } as never })
+    repo.create({ type: 'page', parentId: db.id, props: { title: [['Pagar']], values: { ok: true, d: { start: '2026-12-01' } } } })
+    expect(pageToMarkdown(repo, p.id).markdown).toContain('| Name | OK | When |\n| --- | --- | --- |\n| Pagar | ☑ | 2026-12-01 |')
+  })
+})
+
 describe('import', () => {
   const source = [
     '---',

@@ -144,15 +144,17 @@ function sourceOf(repo: Repository, db: Block): Block | null {
 }
 
 /**
- * A database as a table. A linked view exports its source's rows with the columns
- * of its own first view, under its own title when it has one.
+ * A database as a table: the columns of its first table view, or every column of the schema
+ * when it has none (a list or board shows only a few: the Tasks database's first view is a list).
+ * A linked view exports its source's rows with the columns of its own table view, under its own
+ * title when it has one.
  */
 function databaseToMarkdown(repo: Repository, db: Block, withTitle: boolean, hidden: Hidden): string[] {
   const source = sourceOf(repo, db)
   const ownTitle = inlineToMarkdown(db.props.title)
   if (!source) return withTitle && ownTitle ? [`**${ownTitle}**`] : []
   const schema = source.props.schema ?? {}
-  const view = db.props.views?.[0]
+  const view = db.props.views?.find((candidate) => candidate?.type === 'table')
   let columns = (view?.visibleProperties ?? Object.keys(schema)).filter((id) => schema[id])
   if (!columns.length) columns = Object.keys(schema)
   const titleId = Object.keys(schema).find((id) => schema[id].type === 'title')
