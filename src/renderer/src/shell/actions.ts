@@ -142,6 +142,24 @@ export function placeOf(id: string): PagePlace | null {
 }
 
 /**
+ * True when a built-in database may live in `parentId` (main's checkSystemHome): the root, or a
+ * page with no database and nothing in the trash at or above it, as far as the window knows.
+ */
+function canHoldSystem(parentId: string | null): boolean {
+  if (parentId === null) return true
+  const parent = getBlock(parentId)
+  if (!parent || parent.type !== 'page') return false
+  const seen = new Set<string>()
+  let cur: Block | undefined = parent
+  while (cur && !seen.has(cur.id)) {
+    seen.add(cur.id)
+    if (cur.type === 'database' || cur.trashedAt !== null) return false
+    cur = cur.parentId ? getBlock(cur.parentId) : undefined
+  }
+  return true
+}
+
+/**
  * Sidebar drag & drop: re-parent or reorder `dragId` relative to `targetId` — before or after it
  * among its siblings, or inside it as its last subpage (a link row in it). Never into itself or one
  * of its own subpages. Returns where the page was, or null when nothing moved.
@@ -166,8 +184,9 @@ export async function dropPage(dragId: string, targetId: string, position: DropP
       afterId = index > 0 ? withoutDragged[index - 1] : null
     }
   }
-  // A built-in database stays at the workspace root; it may only be reordered there.
-  if (parentId !== null && isSystemBlock(dragged)) return null
+  // A built-in database lives at the root or in a note (as the main process checks): never in a
+  // database, a row or the trash.
+  if (isSystemBlock(dragged) && !canHoldSystem(parentId)) return null
   const from = placeOf(dragId)
   if (!from) return null
   // Dropped where it already is: nothing to do.

@@ -65,6 +65,21 @@ describe('dropping a note in the sidebar', () => {
     expect(await dropPage('c1', 'p1', 'inside')).toBeNull()
   })
 
+  it('the Tasks database goes into any live note, never into a database, a row or the trash', async () => {
+    const tasks: Block = { ...page('tasks', null), type: 'database', props: { title: [['Tarefas']], system: 'tasks' } }
+    const table: Block = { ...page('table', null, ['row']), type: 'database' }
+    const trashed: Block = { ...page('gone', null), trashedAt: 1 }
+    await act(async () => putBlocks([tasks, table, page('row', 'table'), trashed]))
+    useTree.setState({ children: { [ROOT]: ['p1', 'p2', 'p3', 'tasks', 'table'], p1: ['c1'] } })
+    expect(await dropPage('tasks', 'row', 'inside')).toBeNull()
+    expect(await dropPage('tasks', 'gone', 'inside')).toBeNull()
+    expect(getBlock('tasks')?.parentId).toBeNull()
+    expect(await dropPage('tasks', 'c1', 'inside')).not.toBeNull()
+    expect(getBlock('tasks')?.parentId).toBe('c1')
+    expect(await dropPage('tasks', 'p2', 'inside')).not.toBeNull()
+    expect(getBlock('tasks')?.parentId).toBe('p2')
+  })
+
   it('"Desfazer" puts it back where it was', async () => {
     const from = await dropPage('c1', 'p3', 'inside')
     expect(getBlock('c1')?.parentId).toBe('p3')
