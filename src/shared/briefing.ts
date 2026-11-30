@@ -162,6 +162,35 @@ export interface Briefing {
   updatedAt: number
 }
 
+/**
+ * A row of Today (1.0.0): an unticked row of a database that has a checkbox and a date
+ * (../shared/database/agenda.ts), dated today or earlier.
+ */
+export interface TodayItem {
+  /** The row (a page). */
+  id: string
+  title: string
+  /** The database it is a row of. */
+  databaseId: string
+  databaseTitle: string
+  /** The note to open for its database: the page that holds it, or the database itself at the root. */
+  noteId: string
+  /** Its date as stored (`YYYY-MM-DD` or `…THH:mm`). */
+  date: string
+  late: boolean
+  /** Whether it repeats: ticking it moves it on, and it can be skipped ("Pular"). */
+  repeats: boolean
+  project?: { name: string; color: string }
+}
+
+/** Today's rows: those late, then those of today, each in date order. */
+export interface TodayList {
+  /** The local day, `YYYY-MM-DD`. */
+  date: string
+  late: TodayItem[]
+  today: TodayItem[]
+}
+
 /** A span of days as the calendar screen shows it: the events and the dated open tasks that fall in it. */
 export interface BriefingAgenda {
   /** The first and the last day of the span, `YYYY-MM-DD`, both included. */
@@ -221,6 +250,10 @@ export interface BriefingApi {
    */
   completeTask(rowId: string): Promise<{ token: string; next?: string }>
   undoCompleteTask(token: string): Promise<void>
+  /** Today's rows from every database with a checkbox and a date (1.0.0). */
+  today(): Promise<TodayList>
+  /** Moves a repeating row on to its next date without ticking it ("Pular"). The token undoes it, as for completeTask. */
+  skipTask(rowId: string): Promise<{ token: string; next: string }>
   /** Databases the task list can use, for the settings. */
   databases(): Promise<BriefingDatabase[]>
   /** `briefing:changed`: calendars were read again or their list changed. Returns an unsubscribe function. */
@@ -306,6 +339,8 @@ export const BRIEFING_INVOKE = {
   'briefing:calendars.test': true,
   'briefing:completeTask': true,
   'briefing:undoCompleteTask': true,
+  'briefing:today': true,
+  'briefing:skipTask': true,
   'briefing:databases': true
 } as const satisfies Record<InvokeChannels<{ briefing: BriefingApi }>, true>
 

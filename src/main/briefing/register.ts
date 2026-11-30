@@ -34,6 +34,8 @@ export function registerBriefingIpc({ repo, onCalendarsChanged }: BriefingIpcCon
     'briefing:agenda': async ([from, to, force]) => (await briefing()).service.agenda(from, to, force === true),
     'briefing:completeTask': async ([id]) => (await briefing()).service.completeTask(id),
     'briefing:undoCompleteTask': async ([token]) => (await briefing()).service.undoCompleteTask(token),
+    'briefing:today': async () => (await briefing()).service.today(),
+    'briefing:skipTask': async ([id]) => (await briefing()).service.skipTask(id),
     'briefing:databases': async () => (await briefing()).service.databases(),
 
     // Calendars. An address comes in through `add` and never goes out again.

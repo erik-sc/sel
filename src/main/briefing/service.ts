@@ -8,12 +8,16 @@ import {
   type BriefingAgenda,
   type BriefingCalendar,
   type BriefingDatabase,
-  type CalendarTestResult
+  type CalendarTestResult,
+  type TodayItem,
+  type TodayList
 } from '../../shared/briefing'
+import { agendaFields, dateStartOf, todayStanding } from '../../shared/database/agenda'
+import { readRecurrence } from '../../shared/tasks/recur'
 import { CALENDAR_ERROR_TEXT } from '../../shared/briefing'
 import { plainText } from '../../shared/richtext'
 import { systemKindOf } from '../../shared/system'
-import { completeTaskValues } from '../../shared/tasks/recur'
+import { completeTaskValues, skipTaskValues } from '../../shared/tasks/recur'
 import type { Block, BlockProps, PropertyValue } from '../../shared/types'
 import type { Repository } from '../db/repository'
 import * as arg from '../validate'
@@ -284,21 +288,97 @@ export class BriefingService {
       return { token }
     }
     const parent = block.type === 'page' && block.parentId ? this.repo.get(block.parentId) : null
-    // The built-in Tasks database completes the way the Tasks screen does (a repeating task moves on).
-    if (block.type === 'page' && systemKindOf(parent) === 'tasks') {
-      const completion = completeTaskValues(block.props.values, new Date(this.now()))
-      if (!completion) throw new Error('That task is already done.')
+    const source = parent && parent.type === 'database' && typeof parent.props.sourceId !== 'string' ? parent : null
+    const fields = block.type === 'page' && source ? agendaFields(source.props.schema) : null
+    const signal = source ? detectSignal(source.props) : null
+    const completion = fields ? completeTaskValues(block.props.values, new Date(this.now()), fields) : null
+    // A row of a database with a checkbox and a date that repeats, or one of the Tasks database,
+    // moves on (or is done) as the agenda says; any other is done as its database says "done"
+    // (a status moves too), with its agenda box ticked so that it leaves Today.
+    if (fields && (completion?.next || systemKindOf(source) === 'tasks' || !signal)) {
+      if (!completion) throw new Error('Essa tarefa já está feita.')
       this.repo.update(id, { props: { values: completion.values } as BlockProps })
       this.undo.set(token, { id, at: this.now(), previous: completion.previous })
       return completion.next ? { token, next: completion.next } : { token }
     }
-    const signal = parent && parent.type === 'database' && typeof parent.props.sourceId !== 'string' ? detectSignal(parent.props) : null
-    if (!signal) throw new Error('That task cannot be marked done from here.')
+    if (!signal) throw new Error('Essa tarefa não pode ser concluída daqui.')
     const plan = planCompletion(signal, block.props)
-    if (!plan) throw new Error('That task is already done.')
+    if (!plan) throw new Error('Essa tarefa já está feita.')
+    if (fields && plan.values[fields.done] !== true) {
+      if (!Object.hasOwn(plan.previous, fields.done)) plan.previous[fields.done] = block.props.values?.[fields.done]
+      plan.values[fields.done] = true
+    }
     this.repo.update(id, { props: { values: plan.values } as BlockProps })
     this.undo.set(token, { id, at: this.now(), previous: plan.previous })
     return { token }
+  }
+
+  /** Moves a repeating row on to its next date, unticked ("Pular"). The token undoes it. */
+  skipTask(rawId: unknown): { token: string; next: string } {
+    const id = arg.id(rawId, 'task')
+    const block = this.repo.get(id)
+    if (!block || block.trashedAt !== null || block.type !== 'page') throw new Error('Essa tarefa não existe mais.')
+    const parent = block.parentId ? this.repo.get(block.parentId) : null
+    const fields =
+      parent && parent.type === 'database' && typeof parent.props.sourceId !== 'string' ? agendaFields(parent.props.schema) : null
+    const skipped = fields ? skipTaskValues(block.props.values, new Date(this.now()), fields) : null
+    if (!skipped) throw new Error('Essa tarefa não se repete.')
+    this.pruneUndo()
+    const token = randomUUID()
+    this.repo.update(id, { props: { values: skipped.values } as BlockProps })
+    this.undo.set(token, { id, at: this.now(), previous: skipped.previous })
+    return { token, next: skipped.next }
+  }
+
+  /**
+   * Today (1.0.0): every unticked row of every database that has a checkbox and a date, dated
+   * today or earlier; late first, then today, each in date order. Linked views, archived
+   * databases and those in the trash are not looked at (a source's rows are its own).
+   */
+  today(): TodayList {
+    const date = localDay(new Date(this.now()))
+    const out: TodayList = { date, late: [], today: [] }
+    const databases = this.repo.listDatabases({ archived: false })
+    const phrases = this.phrasesDatabase(databases)
+    for (const database of databases) {
+      if (database.id === phrases?.id) continue
+      const fields = agendaFields(database.props.schema)
+      if (!fields) continue
+      let place: { noteId: string; databaseTitle: string } | null = null
+      const projectOptions = fields.project ? (database.props.schema?.[fields.project]?.options ?? []) : []
+      for (const row of this.repo.children(database.id)) {
+        if (row.type !== 'page' || row.trashedAt !== null) continue
+        const values = row.props.values
+        const standing = todayStanding(values, fields, date)
+        if (!standing || !values) continue
+        place ??= {
+          noteId: [...this.repo.ancestors(database.id)].reverse().find((block) => block.type === 'page')?.id ?? database.id,
+          databaseTitle:
+            plainText(database.props.title ?? [])
+              .trim()
+              .slice(0, 120) || 'Sem título'
+        }
+        const item: TodayItem = {
+          id: row.id,
+          title: plainText(row.props.title ?? [])
+            .trim()
+            .slice(0, 500),
+          databaseId: database.id,
+          databaseTitle: place.databaseTitle,
+          noteId: place.noteId,
+          date: dateStartOf(values[fields.date]) ?? date,
+          late: standing === 'late',
+          repeats: !!fields.recurrence && readRecurrence(values[fields.recurrence]) !== null
+        }
+        const option = fields.project ? projectOptions.find((each) => each.id === values[fields.project as string]) : undefined
+        if (option) item.project = { name: option.name.slice(0, 120), color: option.color }
+        out[standing].push(item)
+      }
+    }
+    const byDate = (a: TodayItem, b: TodayItem): number => a.date.localeCompare(b.date) || a.title.localeCompare(b.title)
+    out.late.sort(byDate)
+    out.today.sort(byDate)
+    return out
   }
 
   undoCompleteTask(rawToken: unknown): void {

@@ -10,5 +10,7 @@ export const REVIEWED = [
   'briefing:completeTask',
   'briefing:databases',
   'briefing:get',
+  'briefing:skipTask',
+  'briefing:today',
   'briefing:undoCompleteTask'
 ]
