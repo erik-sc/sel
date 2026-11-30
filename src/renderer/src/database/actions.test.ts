@@ -186,6 +186,44 @@ describe('cell edits are built from the store at commit time', () => {
     }
   })
 
+  it('a repeating row of any database with a checkbox and a date moves on when ticked, with Desfazer', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 10, 30, 9, 0))
+    try {
+      const weekly = JSON.stringify({ rule: 'FREQ=WEEKLY', from: 'due', text: 'toda semana' })
+      const agenda = { ...schema, 'agenda.recurrence': { id: 'agenda.recurrence', name: 'Repetição', type: 'text' } } as L.Schema
+      seed([page('rep', 'Regar', { date: { start: '2026-11-30' }, 'agenda.recurrence': weekly }), page('once', 'Ligar', { date: { start: '2026-11-30' } })], {
+        schema: agenda,
+        views: [tableView]
+      })
+      toasts.length = 0
+      actions.toggleCheckbox('rep', schema.chk)
+      expect(valuesOf('rep')).toEqual({ date: { start: '2026-12-07' }, 'agenda.recurrence': weekly })
+      expect(toasts.at(-1)?.message).toMatch(/^Próxima vez: /)
+      toasts.at(-1)?.action?.run()
+      expect(valuesOf('rep')).toEqual({ date: { start: '2026-11-30' }, 'agenda.recurrence': weekly })
+      // "Pular" moves it on without ticking; a row that does not repeat cannot be skipped and is simply ticked.
+      expect(actions.skipRow('rep')).toBe(true)
+      expect(valuesOf('rep').date).toEqual({ start: '2026-12-07' })
+      expect(toasts.at(-1)?.message).toMatch(/^Pulada para /)
+      expect(actions.skipRow('once')).toBe(false)
+      actions.toggleCheckbox('once', schema.chk)
+      expect(valuesOf('once').chk).toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('gives a database with a checkbox and a date a hidden repetition property once', () => {
+    seed([], { schema, views: [tableView] })
+    actions.ensureRecurrenceProperty('db')
+    expect(dbProps().schema?.['agenda.recurrence']).toEqual({ id: 'agenda.recurrence', name: 'Repetição', type: 'text' })
+    expect((dbProps().views as DatabaseView[])[0].visibleProperties).not.toContain('agenda.recurrence')
+    const batches = store.batches.length
+    actions.ensureRecurrenceProperty('db')
+    expect(store.batches.length).toBe(batches)
+  })
+
   it('writes nothing when the value did not change', () => {
     seed([page('r', 'Row', { txt: 'same', num: 1 })])
     actions.setCell('r', schema.txt, 'same')
