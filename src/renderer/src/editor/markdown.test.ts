@@ -7,8 +7,7 @@ import {
   parseMarkdownBlocks,
   parseMarkdownNodes
 } from './markdown'
-import { defaultDatabaseProps,
-  taskListDatabaseProps, filterSlashItems, isCssCover, COVER_PRESETS } from './blockTypes'
+import { defaultDatabaseProps, taskListDatabaseProps, filterSlashItems, isCssCover, COVER_PRESETS } from './blockTypes'
 
 describe('detectBlockShortcut', () => {
   it('detects headings', () => {

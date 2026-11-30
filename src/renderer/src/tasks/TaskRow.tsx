@@ -23,7 +23,7 @@ import { useHome } from '@/home/store'
 import { openPage } from '@/store/tabs'
 import { announce } from '@/a11y/announce'
 import { isMenuKeyEcho, keyboardAnchor, moveFocusAmong, takeMenuKey } from '@/a11y/keys'
-import { tagStyle } from '@/database/common'
+import { colorName } from '@/database/common'
 import { Calendar } from '@/ui/icons'
 import { Menu, type MenuItem } from '@/ui/Menu'
 import { Popover, type PopoverAnchor } from '@/ui/Popover'
@@ -428,23 +428,38 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
           {due
             ? chip(
                 'date',
-                dueText || <Calendar size={12} />,
+                // Under a day's heading the date is that day's word ("Hoje"): rows read the same everywhere.
+                dueText || dueFull || <Calendar size={12} />,
                 dueFull,
-                [due.overdue && !task.done ? 'is-overdue' : '', dueText ? '' : 'is-icon'].filter(Boolean).join(' ')
+                [
+                  due.overdue && !task.done ? 'is-overdue' : '',
+                  !due.overdue && !task.done && task.due?.slice(0, 10) === today ? 'is-today' : '',
+                  dueText || dueFull ? '' : 'is-icon'
+                ]
+                  .filter(Boolean)
+                  .join(' ')
               )
             : empty('date')}
-          {task.recurrence && chip('repeat', '↻', repeat, 'is-icon')}
+          {task.recurrence && chip('repeat', `↻ ${repeat}`, repeat)}
           {task.priority
             ? chip('priority', `P${task.priority}`, words.priorityName(task.priority), `is-p${task.priority}`)
             : empty('priority')}
-          {task.project ? chip('project', `#${task.project.name}`, task.project.name) : empty('project')}
+          {task.project
+            ? chip(
+                'project',
+                <>
+                  <i className="task-dot" style={{ background: `var(--c-${colorName(task.project.color)})` }} aria-hidden="true" />
+                  {task.project.name}
+                </>,
+                task.project.name
+              )
+            : empty('project')}
           {task.labels.map((label, index) => (
             <button
               key={label.id}
               type="button"
               tabIndex={-1}
               className="task-chip is-labels"
-              style={tagStyle(label.color)}
               ref={
                 index === 0
                   ? (el) => {
@@ -459,7 +474,8 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
               }}
               onDoubleClick={(event) => event.stopPropagation()}
             >
-              @{label.name}
+              <i className="task-dot" style={{ background: `var(--c-${colorName(label.color)})` }} aria-hidden="true" />
+              {label.name}
             </button>
           ))}
           {!task.labels.length && empty('labels')}

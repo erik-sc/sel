@@ -122,8 +122,10 @@ describe('a list of task rows', () => {
     expect(first.getAttribute('aria-label')).toContain('#Home')
     const chips = [...first.querySelectorAll('.task-chip')].map((chip) => chip.textContent)
     // The time is written the way the system's locale writes times.
-    expect(chips).toEqual([expect.stringMatching(/^Tomorrow 0?9:30/), 'P1', '#Home'])
-    expect(rowOf('b').querySelector('.task-chip.is-repeat')?.textContent).toBe('↻')
+    // A project is its colour dot and its name, as in Reminders.
+    expect(chips).toEqual([expect.stringMatching(/^Tomorrow 0?9:30/), 'P1', 'Home'])
+    expect(first.querySelector('.task-chip.is-project .task-dot')).not.toBeNull()
+    expect(rowOf('b').querySelector('.task-chip.is-repeat')?.textContent).toMatch(/^↻ \S/)
     // Every button inside a row is for the pointer: the row has keys for them.
     for (const button of document.querySelectorAll('[data-task-row] button')) expect((button as HTMLElement).tabIndex).toBe(-1)
     expect(await seriousViolations()).toEqual([])

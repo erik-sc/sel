@@ -1,24 +1,22 @@
 /*
  * A task row (TaskRow.tsx), wherever a list draws it: the Tasks screen, Today, the calendar's day
- * and the task panel. Every colour, size and duration is a token from styles/tokens.css.
+ * and the task panel. As in Reminders: a circle, the title, and under it one grey line of
+ * metadata separated by "·" (date, colour dot + project, ↻ repetition); late in coral, today in
+ * moss. Empty fields and the row's actions show on hover or focus only (always on touch).
+ * Every colour, size and duration is a token from styles/tokens.css.
  */
 
 .task-row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: start;
-  gap: 10px;
-  margin: 0 -6px;
-  padding: 0 6px 0 calc(var(--depth, 0) * 28px + 6px);
+  gap: 12px;
+  margin: 0;
+  padding: 0 2px 0 calc(var(--depth, 0) * 28px + 2px);
   border-bottom: var(--hairline) solid var(--border);
-  border-radius: var(--radius-s);
   cursor: default;
   outline: none;
   transition: background-color var(--duration-fast) var(--ease);
-}
-
-.task-row:hover {
-  background-color: var(--bg-hover);
 }
 
 .task-row.is-current {
@@ -34,9 +32,9 @@
   --task-colour: var(--border-control, var(--border-strong));
   box-sizing: border-box;
   flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  margin-top: 9px;
+  width: 22px;
+  height: 22px;
+  margin-top: 11px;
   border: 1.5px solid var(--task-colour);
   border-radius: var(--radius-pill);
   transition:
@@ -71,21 +69,23 @@
 
 .task-check:active,
 .is-done > .task-check {
-  background-color: var(--task-colour);
+  border-color: var(--accent);
+  background-color: var(--accent);
+  box-shadow: inset 0 0 0 3px var(--sheet);
 }
 
 .task-body {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
-  padding: 6px 0;
+  padding: 10px 0;
 }
 
 .task-title {
   max-width: 100%;
-  font-size: var(--text-ui);
-  line-height: var(--leading-body);
+  font-size: var(--text-body);
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
@@ -117,8 +117,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 4px;
-  margin-left: -6px;
+  gap: 0;
   color: var(--text-tertiary);
   font-size: var(--text-sm);
 }
@@ -131,24 +130,43 @@
   display: inline-flex;
   align-items: center;
   min-height: 20px;
-  padding: 0 6px;
-  border: var(--hairline) solid transparent;
-  border-radius: var(--radius-xs);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
   color: var(--text-tertiary);
   font-size: var(--text-sm);
-  line-height: 1.6;
-  transition:
-    background-color var(--duration-fast) var(--ease),
-    color var(--duration-fast) var(--ease);
+  line-height: 1.5;
+  transition: color var(--duration-fast) var(--ease);
+}
+
+/* The fields are one line of text, separated by "·". */
+.task-chip + .task-chip::before,
+.task-chips > :not(.task-chip) + .task-chip::before {
+  content: '·';
+  margin: 0 6px;
+  color: var(--text-tertiary);
 }
 
 .task-chip:hover {
-  background-color: var(--bg-active);
   color: var(--text);
 }
 
 .task-chip.is-overdue {
-  color: var(--danger);
+  color: var(--late);
+}
+
+.task-chip.is-today {
+  color: var(--accent);
+  font-weight: var(--weight-medium);
+}
+
+/* A select value (project, label): its colour as a dot only. */
+.task-dot {
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  flex: none;
 }
 
 .task-chip.is-icon {
@@ -167,9 +185,21 @@
   color: var(--c-blue-ink);
 }
 
-/* A field the task has not got yet, offered as a chip ("+ Date"). */
+/* A field the task has not got yet ("+ Data"): named on hover or focus only. */
 .task-chip.is-empty {
-  border: 1px dashed var(--border-control, var(--border-strong));
+  display: none;
+  opacity: 0.6;
+}
+
+.task-row:hover .task-chip.is-empty,
+.task-row:focus-within .task-chip.is-empty {
+  display: inline-flex;
+}
+
+@media (hover: none) {
+  .task-chip.is-empty {
+    display: inline-flex;
+  }
 }
 
 /* The key of an empty chip, only on the row in focus (the keys act on the focused row). */
@@ -213,7 +243,7 @@
   display: flex;
   align-items: flex-start;
   gap: 2px;
-  padding-top: 6px;
+  padding-top: 10px;
 }
 
 /* Indent, outdent and the menu: there when the row is hovered or has focus. */
@@ -347,5 +377,13 @@
     padding-top: 0;
     padding-bottom: 0;
     border-bottom-width: 0;
+  }
+}
+
+/* A touch screen has no hover: the row's actions stay in view. */
+@media (hover: none) {
+  .task-moves,
+  .task-more {
+    opacity: 1;
   }
 }

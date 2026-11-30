@@ -762,7 +762,7 @@ export function TableView(p: ViewProps): JSX.Element {
         </div>
 
         <button type="button" className="db-new-row" onClick={() => p.onNewRow()}>
-          <Plus size={14} /> New
+          <Plus size={14} /> Nova linha
         </button>
       </div>
       <div className="db-table-footer">

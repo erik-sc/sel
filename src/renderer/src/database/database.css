@@ -93,8 +93,27 @@
 }
 
 .db-root.is-inline .db-title {
-  font-size: var(--text-h3);
-  font-weight: var(--weight-subheading);
+  color: var(--text-tertiary);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0;
+}
+
+/* Inside a note the database's tools stay out of the way until it is pointed at or in use. */
+.db-root.is-inline .db-tools {
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease);
+}
+
+.db-root.is-inline:hover .db-tools,
+.db-root.is-inline:focus-within .db-tools {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .db-root.is-inline .db-tools {
+    opacity: 1;
+  }
 }
 
 /* ---- linked views ---- */
@@ -314,10 +333,10 @@
   flex-shrink: 0;
   height: var(--control-height);
   margin-left: 2px;
-  padding: 0 16px;
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--accent-text);
+  padding: 0 10px;
+  border-radius: var(--radius-m);
+  background: var(--accent-soft);
+  color: var(--accent);
   font-size: var(--text-md);
   font-weight: var(--weight-semibold);
   transition:
@@ -326,7 +345,7 @@
 }
 
 .db-root .db-new-button:hover {
-  filter: brightness(1.08);
+  filter: brightness(0.97);
 }
 
 .db-root .db-new-button:active {
@@ -1097,11 +1116,11 @@ button.db-formula-item:hover {
   flex-shrink: 0;
 }
 
-/* Rounded container. `clip` (not `hidden`) so the header can stay sticky to the page scroller. */
+/* `clip` (not `hidden`) so the header can stay sticky to the page scroller. Plain rows on the
+   sheet, told apart by hairlines: no grey box behind the table or its numbers. */
 .db-table-sheet {
   overflow: clip;
-  border-radius: var(--radius-m);
-  background: var(--fill-4);
+  border-top: var(--hairline) solid var(--border);
 }
 
 .db-thead,
@@ -1117,9 +1136,8 @@ button.db-formula-item:hover {
   top: 0;
   z-index: 3;
   height: var(--table-row-height);
-  background: linear-gradient(var(--fill-4), var(--fill-4)), var(--glass-thick-bg);
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  color: var(--text-secondary);
+  background: var(--sheet);
+  color: var(--text-tertiary);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
 }
@@ -1352,6 +1370,7 @@ button.db-formula-item:hover {
 
 .db-td.is-number .db-cell-value {
   justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
 }
 
 .db-td.is-focused,
@@ -1398,20 +1417,18 @@ button.db-formula-item:hover {
   width: 100%;
   height: var(--table-row-height);
   padding: 0 10px 0 calc(var(--db-gutter) + 10px);
-  color: var(--text-tertiary);
+  color: var(--accent);
+  font-weight: var(--weight-medium);
   text-align: left;
-  transition:
-    background-color var(--duration-fast) var(--ease),
-    color var(--duration-fast) var(--ease);
+  transition: opacity var(--duration-fast) var(--ease);
 }
 
 .db-new-row:hover {
-  background: var(--bg-hover);
-  color: var(--text-secondary);
+  opacity: 0.75;
 }
 
 .db-list .db-new-row {
-  padding-left: 14px;
+  padding-left: 2px;
 }
 
 .db-table-footer {
@@ -1621,70 +1638,187 @@ button.db-formula-item:hover {
   background: none;
 }
 
-/* ---- list: inset grouped list ---- */
+/* ---- list: rows as in Reminders ----
+   A circle to tick, the title, and under it one grey line of metadata separated by "·": a select
+   as a colour dot and its name, a date in words (coral when late, moss today). Empty fields and
+   the row's actions show on hover or focus only, and always on a touch screen. */
 .db-list {
   display: flex;
   flex-direction: column;
   margin-top: 2px;
-  overflow: hidden;
-  border-radius: var(--radius-m);
-  background: var(--fill-4);
+  border-top: var(--hairline) solid var(--border);
 }
 
 .db-list-row {
+  position: relative;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: var(--table-row-height);
-  padding: 0 14px;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 2px;
   border-bottom: var(--hairline) solid var(--border);
   cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease);
-}
-
-.db-list-row:hover {
-  background: var(--bg-hover);
 }
 
 .db-list .db-empty-row {
-  padding: 0 14px;
+  padding: 14px 2px;
   border-bottom: var(--hairline) solid var(--border);
-}
-
-.db-list-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 20px;
-  color: var(--text-secondary);
-}
-
-.db-list-title {
-  flex: 1;
-  min-width: 60px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: var(--weight-medium);
-}
-
-.db-list-title.is-muted {
   color: var(--text-tertiary);
 }
 
-.db-list-props {
+.db-list .db-list-check {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--text-tertiary) 70%, transparent);
+  transition:
+    background var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease);
+}
+
+.db-list .db-list-check:hover {
+  border-color: var(--accent);
+}
+
+.db-list .db-list-check.is-checked {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: inset 0 0 0 3px var(--sheet);
+}
+
+.db-list-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.db-list-title {
+  overflow: hidden;
+  font-size: var(--text-body);
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.db-list-title.is-muted,
+.db-list-row.is-done .db-list-title {
+  color: var(--text-tertiary);
+}
+
+.db-list-row.is-done .db-list-title {
+  text-decoration: line-through;
+}
+
+.db-list-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  color: var(--text-tertiary);
+  font-size: var(--text-sm);
+}
+
+.db-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.db-meta-item + .db-meta-item::before {
+  content: '·';
+  margin: 0 6px;
+  color: var(--text-tertiary);
+}
+
+/* Inside the grey line a value is text: no tag boxes. */
+.db-list-meta .db-tag {
+  height: auto;
+  padding: 0;
+  background: none !important;
+  color: inherit !important;
+  font-weight: var(--weight-regular);
+}
+
+.db-list-meta .db-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.db-meta-item.is-ghost {
+  display: none;
+  opacity: 0.6;
+}
+
+.db-list-row:hover .db-meta-item.is-ghost,
+.db-list-row:focus-within .db-meta-item.is-ghost {
+  display: inline-flex;
+}
+
+.db-meta-option {
+  display: inline-flex;
+  align-items: center;
+}
+
+.db-meta-dot {
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.db-meta-date.is-late {
+  color: var(--late);
+}
+
+.db-meta-date.is-today {
+  color: var(--accent);
+  font-weight: var(--weight-medium);
+}
+
+.db-list-actions {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  flex-shrink: 1;
-  min-width: 0;
-  max-width: 60%;
-  margin-left: auto;
-  overflow: hidden;
-  color: var(--text-secondary);
-  font-size: var(--text-md);
+  gap: 2px;
+  flex-shrink: 0;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease);
+}
+
+.db-list-row:hover .db-list-actions,
+.db-list-row:focus-within .db-list-actions {
+  opacity: 1;
+}
+
+.db-list-action {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-m);
+  color: var(--text-tertiary);
+}
+
+.db-list-action:hover {
+  background: var(--fill-2);
+  color: var(--text);
+}
+
+@media (hover: none) {
+  .db-list-actions {
+    opacity: 1;
+  }
+
+  .db-meta-item.is-ghost {
+    display: inline-flex;
+  }
 }
 
 /* ---- gallery ---- */

@@ -190,59 +190,28 @@
 }
 
 .pe-head {
-  padding-top: 64px;
+  padding-top: 18px;
 }
 
 .pe-head.has-cover {
-  padding-top: 20px;
+  padding-top: 12px;
 }
 
-.pe-head.has-cover.has-icon {
-  padding-top: 0;
-}
-
-/* Page icon: emoji on a rounded-square tile, like an app icon. */
-.pe-root .pe-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.4em;
-  height: 1.4em;
-  border-radius: var(--radius-l);
-  background: var(--fill-3);
-  box-shadow: inset 0 0 0 var(--hairline) var(--glass-border);
-  font-size: var(--text-emoji-hero);
-  line-height: 1;
-  transition:
-    background var(--duration-fast) var(--ease),
-    transform var(--duration-fast) var(--ease);
-}
-
-.pe-root .pe-head.has-cover .pe-icon {
-  position: relative;
-  margin-top: -0.8em;
-  background: var(--glass-thick-bg);
-  backdrop-filter: blur(var(--glass-thick-blur)) saturate(var(--glass-saturate));
-  box-shadow: var(--shadow-card), inset 0 0 0 var(--hairline) var(--glass-border), inset 0 1px 0 var(--glass-highlight);
-}
-
-.pe-root .pe-icon:hover {
-  background: var(--fill-1);
-}
-
-.pe-root .pe-head.has-cover .pe-icon:hover {
-  background: var(--bg-elevated);
-}
-
-.pe-root .pe-icon:active {
-  transform: scale(0.96);
+/* Date and time of the note, centred above the title, as in Notes. */
+.pe-stamp {
+  margin: 0 0 14px;
+  color: var(--text-tertiary);
+  font-size: var(--text-sm);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .pe-head-actions {
   display: flex;
+  justify-content: flex-end;
   gap: 4px;
   min-height: 26px;
-  margin: 8px 0 4px -8px;
+  margin: 0 -8px 2px;
   opacity: 0;
   transition: opacity var(--duration-fast) var(--ease);
 }
@@ -1073,9 +1042,6 @@ span[class*='rt-bg-'] {
 .blk-database-box {
   flex: 1;
   min-width: 0;
-  padding: 8px 12px;
-  border-radius: var(--radius-m);
-  background: var(--fill-4);
   /*
    * An embedded database is by far the heaviest block (hundreds of cells) and is not part
    * of the text flow: while it is off screen its layout and paint are skipped. Text blocks

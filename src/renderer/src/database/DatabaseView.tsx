@@ -620,7 +620,7 @@ export function DatabaseView(props: {
             </button>
           }
           <button type="button" className="db-new-button" onClick={() => onNewRow()}>
-            New
+            Nova
           </button>
         </div>
       </div>

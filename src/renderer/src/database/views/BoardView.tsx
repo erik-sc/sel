@@ -312,7 +312,7 @@ export function BoardView(p: ViewProps): JSX.Element {
               className="db-board-new"
               onClick={() => p.onNewRow({ values: group.key ? { [groupProp.id]: group.key } : {} })}
             >
-              <Plus size={14} /> New
+              <Plus size={14} /> Novo
             </button>
           </div>
         )
