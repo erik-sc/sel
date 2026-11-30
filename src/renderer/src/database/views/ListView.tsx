@@ -1,5 +1,7 @@
 import { memo, useCallback, useMemo, useRef } from 'react'
 import type { JSX } from 'react'
+import { agendaFields, type AgendaFields } from '@shared/database/agenda'
+import { readRecurrence } from '@shared/tasks/recur'
 import type { Block, PropertySchema } from '@shared/types'
 import { Close, Plus } from '@/ui/icons'
 import * as L from '../logic'
@@ -8,6 +10,7 @@ import { CellDisplay, hasDisplayValue } from '../cells'
 import { colorName, RowTitleInput, rowTitle, type ViewProps } from '../common'
 import { useRelated } from '../related'
 import { dayTone, shortDay } from './meta'
+import { QuickAddRow } from './QuickAddRow'
 import { useItemWindow, WINDOW_MIN_ITEMS } from './windowing'
 
 /** A list row's height before it is measured (a title and a line of metadata). */
@@ -45,6 +48,7 @@ const ListRow = memo(function ListRow({
   row,
   props,
   check,
+  agenda,
   editing,
   measureRef,
   onDoneEditing,
@@ -56,6 +60,8 @@ const ListRow = memo(function ListRow({
   props: PropertySchema[]
   /** The box to tick, when the database has one. */
   check: PropertySchema | undefined
+  /** The database's checkbox and date, when it has both: a repeating row can be skipped. */
+  agenda: AgendaFields | null
   editing: boolean
   measureRef: (el: HTMLElement | null) => (() => void) | undefined
   onDoneEditing: () => void
@@ -67,6 +73,8 @@ const ListRow = memo(function ListRow({
   const title = rowTitle(row)
   const done = !!check && L.getCellValue(row, check) === true
   const today = L.todayISO()
+  const values = (row.props.values ?? {}) as Record<string, unknown>
+  const repeats = !done && !!agenda?.recurrence && readRecurrence(values[agenda.recurrence]) !== null
   const filled = props.filter((p) => hasDisplayValue(row, p, cells))
   const empty = props.filter((p) => !hasDisplayValue(row, p, cells))
   return (
@@ -117,6 +125,19 @@ const ListRow = memo(function ListRow({
         )}
       </span>
       <span className="db-list-actions">
+        {repeats && (
+          <button
+            type="button"
+            className="db-list-action is-text"
+            title="Pular para a próxima vez"
+            onClick={(event) => {
+              event.stopPropagation()
+              actions.skipRow(row.id)
+            }}
+          >
+            Pular
+          </button>
+        )}
         <button
           type="button"
           className="db-list-action"
@@ -141,6 +162,8 @@ export function ListView(p: ViewProps): JSX.Element {
   const check = useMemo(() => visible.find((prop) => prop.type === 'checkbox'), [visible])
   const props = useMemo(() => visible.filter((prop) => prop.type !== 'title' && prop !== check), [visible, check])
   const onDoneEditing = useCallback(() => setEditingRowId(null), [setEditingRowId])
+  // A database with a checkbox and a date: "Novo item" at the top, and repeating rows move on.
+  const agenda = useMemo(() => agendaFields(schema), [schema])
   // Long lists draw only the rows near the viewport, and always the one being edited.
   const listRef = useRef<HTMLDivElement>(null)
   const keys = useMemo(() => rows.map((row) => row.id), [rows])
@@ -154,6 +177,7 @@ export function ListView(p: ViewProps): JSX.Element {
   })
   return (
     <div className="db-list" ref={listRef}>
+      {agenda && <QuickAddRow databaseId={p.databaseId} schema={schema} view={view} />}
       {slots.flatMap((slot) =>
         slot.kind === 'spacer' ? (
           <div key={slot.key} className="db-window-spacer" style={{ height: slot.height }} aria-hidden="true" />
@@ -167,6 +191,7 @@ export function ListView(p: ViewProps): JSX.Element {
                 row={row}
                 props={props}
                 check={check}
+                agenda={agenda}
                 editing={editingRowId === row.id}
                 measureRef={measure(row.id)}
                 onDoneEditing={onDoneEditing}

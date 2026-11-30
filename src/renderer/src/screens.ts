@@ -4,7 +4,6 @@
 // can read this list (store/tabs.ts) without importing any feature.
 import type { ComponentType } from 'react'
 import { BRIEFING_SCREENS } from './briefing/screens'
-import { TASKS_SCREENS } from './tasks/screens'
 
 export interface Screen {
   /** What the tab holds (./routes.ts). */
@@ -17,7 +16,7 @@ export interface Screen {
   Host: ComponentType
 }
 
-export const SCREENS: readonly Screen[] = [...BRIEFING_SCREENS, ...TASKS_SCREENS]
+export const SCREENS: readonly Screen[] = [...BRIEFING_SCREENS]
 
 /** The screen a tab showing `pageId` shows: by its route, or by the page it stands for. */
 export function screenOf(pageId: string | null | undefined, screens: readonly Screen[] = SCREENS): Screen | null {

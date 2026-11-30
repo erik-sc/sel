@@ -23,6 +23,7 @@ export const REMOVED_SETTING_PREFIXES: readonly string[] = [
   'briefing.traditions',
   'briefing.ownPhrases',
   'tasks.refineBriefing',
+  'tasks.refineMark',
   'tasks.refineHerman',
   'tasks.refineTime',
   'shell.focusDim'

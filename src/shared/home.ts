@@ -8,12 +8,13 @@
 
 import type { SettingsSpec } from './settings'
 import type { CommandSpec } from './commands'
+import { TASKS_NOTE_ID } from './tasks'
 
 export const HOME_SETTING = 'home'
 export const STARTUP_SETTING = 'shell.startup'
 
 /** The screens that can be the home (their routes, see renderer/src/store/tabs.ts). */
-export const HOME_SCREENS = ['_today', '_tasks', '_calendar'] as const
+export const HOME_SCREENS = ['_today', '_calendar'] as const
 export type HomeScreen = (typeof HOME_SCREENS)[number]
 
 export type Home = { kind: 'page'; id: string } | { kind: 'screen'; route: HomeScreen } | null
@@ -24,8 +25,9 @@ export type StartupMode = (typeof STARTUP_MODES)[number]
 
 /** The shape of a block id (the backend enforces the same). */
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/
-/** The one home screen 1.0.0 removed. */
+/** The home screens 1.0.0 removed: the Meditations (the home is Today) and Tasks (now a note). */
 const REMOVED_HOME_SCREEN = '_notebook'
+const TASKS_SCREEN = '_tasks'
 
 function isPlain(value: unknown): value is Record<string, unknown> {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return false
@@ -45,7 +47,9 @@ export function cleanHome(value: unknown): Home | undefined {
     const route = value['route']
     if ((HOME_SCREENS as readonly unknown[]).includes(route)) return { kind: 'screen', route: route as HomeScreen }
     // The Meditations, a home screen until 1.0.0 removed them: the home is Today.
-    return route === REMOVED_HOME_SCREEN ? { kind: 'screen', route: '_today' } : undefined
+    if (route === REMOVED_HOME_SCREEN) return { kind: 'screen', route: '_today' }
+    // Tasks is the note "Tarefas" since 1.0.0.
+    return route === TASKS_SCREEN ? { kind: 'page', id: TASKS_NOTE_ID } : undefined
   }
   return undefined
 }

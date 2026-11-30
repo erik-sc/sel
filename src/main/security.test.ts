@@ -378,7 +378,12 @@ describe('ipc argument validation', () => {
     expect(arg.writableSettingKey('shell.startup')).toBe('shell.startup')
     for (const key of ['home.x', 'homes']) expect(() => arg.writableSettingKey(key)).toThrow('read-only')
     expect(arg.settingValueFor('home', { kind: 'page', id: 'abc-123' })).toEqual({ kind: 'page', id: 'abc-123' })
-    for (const route of ['_today', '_tasks', '_calendar']) {
+    // Tasks is the note "Tarefas" since 1.0.0: a home stored as its old screen opens the note.
+    expect(arg.settingValueFor('home', { kind: 'screen', route: '_tasks' })).toEqual({
+      kind: 'page',
+      id: '7a5c5e1d-7a5c-4a5c-8a5c-7a5c5e1d0002'
+    })
+    for (const route of ['_today', '_calendar']) {
       expect(arg.settingValueFor('home', { kind: 'screen', route })).toEqual({ kind: 'screen', route })
     }
     // The Meditations were removed in 1.0.0: a home on them is Today.

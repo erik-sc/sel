@@ -35,10 +35,10 @@ describe('a new feature in a window', () => {
     const [order, command] = paletteCommand(spec, handlers['open-fake'])
     expect(command).toMatchObject({ id: 'open-fake', title: 'Fake', keywords: ['pretend'], shortcut: 'CmdOrCtrl+Alt+Y' })
     const ids = BUILTIN_COMMANDS.map((c) => c.id)
-    // 125: between selecting all tasks (96) and a new tab (150).
-    expect(order).toBeGreaterThan(96)
+    // 125: between adding a task (90) and a new tab (150).
+    expect(order).toBeGreaterThan(90)
     expect(order).toBeLessThan(150)
-    expect(ids.indexOf('new-tab') - ids.indexOf('select-all-tasks')).toBe(1)
+    expect(ids.indexOf('new-tab') - ids.indexOf('add-task')).toBe(1)
   })
 
   it('has its line on the shortcuts screen, after moving a week in the calendar', () => {

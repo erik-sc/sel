@@ -1,19 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Block, BlockProps } from '../types'
 import { TASK_PROPS, TASKS_DATABASE_ID, tasksDatabaseProps } from './index'
-import {
-  cleanRefineSetting,
-  daysBetween,
-  isRefined,
-  missingFields,
-  needsRefining,
-  readRefineSettings,
-  REFINE_DEFAULTS,
-  REFINE_SETTING,
-  refineList,
-  refineSummary,
-  UNDATED_CAP
-} from './refine'
+import { daysBetween, isRefined, missingFields, needsRefining, refineList, refineSummary, UNDATED_CAP } from './refine'
 
 const at = (day: number, hour = 12): number => new Date(2026, 9, day, hour).getTime()
 
@@ -129,16 +117,5 @@ describe('what is stored', () => {
     expect(summary.undated).toEqual([{ id: 'plain', title: 'plain' }])
     const many = Array.from({ length: UNDATED_CAP + 5 }, (_, index) => row(`t${index}`, {}, at(10, index)))
     expect(refineSummary(database, many, at(21, 10)).undated).toHaveLength(UNDATED_CAP)
-  })
-})
-
-describe('the settings', () => {
-  it('keep the mark on the sidebar, on by default', () => {
-    expect(readRefineSettings(() => null)).toEqual(REFINE_DEFAULTS)
-    expect(REFINE_DEFAULTS).toEqual({ mark: true })
-    expect(cleanRefineSetting(REFINE_SETTING.mark, false)).toBe(false)
-    expect(cleanRefineSetting(REFINE_SETTING.mark, 'no')).toBeUndefined()
-    expect(cleanRefineSetting('tasks.refineTime', { enabled: true, time: '09:30', days: [1] })).toBeUndefined()
-    expect(readRefineSettings((key) => (key === REFINE_SETTING.mark ? 'junk' : null))).toEqual({ mark: true })
   })
 })

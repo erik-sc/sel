@@ -113,7 +113,9 @@ describe('running the tools of every block', () => {
     expect(repo.get(c)?.parentId).toBeNull()
     const task = idOf(run('add_task', { text: 'A row' }))
     expect(() => run('move_page', { id: task, parent: a })).toThrow(/a row stays in its database/)
-    expect(() => run('move_page', { id: TASKS_DATABASE_ID, parent: a })).toThrow(/built-in/)
+    // The Tasks database lives in a note since 1.0.0 ("Tarefas"); it may move to another, never into a database.
+    expect(run('move_page', { id: TASKS_DATABASE_ID, parent: a })).toContain('Moved')
+    expect(repo.get(TASKS_DATABASE_ID)?.parentId).toBe(a)
   })
 
   it('deletes to the trash, lists it and restores from it; never for good', () => {

@@ -1,5 +1,4 @@
 import { plainText } from '../richtext'
-import type { SettingsSpec } from '../settings'
 import type { Block } from '../types'
 import { TASK_PRIORITIES, TASK_PROPS } from './index'
 
@@ -149,36 +148,3 @@ export function refineSummary(database: Block, rows: readonly Block[], now: numb
     undated: undated.slice(0, UNDATED_CAP).map(({ row }) => ({ id: row.id, title: plainText(row.props.title ?? []).trim() }))
   }
 }
-
-// ---- settings: the mark ------------------------------------------------------------------
-
-export interface RefineSettings {
-  /** A quiet mark on the sidebar's Tasks item while there is something to refine. */
-  mark: boolean
-}
-
-export const REFINE_DEFAULTS: RefineSettings = { mark: true }
-
-export const REFINE_SETTING: Record<keyof RefineSettings, string> = { mark: 'tasks.refineMark' }
-
-/** Not synced: the mark belongs to the device it shows on. */
-export const REFINE_KEYS = Object.values(REFINE_SETTING)
-
-/** The value a refine setting accepts from a renderer, or undefined when it does not. */
-export function cleanRefineSetting(key: string, value: unknown): unknown {
-  return key === REFINE_SETTING.mark && typeof value === 'boolean' ? value : undefined
-}
-
-/** The settings as stored, each one its default when nothing valid is stored. */
-export function readRefineSettings(get: (key: string) => unknown): RefineSettings {
-  let stored: unknown
-  try {
-    stored = get(REFINE_SETTING.mark)
-  } catch {
-    stored = undefined
-  }
-  const mark = cleanRefineSetting(REFINE_SETTING.mark, stored)
-  return { mark: typeof mark === 'boolean' ? mark : REFINE_DEFAULTS.mark }
-}
-
-export const REFINE_SETTINGS: SettingsSpec = { keys: REFINE_KEYS, clean: cleanRefineSetting }

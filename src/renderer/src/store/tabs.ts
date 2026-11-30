@@ -1,5 +1,7 @@
 import { create } from 'zustand'
 import { cleanHome, cleanStartup, HOME_SETTING, homeTarget, STARTUP_SETTING, type Home, type StartupMode } from '@shared/home'
+import { TASKS_NOTE_ID } from '@shared/tasks'
+import { OLD_TASKS_ROUTE } from '../routes'
 import { SCREENS } from '../screens'
 import { notifyError } from '../ui/toast'
 import { addCacheRoots, fetchBlocks, newId, scheduleSweep } from './blocks'
@@ -44,6 +46,8 @@ const ALIASES = new Map<string, string>(SCREENS.flatMap((screen) => (screen.alia
  * hold only these keys, and a window never has two tabs with the same one.
  */
 export function tabKey(pageId: string): string {
+  // The Tasks screen is the note "Tarefas" since 1.0.0: a stored tab or link that names it opens the note.
+  if (pageId === OLD_TASKS_ROUTE) return TASKS_NOTE_ID
   return ALIASES.get(pageId) ?? pageId
 }
 

@@ -339,13 +339,13 @@ suite('sync with real git: flows', () => {
     expect(b.repo.getSetting('home')).toEqual({ kind: 'screen', route: '_today' })
 
     // The other way round: the device that syncs first has the later choice.
-    a.repo.setSetting('home', { kind: 'screen', route: '_tasks' })
+    a.repo.setSetting('home', { kind: 'page', id: 'tarefas' })
     a.repo.setSetting('sync.homeAt', 9000)
     b.repo.setSetting('home', { kind: 'screen', route: '_calendar' })
     b.repo.setSetting('sync.homeAt', 8000)
     await sync(b, a, b)
-    expect(a.repo.getSetting('home')).toEqual({ kind: 'screen', route: '_tasks' })
-    expect(b.repo.getSetting('home')).toEqual({ kind: 'screen', route: '_tasks' })
+    expect(a.repo.getSetting('home')).toEqual({ kind: 'page', id: 'tarefas' })
+    expect(b.repo.getSetting('home')).toEqual({ kind: 'page', id: 'tarefas' })
   })
 
   it('clears the home on the other device when it is cleared', async () => {

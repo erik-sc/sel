@@ -7,10 +7,9 @@ import type { ComponentType, ReactNode } from 'react'
 import type { SidebarItemId } from '@shared/sidebar'
 import { setQuickFindOpen, setSettingsOpen } from '@/store/ui'
 import { IconButton } from '@/ui/Button'
-import { Archive, Calendar, Check, Clock, Home, Plus, Search, Settings, Star, Page, Trash } from '@/ui/icons'
+import { Archive, Calendar, Clock, Home, Plus, Search, Settings, Star, Page, Trash } from '@/ui/icons'
 import { openCalendar, openToday } from '@/briefing/route'
-import { openTasks, preloadTasks } from '@/tasks/gate'
-import { initRefining, useRefining } from '@/tasks/refining'
+import { initToday, todayCount, useTodayList } from '@/briefing/todayList'
 import { MOD_KEY } from '@/ui/platform'
 import { useTree } from '@/store/tree'
 import { tabPage, useTabs } from '@/store/tabs'
@@ -44,7 +43,8 @@ function Action({
   icon,
   onClick,
   preload,
-  route
+  route,
+  badge
 }: {
   id: SidebarItemId
   icon: ReactNode
@@ -52,6 +52,8 @@ function Action({
   preload?: () => void
   /** The screen it opens: the row is the selected one while that screen is shown. */
   route?: string
+  /** A quiet number at the right (Hoje: how many rows it shows). */
+  badge?: number
 }) {
   const copy = useSidebarCopy()
   const active = useTabs((state) => !!route && tabPage(state.tabs.find((t) => t.id === state.activeId)) === route)
@@ -66,25 +68,20 @@ function Action({
     >
       {icon}
       <span>{copy.items[id]}</span>
+      {!!badge && (
+        <span className="sidebar-badge" aria-label={`, ${badge}`}>
+          {badge}
+        </span>
+      )}
     </button>
   )
 }
 
-/** Tasks, with a quiet mark (no number) while tasks wait to be refined and the mark is on. */
-function TasksItem() {
-  const copy = useSidebarCopy()
-  const marked = useRefining((state) => state.mark && state.count > 0)
-  useEffect(() => initRefining(), [])
-  return (
-    <button type="button" className="sidebar-action" onPointerEnter={preloadTasks} onFocus={preloadTasks} onClick={openTasks}>
-      <Check />
-      <span>
-        {copy.items.tasks}
-        {marked && <span className="sr-only">, {copy.toRefine}</span>}
-      </span>
-      {marked && <i className="sidebar-mark" aria-hidden="true" title={copy.toRefine} />}
-    </button>
-  )
+/** Hoje, with how many rows it shows. */
+function TodayItem() {
+  const count = useTodayList(todayCount)
+  useEffect(() => initToday(), [])
+  return <Action id="today" icon={<TodayIcon />} route={TODAY_ROUTE} onClick={openToday} badge={count} />
 }
 
 function SearchItem() {
@@ -171,14 +168,13 @@ export const SIDEBAR_ITEM_DEFS: Record<SidebarItemId, SidebarItemDef> = {
   today: {
     id: 'today',
     icon: <Clock />,
-    Render: () => <Action id="today" icon={<TodayIcon />} route={TODAY_ROUTE} onClick={openToday} />
+    Render: TodayItem
   },
   calendar: {
     id: 'calendar',
     icon: <Calendar />,
     Render: () => <Action id="calendar" icon={<CalendarIcon />} route={CALENDAR_ROUTE} onClick={openCalendar} />
   },
-  tasks: { id: 'tasks', icon: <Check />, Render: TasksItem },
   'new-page': { id: 'new-page', icon: <Plus />, Render: NewPageButton },
   favorites: { id: 'favorites', icon: <Star />, Render: FavoritesItem },
   pages: { id: 'pages', icon: <Page />, Render: PagesItem },

@@ -123,7 +123,7 @@ describe('a new feature', () => {
     expect(new Set(combos).size).toBe(combos.length)
     buildMenu(commands)
     const view = electron.menu.find((menu) => menu.label === 'View')?.submenu ?? []
-    const addTask = view.findIndex((item) => item.label === 'Add a Task…')
+    const addTask = view.findIndex((item) => item.label === 'Nova tarefa…')
     expect(view[addTask + 1]).toMatchObject({ label: 'Fake', accelerator: 'CmdOrCtrl+Alt+Y' })
   })
 })
@@ -159,7 +159,8 @@ describe('each list of features', () => {
   it('names a feature with one word, so a feature is one line added', () => {
     for (const [file, start] of LISTS) {
       const listed = entries(file, start, '[', ']')
-      expect(listed.length, file).toBeGreaterThan(1)
+      // Since 1.0.0 the screens are Today and the calendar's alone (one feature): a list may hold one entry.
+      expect(listed.length, file).toBeGreaterThan(0)
       for (const entry of listed) expect(entry, file).toMatch(/^(\.\.\.)?[A-Za-z_]+$/)
     }
     // INVOKE writes the shell's own channels, then one spread per feature.

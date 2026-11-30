@@ -13,7 +13,7 @@ import {
   type SidebarItemId
 } from './sidebar'
 
-const DEFAULT_TOP = ['search', 'home', 'today', 'calendar', 'tasks', 'new-page']
+const DEFAULT_TOP = ['search', 'home', 'today', 'calendar', 'new-page']
 const DEFAULT_FOOTER = ['trash', 'archive', 'settings', 'sync']
 
 describe('the sidebar layout', () => {
@@ -42,8 +42,8 @@ describe('the sidebar layout', () => {
   })
 
   it('leaves out hidden items and those whose feature is off', () => {
-    const resolved = resolveSidebar({ order: [], hidden: ['search', 'settings', 'pages', 'nonsense'] }, (id) => id !== 'tasks')
-    expect(resolved.top).toEqual(DEFAULT_TOP.filter((id) => id !== 'search' && id !== 'tasks'))
+    const resolved = resolveSidebar({ order: [], hidden: ['search', 'settings', 'pages', 'nonsense'] }, (id) => id !== 'calendar')
+    expect(resolved.top).toEqual(DEFAULT_TOP.filter((id) => id !== 'search' && id !== 'calendar'))
     expect(resolved.middle).toEqual(['favorites'])
     expect(resolved.footer).toEqual(['trash', 'archive', 'sync'])
   })
@@ -96,13 +96,13 @@ describe('the sidebar layout', () => {
     expect(down.indexOf('new-page')).toBe(down.indexOf('pages') + 1)
     expect(stepItem(down, all, 'new-page', -1)).toEqual(order)
     // The middle items only change places with each other.
-    expect(stepItem(order, all, 'favorites', 1)!.slice(6, 8)).toEqual(['pages', 'favorites'])
+    expect(stepItem(order, all, 'favorites', 1)!.slice(5, 7)).toEqual(['pages', 'favorites'])
     expect(stepItem(order, all, 'favorites', -1)).toBeNull()
     // An item the list does not show keeps its neighbour.
     const shown = all.filter((id) => id !== 'calendar')
-    const moved = stepItem(order, shown, 'tasks', -1)!
+    const moved = stepItem(order, shown, 'new-page', -1)!
     expect(moved.indexOf('calendar')).toBe(moved.indexOf('today') + 1)
-    expect(moved.indexOf('tasks')).toBe(order.indexOf('today'))
+    expect(moved.indexOf('new-page')).toBe(order.indexOf('today'))
   })
 
   it('drops an item into a zone, never a middle item outside the middle', () => {
@@ -114,8 +114,8 @@ describe('the sidebar layout', () => {
     expect(zoneOf(beforeTrash, 'today')).toBe('footer')
     const toTop = dropItem(order, 'settings', 'top', null)!
     expect(toTop.indexOf('settings')).toBe(toTop.indexOf('favorites') - 1)
-    expect(dropItem(order, 'pages', 'middle', 'favorites')!.slice(6, 8)).toEqual(['pages', 'favorites'])
-    expect(dropItem(order, 'favorites', 'middle', null)!.slice(6, 8)).toEqual(['pages', 'favorites'])
+    expect(dropItem(order, 'pages', 'middle', 'favorites')!.slice(5, 7)).toEqual(['pages', 'favorites'])
+    expect(dropItem(order, 'favorites', 'middle', null)!.slice(5, 7)).toEqual(['pages', 'favorites'])
     expect(dropItem(order, 'pages', 'top', null)).toBeNull()
     expect(dropItem(order, 'search', 'middle', null)).toBeNull()
     expect(dropItem(order, 'search', 'footer', 'home')).toBeNull()

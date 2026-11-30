@@ -8,8 +8,6 @@ export type SidebarLocale = 'en' | 'pt-BR'
 export interface SidebarCopy {
   /** What each item is called in the sidebar and in its settings. */
   items: Record<SidebarItemId, string>
-  /** Read after Tasks while its quiet mark shows: tasks are waiting to be refined. */
-  toRefine: string
   /** The MCP light at the foot: whether Claude reaches sel. */
   mcp: Record<'on' | 'local' | 'starting' | 'problem' | 'off', string> & { open: string }
   /** The heading over the page tree. */
@@ -53,7 +51,6 @@ export const SIDEBAR_COPY: Record<SidebarLocale, SidebarCopy> = {
       home: 'Home',
       today: 'Today',
       calendar: 'Calendar',
-      tasks: 'Tasks',
       'new-page': 'New page',
       favorites: 'Favorites',
       pages: 'Pages',
@@ -62,7 +59,6 @@ export const SIDEBAR_COPY: Record<SidebarLocale, SidebarCopy> = {
       settings: 'Settings',
       sync: 'Sync'
     },
-    toRefine: 'tasks to refine',
     mcp: {
       on: 'MCP on',
       local: 'MCP on, this computer only',
@@ -103,7 +99,6 @@ export const SIDEBAR_COPY: Record<SidebarLocale, SidebarCopy> = {
       home: 'Home',
       today: 'Hoje',
       calendar: 'Calendário',
-      tasks: 'Tarefas',
       'new-page': 'Nova página',
       favorites: 'Favoritos',
       pages: 'Páginas',
@@ -112,7 +107,6 @@ export const SIDEBAR_COPY: Record<SidebarLocale, SidebarCopy> = {
       settings: 'Configurações',
       sync: 'Sincronização'
     },
-    toRefine: 'tarefas a refinar',
     mcp: {
       on: 'MCP ligado',
       local: 'MCP ligado, só neste computador',

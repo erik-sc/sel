@@ -7,5 +7,5 @@
 export const TODAY_ROUTE = '_today'
 /** The calendar screen, likewise. */
 export const CALENDAR_ROUTE = '_calendar'
-/** The Tasks screen (tasks/gate.ts). */
-export const TASKS_ROUTE = '_tasks'
+/** The Tasks screen until 1.0.0: a tab that still holds it shows the note "Tarefas" (store/tabs.ts). */
+export const OLD_TASKS_ROUTE = '_tasks'

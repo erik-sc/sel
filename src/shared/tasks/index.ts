@@ -88,25 +88,28 @@ export function taskSchemaProblem(schema: unknown): string | null {
 /** Visible in the database's own views; the recurrence rule and completion time stay hidden. */
 const VISIBLE = [TASK_PROPS.title, TASK_PROPS.done, TASK_PROPS.due, TASK_PROPS.priority, TASK_PROPS.project, TASK_PROPS.labels]
 
-/** The block the seed creates. A function: callers may change what they are given. */
+/**
+ * The block the seed creates. A function: callers may change what they are given. The property
+ * names stay in English: tools over MCP (and the user's assistant) address them by name.
+ */
 export function tasksDatabaseProps(): BlockProps {
   const schema: Record<string, PropertySchema> = {
-    [TASK_PROPS.title]: { id: TASK_PROPS.title, name: 'Tarefa', type: 'title' },
-    [TASK_PROPS.done]: { id: TASK_PROPS.done, name: 'Feito', type: 'checkbox' },
-    [TASK_PROPS.due]: { id: TASK_PROPS.due, name: 'Data', type: 'date' },
+    [TASK_PROPS.title]: { id: TASK_PROPS.title, name: 'Task', type: 'title' },
+    [TASK_PROPS.done]: { id: TASK_PROPS.done, name: 'Done', type: 'checkbox' },
+    [TASK_PROPS.due]: { id: TASK_PROPS.due, name: 'Due', type: 'date' },
     [TASK_PROPS.priority]: {
       id: TASK_PROPS.priority,
-      name: 'Prioridade',
+      name: 'Priority',
       type: 'select',
       options: TASK_PRIORITIES.map((option) => ({ ...option }))
     },
-    [TASK_PROPS.project]: { id: TASK_PROPS.project, name: 'Projeto', type: 'select', options: [] },
-    [TASK_PROPS.labels]: { id: TASK_PROPS.labels, name: 'Etiquetas', type: 'multi_select', options: [] },
-    [TASK_PROPS.recurrence]: { id: TASK_PROPS.recurrence, name: 'Repetição', type: 'text' },
-    [TASK_PROPS.completedAt]: { id: TASK_PROPS.completedAt, name: 'Concluída em', type: 'date' },
+    [TASK_PROPS.project]: { id: TASK_PROPS.project, name: 'Project', type: 'select', options: [] },
+    [TASK_PROPS.labels]: { id: TASK_PROPS.labels, name: 'Labels', type: 'multi_select', options: [] },
+    [TASK_PROPS.recurrence]: { id: TASK_PROPS.recurrence, name: 'Recurrence', type: 'text' },
+    [TASK_PROPS.completedAt]: { id: TASK_PROPS.completedAt, name: 'Completed at', type: 'date' },
     [TASK_PROPS.parent]: {
       id: TASK_PROPS.parent,
-      name: 'Tarefa mãe',
+      name: 'Parent task',
       type: 'relation',
       relation: { databaseId: TASKS_DATABASE_ID, limit: 'one' }
     }

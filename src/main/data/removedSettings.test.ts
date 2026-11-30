@@ -22,7 +22,8 @@ describe('the settings of removed features', () => {
       'briefing.phraseDay',
       'briefing.traditions',
       'tasks.refineTime',
-      'shell.focusDim'
+      'shell.focusDim',
+      'tasks.refineMark'
     ]
     const kept = [
       'sync.remoteUrl',
@@ -32,7 +33,6 @@ describe('the settings of removed features', () => {
       'finance.household',
       'briefing.phrasesDatabaseId',
       'briefing.name',
-      'tasks.refineMark',
       'shell.startup'
     ]
     for (const key of [...gone, ...kept]) repo.setSetting(key, key === 'home' ? { kind: 'screen', route: '_today' } : 'x')

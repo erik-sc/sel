@@ -194,3 +194,11 @@
     transition: none;
   }
 }
+
+/* Hoje's count: a quiet number at the right, as in Reminders. */
+.sidebar-badge {
+  margin-left: auto;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}

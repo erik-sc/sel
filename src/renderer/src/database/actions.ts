@@ -27,9 +27,10 @@ import type {
   ViewType
 } from '../../../shared/types'
 import { partnerOf } from '../../../shared/relation'
-import { systemKindOf } from '../../../shared/system'
 import { TASK_PROPS } from '../../../shared/tasks'
-import { completeTaskOps } from '../../../shared/tasks/recur'
+import { completeTaskValues, skipTaskValues, type TaskCompletion } from '../../../shared/tasks/recur'
+import { AGENDA_RECURRENCE, agendaFields, recurrenceProperty, type AgendaFields } from '../../../shared/database/agenda'
+import { shortDay } from './views/meta'
 import { applyOps, getBlock, loadChildren, loadTree, newId, refreshBlocks, useBlockStore } from '../store/blocks'
 import { notifyWriteFailed } from '../failures/notify'
 import { notifyError, toast } from '../ui/toast'
@@ -735,10 +736,55 @@ export function updateCell(rowId: string, prop: PropertySchema, update: (current
 }
 
 /**
+ * The agenda fields of the database `row` is a row of (shared/database/agenda.ts), when `prop` is
+ * its box to tick: ticking it is completing the row, and a repeating row moves on instead.
+ */
+function agendaOf(row: Block, prop: PropertySchema): AgendaFields | null {
+  if (prop.type !== 'checkbox' || !row.parentId) return null
+  const database = getBlock(row.parentId)
+  if (!database || database.type !== 'database') return null
+  const fields = agendaFields(database.props.schema)
+  return fields && fields.done === prop.id ? fields : null
+}
+
+/** Whether completing this row goes through the agenda: it repeats, or it is a task of the Tasks database. */
+function completesAsAgenda(row: Block, fields: AgendaFields): boolean {
+  return !!fields.completedAt || (!!fields.recurrence && valuesOf(row)[fields.recurrence] !== undefined)
+}
+
+function valuesOf(row: Block): L.Values {
+  return L.isPlainObject(row.props.values) ? (row.props.values as L.Values) : {}
+}
+
+/** The values of `row` with a completion (or a skip) taken back: only what it touched changes. */
+function undone(row: Block, previous: TaskCompletion['previous']): L.Values {
+  const values = { ...valuesOf(row) }
+  for (const [key, value] of Object.entries(previous)) {
+    if (value === undefined) delete values[key]
+    else values[key] = value
+  }
+  return values
+}
+
+/** Says where a repeating row went, with "Desfazer" that brings it back. */
+function movedOnToast(rowId: string, next: string, previous: TaskCompletion['previous'], skipped: boolean): void {
+  const day = shortDay(next, L.todayISO())
+  toast(skipped ? `Pulada para ${day}` : `Próxima vez: ${day}`, {
+    action: {
+      label: 'Desfazer',
+      run: () => {
+        const row = getBlock(rowId)
+        if (row) run([valuesOp(rowId, undone(row, previous))])
+      }
+    }
+  })
+}
+
+/**
  * One change to the same property of many rows, as one batch (the table's selection bar).
- * Each cell is read from the store at commit time. Done in the built-in Tasks database
- * goes the way a click on it does (`toggleCheckbox`): a repeating task moves on, and
- * every completion is dated.
+ * Each cell is read from the store at commit time. Ticking the box of an agenda database goes the
+ * way a click on it does (`toggleCheckbox`): a repeating row moves on, and a task of the Tasks
+ * database is dated.
  */
 export function editCells(rowIds: string[], prop: PropertySchema, change: L.BulkChange): void {
   const ops: Op[] = []
@@ -749,9 +795,12 @@ export function editCells(rowIds: string[], prop: PropertySchema, change: L.Bulk
     const latest = latestProp(row, prop)
     const current = L.getCellValue(row, latest)
     const next = L.bulkValue(latest, current, change)
-    if (latest.id === TASK_PROPS.done && latest.type === 'checkbox' && systemKindOf(getBlock(row.parentId)) === 'tasks') {
-      if (next === true && current !== true) ops.push(...completeTaskOps(row, now))
-      else if (next !== true && current === true) ops.push(reopenTaskOp(row))
+    const fields = agendaOf(row, latest)
+    if (fields && completesAsAgenda(row, fields)) {
+      if (next === true && current !== true) {
+        const completion = completeTaskValues(valuesOf(row), now, fields)
+        if (completion) ops.push(valuesOp(row.id, completion.values))
+      } else if (next !== true && current === true) ops.push(reopenOp(row, fields))
       continue
     }
     const op = cellOp(row, latest, next)
@@ -762,22 +811,56 @@ export function editCells(rowIds: string[], prop: PropertySchema, change: L.Bulk
 
 export function toggleCheckbox(rowId: string, prop: PropertySchema): void {
   if (prop.type !== 'checkbox') return
-  const before = getBlock(rowId)
-  if (before && L.getCellValue(before, prop) !== true) playSound('done')
-  // Done in the built-in Tasks database means what it means on the Tasks screen: a repeating
-  // task moves on to its next date, and every completion is dated.
   const row = getBlock(rowId)
-  if (row && prop.id === TASK_PROPS.done && systemKindOf(getBlock(row.parentId)) === 'tasks') {
-    if (L.getCellValue(row, prop) === true) run([reopenTaskOp(row)])
-    else run(completeTaskOps(row, new Date()))
+  if (row && L.getCellValue(row, prop) !== true) playSound('done')
+  // The box of an agenda database: a repeating row moves on to its next date (with an undo), a
+  // task of the Tasks database is dated when done.
+  const fields = row ? agendaOf(row, prop) : null
+  if (row && fields && completesAsAgenda(row, fields)) {
+    if (L.getCellValue(row, prop) === true) {
+      run([reopenOp(row, fields)])
+      return
+    }
+    const completion = completeTaskValues(valuesOf(row), new Date(), fields)
+    if (!completion) return
+    run([valuesOp(row.id, completion.values)])
+    if (completion.next) movedOnToast(row.id, completion.next, completion.previous, false)
     return
   }
   updateCell(rowId, prop, (current) => current !== true)
 }
 
+/** Gives an agenda database the hidden property its rows' repetition is kept in, when it has none yet. */
+export function ensureRecurrenceProperty(databaseId: string): void {
+  const { schema, ready } = snapshot(databaseId)
+  if (!ready || L.propOf(schema, AGENDA_RECURRENCE) || !agendaFields(schema) || agendaFields(schema)?.recurrence) return
+  setSchema(databaseId, { ...schema, [AGENDA_RECURRENCE]: recurrenceProperty() })
+}
+
+/** Moves a repeating row of an agenda database on to its next date without ticking it ("Pular"). False when it does not repeat. */
+export function skipRow(rowId: string): boolean {
+  const row = getBlock(rowId)
+  const database = row?.parentId ? getBlock(row.parentId) : undefined
+  const fields = database?.type === 'database' ? agendaFields(database.props.schema) : null
+  if (!row || !fields) return false
+  const skipped = skipTaskValues(valuesOf(row), new Date(), fields)
+  if (!skipped) return false
+  run([valuesOp(row.id, skipped.values)])
+  movedOnToast(row.id, skipped.next, skipped.previous, true)
+  return true
+}
+
+/** A completed row back to open: not done, and (in the Tasks database) no completion time. */
+function reopenOp(row: Block, fields: AgendaFields): Op {
+  const values: L.Values = { ...valuesOf(row) }
+  delete values[fields.done]
+  if (fields.completedAt) delete values[fields.completedAt]
+  return valuesOp(row.id, values)
+}
+
 /** A completed task of the Tasks database back to open: not done, no completion time. */
 export function reopenTaskOp(row: Block): Op {
-  const values: L.Values = { ...(L.isPlainObject(row.props.values) ? (row.props.values as L.Values) : {}) }
+  const values: L.Values = { ...valuesOf(row) }
   delete values[TASK_PROPS.done]
   delete values[TASK_PROPS.completedAt]
   return valuesOp(row.id, values)

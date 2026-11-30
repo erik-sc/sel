@@ -2851,3 +2851,59 @@ input.db-rule-value:focus {
 .db-window-spacer.is-grid-row {
   grid-column: 1 / -1;
 }
+
+/* "Novo item": the quick add of a database with a checkbox and a date, at the top of its list. */
+.db-quick-add {
+  border-bottom: var(--hairline) solid var(--border);
+}
+
+.db-quick-add-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  padding: 0 2px;
+  cursor: text;
+}
+
+.db-quick-add-plus {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.db-quick-add-line input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+
+.db-quick-add-line input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.db-quick-add-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: -4px 0 8px 36px;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.db-list-action.is-text {
+  width: auto;
+  padding: 0 8px;
+  font-size: 13px;
+  color: var(--accent);
+}

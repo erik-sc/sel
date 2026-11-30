@@ -11,7 +11,6 @@ import { BRIEFING_SETTINGS } from './briefing'
 import { HOME_SETTINGS } from './home'
 import { MCP_SETTINGS } from './mcp'
 import { SIDEBAR_SETTINGS } from './sidebar'
-import { REFINE_SETTINGS } from './tasks/refine'
 import { cleanTasksFeedSetting, TASKS_FEED_KEY } from './tasks/ics'
 import { UPDATES_SETTINGS } from './updates'
 import { HISTORY_SETTINGS } from './versions'
@@ -54,7 +53,6 @@ export const SETTINGS: readonly SettingsSpec[] = [
   BRIEFING_SETTINGS,
   UPDATES_SETTINGS,
   MCP_SETTINGS,
-  REFINE_SETTINGS,
   TASKS_FEED_SETTINGS
 ]
 

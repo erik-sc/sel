@@ -16,8 +16,6 @@ describe('the built-in commands', () => {
       'open-calendar',
       'open-tasks',
       'add-task',
-      'refine-tasks',
-      'select-all-tasks',
       'new-tab',
       'close-tab',
       'reopen-tab',

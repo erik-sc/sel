@@ -10,14 +10,11 @@ import { TASK_PROPS, TASKS_DATABASE_ID } from '@shared/tasks'
 import { parseTask, type ParsedTask, type ParsedToken } from '@shared/tasks/parse'
 import * as actions from '@/database/actions'
 import * as L from '@/database/logic'
-import { useTasksGate, type TaskListKey } from './gate'
+import type { TaskListKey } from './gate'
 import { dueLabel } from './lists'
 import { findOption, fragmentAt, listDefaults, localeDayFirst, shiftIgnored, suggest, taskValues, type IgnoredSpan } from './addTask'
 
 const DAY_FIRST = localeDayFirst()
-
-/** The last focus request served: a request made before the screen loaded is served once it mounts. */
-let servedFocus = 0
 
 const KIND_LABEL: Record<ParsedToken['kind'], string> = {
   date: 'date',
@@ -63,13 +60,6 @@ export function QuickAdd(props: QuickAddProps): JSX.Element {
   const [closed, setClosed] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const mirror = useRef<HTMLDivElement>(null)
-  const focus = useTasksGate((state) => state.focus)
-
-  useEffect(() => {
-    if (focus === servedFocus) return
-    servedFocus = focus
-    input.current?.focus()
-  }, [focus])
 
   const projectNames = useMemo(() => projects.map((option) => option.name), [projects])
   const labelNames = useMemo(() => labels.map((option) => option.name), [labels])

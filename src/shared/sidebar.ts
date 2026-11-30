@@ -12,7 +12,8 @@ export const SIDEBAR_SETTING = 'sidebar'
 
 /**
  * Every item, in its default order. An id never changes once released: it is what the stored
- * layout and other devices refer to. `favorites` and `pages` are the scrolling middle; the
+ * layout and other devices refer to. ('tasks' left in 1.0.0: Tasks is a note in the tree; a
+ * stored layout that names it keeps the id, which this version ignores.) `favorites` and `pages` are the scrolling middle; the
  * items before them are the top of the sidebar, the items after them its footer.
  */
 export const SIDEBAR_ITEMS = [
@@ -20,7 +21,6 @@ export const SIDEBAR_ITEMS = [
   'home',
   'today',
   'calendar',
-  'tasks',
   'new-page',
   'favorites',
   'pages',
