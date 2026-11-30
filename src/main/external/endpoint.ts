@@ -150,7 +150,7 @@ export class ExternalEndpoint {
         })
       })
     } catch (err) {
-      this.error = 'The connection for other apps could not be opened.'
+      this.error = 'Não foi possível abrir a conexão para outros apps.'
       console.error('[mcp] could not listen', err)
       throw err
     }

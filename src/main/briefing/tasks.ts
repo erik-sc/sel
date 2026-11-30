@@ -364,7 +364,7 @@ export function selectTasks(blocks: Iterable<TaskBlock>, options: TaskOptions): 
       // A linked view shows another database's rows: its source is the task list, not the view.
       const linked = typeof props.sourceId === 'string'
       const usable = !trashed && !linked && !excluded.has(block.id) && (!wanted || wanted.has(block.id))
-      databases.set(block.id, { signal: usable ? detectSignal(props) : null, name: titleOf(props) || 'Untitled' })
+      databases.set(block.id, { signal: usable ? detectSignal(props) : null, name: titleOf(props) || 'Sem título' })
     } else if (block.type === 'page') {
       head.title = titleOf(props)
       if (!trashed && head.parentId !== null) rows.push({ block, seen })
@@ -413,7 +413,7 @@ export function selectTasks(blocks: Iterable<TaskBlock>, options: TaskOptions): 
     const props = isObject(block.props) ? (block.props as BlockProps) : {}
     if (!isOpenRow(signal, props) || isDead(block.parentId)) continue
     const values = valuesOf(props)
-    const task: BriefingTask = { id: block.id, kind: 'row', title: titleOf(props) || 'Untitled', pageId: block.id, source: database.name }
+    const task: BriefingTask = { id: block.id, kind: 'row', title: titleOf(props) || 'Sem título', pageId: block.id, source: database.name }
     // Without a priority a task sits between the medium and the low ones.
     let rank = 1.5
     if (signal.priority) {
@@ -487,7 +487,7 @@ export function selectTasks(blocks: Iterable<TaskBlock>, options: TaskOptions): 
     const page = heads.get(pageId)
     if (!page || page.type !== 'page' || page.updatedAt < todoSince) continue
     if (block.trashedAt != null || isDead(block.parentId)) continue
-    now.push({ task: { id: block.id, kind: 'todo', title, pageId, source: page.title || 'Untitled' }, rank: 4, seen: order })
+    now.push({ task: { id: block.id, kind: 'todo', title, pageId, source: page.title || 'Sem título' }, rank: 4, seen: order })
   }
 
   const byDue = (a: Ranked, b: Ranked): number =>

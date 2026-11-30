@@ -22,100 +22,66 @@ function seed(repo: Repository): string {
   }
   const t = (text: string): RichText => [[text]]
 
-  const page = add('page', null, { title: t('Getting Started'), icon: '👋' })
+  const page = add('page', null, { title: t('Primeiros passos') })
   add('text', page, {
     title: [
-      ['Welcome to '],
+      ['Boas-vindas ao '],
       ['sel', [['b']]],
-      [' — a local-first workspace. Everything here is a block, and everything lives in a file on '],
-      ['your', [['i']]],
-      [' computer.']
+      [': um bloco de notas que guarda tudo num arquivo no '],
+      ['seu', [['i']]],
+      [' computador. Tudo aqui é nota, e uma nota pode ter outras dentro.']
     ]
   })
-  add('callout', page, {
-    icon: '💡',
-    title: [['Type '], ['/', [['c']]], [' on an empty line to insert any kind of block.']],
-    color: 'yellow_background'
+  add('text', page, {
+    title: [
+      ['Digite '],
+      ['/', [['c']]],
+      [' numa linha vazia para inserir texto, um título, uma lista de tarefas, uma tabela ou uma subpágina.']
+    ]
   })
 
-  add('heading_2', page, { title: t('The basics') })
-  add('to_do', page, { title: t('Click this checkbox'), checked: true })
-  add('to_do', page, { title: t('Create a page from the sidebar'), checked: false })
-  add('to_do', page, { title: [['Press '], ['Ctrl+P', [['c']]], [' to find anything']], checked: false })
-
-  add('heading_2', page, { title: t('Blocks') })
-  const bullet = add('bulleted_list', page, { title: t('Lists can be nested') })
-  add('bulleted_list', bullet, { title: t('Like this — press Tab to indent') })
+  add('heading_2', page, { title: t('O básico') })
+  add('bulleted_list', page, {
+    title: [['# ', [['c']]], [' e um espaço viram um título; '], ['[] ', [['c']]], [' e um espaço, uma lista de tarefas.']]
+  })
+  add('bulleted_list', page, { title: [['Aperte '], ['Ctrl+P', [['c']]], [' para buscar qualquer nota.']] })
+  add('bulleted_list', page, { title: t('Arraste a alça à esquerda de um bloco para mudar a ordem.') })
   add('bulleted_list', page, {
     title: [
-      ['Text can be '],
-      ['bold', [['b']]],
+      ['O texto pode ser '],
+      ['negrito', [['b']]],
       [', '],
-      ['italic', [['i']]],
+      ['itálico', [['i']]],
       [', '],
-      ['underlined', [['u']]],
+      ['sublinhado', [['u']]],
       [', '],
-      ['struck through', [['s']]],
-      [' or '],
-      ['code', [['c']]]
+      ['tachado', [['s']]],
+      [' ou '],
+      ['código', [['c']]],
+      ['.']
     ]
   })
-  add('numbered_list', page, { title: t('Numbered lists count for you') })
-  add('numbered_list', page, { title: t('Drag the handle on the left to reorder blocks') })
-  const toggle = add('toggle', page, { title: t('Toggles hide details (click the arrow)'), collapsed: true })
-  add('text', toggle, { title: t('Anything can live inside a toggle, even other toggles.') })
-  add('quote', page, { title: t('Simplicity is the ultimate sophistication.') })
-  add('code', page, {
-    language: 'typescript',
-    title: t('function greet(name: string): string {\n  return `Olá, ${name}!`\n}')
-  })
-  add('divider', page)
 
-  add('heading_2', page, { title: t('Databases') })
-  add('text', page, {
-    title: t('A database is a collection of pages with properties. Each row below opens as its own page.')
-  })
+  add('heading_2', page, { title: t('Lista de tarefas') })
+  add('text', page, { title: t('O que tem data e ainda não foi marcado aparece em Hoje e no Calendário.') })
 
-  const status: PropertySchema = {
-    id: 'status',
-    name: 'Status',
-    type: 'select',
-    options: [
-      { id: 'todo', name: 'To do', color: 'gray' },
-      { id: 'doing', name: 'In progress', color: 'blue' },
-      { id: 'done', name: 'Done', color: 'green' }
-    ]
-  }
   const schema: Record<string, PropertySchema> = {
-    title: { id: 'title', name: 'Name', type: 'title' },
-    status,
-    due: { id: 'due', name: 'Due', type: 'date' },
-    done: { id: 'done', name: 'Done', type: 'checkbox' }
+    title: { id: 'title', name: 'Nome', type: 'title' },
+    done: { id: 'done', name: 'Feito', type: 'checkbox' },
+    due: { id: 'due', name: 'Data', type: 'date' }
   }
-  const order = ['title', 'status', 'due', 'done']
-  const views: DatabaseView[] = [
-    { id: randomUUID(), name: 'Table', type: 'table', visibleProperties: order, filters: [], sorts: [] },
-    { id: randomUUID(), name: 'Board', type: 'board', visibleProperties: order, filters: [], sorts: [], groupBy: 'status' }
-  ]
-  const database = add('database', page, { title: t('Tasks'), icon: '✅', schema, views })
+  const order = ['title', 'done', 'due']
+  const views: DatabaseView[] = [{ id: randomUUID(), name: 'Lista', type: 'list', visibleProperties: order, filters: [], sorts: [] }]
+  const database = add('database', page, { title: t('Primeiras tarefas'), schema, views })
 
   const day = (offset: number): string => {
     const d = new Date(Date.now() + offset * 86_400_000)
     const pad = (n: number): string => String(n).padStart(2, '0')
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
   }
-  add('page', database, {
-    title: t('Read this page'),
-    values: { status: 'done', due: { start: day(0) }, done: true }
-  })
-  add('page', database, {
-    title: t('Write my first note'),
-    values: { status: 'doing', due: { start: day(1) }, done: false }
-  })
-  add('page', database, {
-    title: t('Organize a project'),
-    values: { status: 'todo', due: { start: day(7) }, done: false }
-  })
+  add('page', database, { title: t('Ler esta nota'), values: { done: true, due: { start: day(0) } } })
+  add('page', database, { title: t('Escrever a primeira nota'), values: { done: false, due: { start: day(0) } } })
+  add('page', database, { title: t('Ligar a sincronização em Ajustes'), values: { done: false, due: { start: day(7) } } })
 
   repo.apply(ops)
   return page

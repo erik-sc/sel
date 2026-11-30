@@ -73,9 +73,9 @@ export async function saveImage(data: unknown, extension: unknown): Promise<stri
 
 export async function pickImage(win: BrowserWindow | null): Promise<string | null> {
   const options = {
-    title: 'Choose an image',
+    title: 'Escolha uma imagem',
     properties: ['openFile' as const],
-    filters: [{ name: 'Images', extensions: [...IMAGE_EXTENSIONS] }]
+    filters: [{ name: 'Imagens', extensions: [...IMAGE_EXTENSIONS] }]
   }
   const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options)
   const file = result.filePaths[0]
@@ -90,9 +90,9 @@ export async function pickImage(win: BrowserWindow | null): Promise<string | nul
  */
 export async function saveGeneratedImage(win: BrowserWindow | null, png: Uint8Array): Promise<{ saved: boolean; path?: string }> {
   const options = {
-    title: 'Save image',
+    title: 'Salvar imagem',
     defaultPath: 'chart.png',
-    filters: [{ name: 'PNG image', extensions: ['png'] }]
+    filters: [{ name: 'Imagem PNG', extensions: ['png'] }]
   }
   const result = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options)
   if (result.canceled || !result.filePath) return { saved: false }

@@ -1063,7 +1063,7 @@ export class SyncEngine {
     outcome.received = touched.size
     outcome.from = from
     for (const [pageId, blocks] of perPage) {
-      const title = plainText(result.blocks.get(pageId)?.props['title'] as RichText | undefined).slice(0, 120) || 'Untitled'
+      const title = plainText(result.blocks.get(pageId)?.props['title'] as RichText | undefined).slice(0, 120) || 'Sem título'
       outcome.conflicts.push({ pageId, title, blocks })
     }
     return outcome

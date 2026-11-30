@@ -162,7 +162,7 @@ export function registerRemote({ repo, ready, changed }: { repo: Repository; rea
     configure: async (raw) => {
       const input = arg.plainObject(raw, 'remote settings') as Partial<RemoteConfigInput>
       if (input.publicUrl !== undefined && cleanPublicUrl(input.publicUrl) === null)
-        throw new Error('The public address must be an https address, such as https://my-pc.tail1234.ts.net.')
+        throw new Error('O endereço público precisa ser https, como https://meu-pc.tail1234.ts.net.')
       const next = cleanRemoteConfig({ ...config(), ...input })
       repo.setSetting(REMOTE_CONFIG_KEY, next)
       await follow()
@@ -192,7 +192,7 @@ export function registerRemote({ repo, ready, changed }: { repo: Repository; rea
     },
     pair: async () => {
       const { server, auth } = await load()
-      if (!server.running) throw new Error('Turn the remote connector on first.')
+      if (!server.running) throw new Error('Ligue o conector remoto antes.')
       auth.openPairing()
       return status()
     }

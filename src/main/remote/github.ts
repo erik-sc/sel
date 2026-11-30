@@ -91,8 +91,8 @@ export async function pollDeviceFlow(clientId: string, deviceCode: string, fetch
     const error = field(body, 'error')
     if (error === 'authorization_pending') return { status: 'pending' }
     if (error === 'slow_down') return { status: 'pending', interval: typeof body?.['interval'] === 'number' ? body['interval'] : 10 }
-    if (error === 'access_denied') return { status: 'failed', message: 'The sign-in was cancelled on GitHub.' }
-    if (error === 'expired_token') return { status: 'failed', message: 'The code expired. Start again from Claude.' }
+    if (error === 'access_denied') return { status: 'failed', message: 'A entrada foi cancelada no GitHub.' }
+    if (error === 'expired_token') return { status: 'failed', message: 'O código expirou. Comece de novo pelo Claude.' }
     return { status: 'failed', message: `GitHub did not accept the sign-in (${error ?? `HTTP ${reply.status}`}).` }
   }
   const userReply = await fetch(USER, {
@@ -102,6 +102,6 @@ export async function pollDeviceFlow(clientId: string, deviceCode: string, fetch
   const user = (await userReply.json().catch(() => null)) as Record<string, unknown> | null
   const login = field(user, 'login')
   const id = user && typeof user['id'] === 'number' ? user['id'] : null
-  if (!userReply.ok || !login || id === null) return { status: 'failed', message: 'GitHub did not say who signed in.' }
+  if (!userReply.ok || !login || id === null) return { status: 'failed', message: 'O GitHub não disse quem entrou.' }
   return { status: 'done', login, id }
 }

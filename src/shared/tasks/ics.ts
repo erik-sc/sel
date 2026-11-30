@@ -129,7 +129,7 @@ function eventOf(task: FeedTask, options: FeedOptions): string[] | null {
   // Only what repeats by its date is a series on a calendar: "after it is done" has no next date yet.
   const rule = task.recurrence?.from === 'due' ? ruleFor(task.recurrence.rule, timed) : null
   if (rule) lines.push(`RRULE:${rule}`)
-  lines.push(`SUMMARY:${text(task.title.trim() || 'Untitled')}`)
+  lines.push(`SUMMARY:${text(task.title.trim() || 'Sem título')}`)
   const notes = [
     task.project ? `#${task.project}` : '',
     task.priority && task.priority !== 'P4' ? task.priority : '',

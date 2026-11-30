@@ -59,7 +59,7 @@ describe('the tasks as a calendar', () => {
     expect(out).toContain(String.raw`SUMMARY:Pagar\; luz\, água\nhoje \\ já`)
     expect(out).toContain('DESCRIPTION:#Casa P1 @banco')
     expect(out).toContain('CATEGORIES:Casa')
-    expect(lines(calendar([task({ title: ' ', priority: 'P4' })]))).toContain('SUMMARY:Untitled')
+    expect(lines(calendar([task({ title: ' ', priority: 'P4' })]))).toContain('SUMMARY:Sem título')
   })
 
   it('folds long lines at 75 octets, never inside a character', () => {

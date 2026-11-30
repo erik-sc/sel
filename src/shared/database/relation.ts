@@ -104,7 +104,7 @@ export function linkedIds(row: Block, prop: PropertySchema, ctx: CellContext): s
 
 /** Titles of the linked rows, for plain-text output ("Untitled" for rows without one). */
 export function linkedTitles(row: Block, prop: PropertySchema, ctx: CellContext): string[] {
-  return linkedRows(row, prop, ctx).map((linked) => titleOf(linked) || 'Untitled')
+  return linkedRows(row, prop, ctx).map((linked) => titleOf(linked) || 'Sem título')
 }
 
 /** The rows a relation can link to: the live rows of its database, in database order. */

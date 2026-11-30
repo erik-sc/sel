@@ -62,13 +62,13 @@ const escape = (text: string): string =>
   text.replace(/[&<>"']/gu, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string)
 
 const SCOPE_TEXT: Record<RemoteScope, string> = {
-  read: 'Search and read your pages, databases and tasks',
-  tasks: 'Add, complete, change and delete tasks',
-  write: 'Create, rewrite, move and delete pages, databases and rows'
+  read: 'Buscar e ler suas notas, bancos de dados e tarefas',
+  tasks: 'Adicionar, concluir, mudar e apagar tarefas',
+  write: 'Criar, reescrever, mover e apagar notas, bancos de dados e linhas'
 }
 
 function page(title: string, body: string): string {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escape(title)} · sel</title><style>
 :root{color-scheme:light dark;--bg:#fbfaf8;--fg:#1f1d1a;--muted:#6b665e;--line:#e4e0d8;--accent:#2f6f5e}
 @media (prefers-color-scheme:dark){:root{--bg:#1b1a18;--fg:#ece8e1;--muted:#a39d93;--line:#34312c;--accent:#7cc4ad}}
@@ -83,12 +83,12 @@ button.go{background:var(--accent);border-color:var(--accent);color:var(--bg);fo
 
 function devicePage(flow: string, device: DeviceCode): string {
   return page(
-    'Sign in with GitHub',
-    `<h1>Sign in with GitHub</h1>
-<p>Open GitHub, enter this code and choose Authorize. This page goes on by itself once you have.</p>
+    'Entrar com o GitHub',
+    `<h1>Entrar com o GitHub</h1>
+<p>Abra o GitHub, digite este código e escolha Authorize. Esta página segue sozinha quando você terminar.</p>
 <p class="code">${escape(device.userCode)}</p>
-<div class="row"><a class="go" href="${escape(device.verificationUri)}" target="_blank" rel="noopener noreferrer">Open GitHub</a></div>
-<p class="small">GitHub only tells sel who you are; sel gets no access to your GitHub account. Waiting… <a href="/oauth/device?flow=${escape(encodeURIComponent(flow))}">Check now</a></p>`
+<div class="row"><a class="go" href="${escape(device.verificationUri)}" target="_blank" rel="noopener noreferrer">Abrir o GitHub</a></div>
+<p class="small">O GitHub só diz ao sel quem você é; o sel não ganha acesso à sua conta do GitHub. Esperando… <a href="/oauth/device?flow=${escape(encodeURIComponent(flow))}">Verificar agora</a></p>`
   )
 }
 
@@ -105,11 +105,11 @@ function consentPage(input: {
       `<label><input type="checkbox" name="scope" value="${scope}"${input.scopes.includes(scope) ? ' checked' : ''}><span>${escape(SCOPE_TEXT[scope])}</span></label>`
   ).join('')
   return page(
-    'Allow access',
-    `<h1>Let ${escape(input.client)} use sel?</h1>
-<p>Signed in on GitHub as <b>${escape(input.login)}</b>. It will be sent back to <code>${escape(input.redirectHost)}</code>. This app was connected to sel on ${escape(new Date(input.registered).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }))}: if you did not just add it, choose Deny. What it deletes goes to the trash, never for good, and what you keep private from the AI stays out. You can end this any time in sel → Settings → MCP.</p>
+    'Permitir acesso',
+    `<h1>Deixar ${escape(input.client)} usar o sel?</h1>
+<p>Conectado no GitHub como <b>${escape(input.login)}</b>. A volta será para <code>${escape(input.redirectHost)}</code>. Este app foi conectado ao sel em ${escape(new Date(input.registered).toLocaleString('pt-BR', { dateStyle: 'medium', timeStyle: 'short' }))}: se você não acabou de adicioná-lo, escolha Negar. O que ele apagar vai para a lixeira, nunca para sempre, e o que você esconde do assistente fica de fora. Dá para encerrar a qualquer momento em sel → Ajustes → MCP.</p>
 <form method="post" action="/oauth/consent"><input type="hidden" name="flow" value="${escape(input.flow)}">${boxes}
-<div class="row"><button type="submit" name="decision" value="deny">Deny</button><button class="go" type="submit" name="decision" value="allow">Allow</button></div></form>`
+<div class="row"><button type="submit" name="decision" value="deny">Negar</button><button class="go" type="submit" name="decision" value="allow">Permitir</button></div></form>`
   )
 }
 
@@ -234,8 +234,8 @@ export class RemoteServer {
     } catch (err) {
       this.error =
         (err as { code?: string }).code === 'EADDRINUSE'
-          ? `Port ${port} is taken by another program. Choose another one.`
-          : 'The server could not be started.'
+          ? `A porta ${port} está ocupada por outro programa. Escolha outra.`
+          : 'Não foi possível iniciar o servidor.'
       throw err
     }
   }
@@ -310,7 +310,7 @@ export class RemoteServer {
         return this.json(res, 200, this.resourceMetadata())
       if (method === 'GET' && path === '/.well-known/oauth-authorization-server') return this.json(res, 200, this.serverMetadata())
       if (method === 'GET' && path === '/')
-        return this.html(res, 200, errorPage('sel', 'This is the sel connector. Add its /mcp address to Claude.'))
+        return this.html(res, 200, errorPage('sel', 'Este é o conector do sel. Adicione o endereço /mcp dele ao Claude.'))
       const calendar = method === 'GET' || method === 'HEAD' ? feedTokenOf(path) : null
       if (calendar !== null) {
         // Guessing an address is slowed like guessing a sign-in; a wrong one looks like any page that is not there.
@@ -413,10 +413,10 @@ export class RemoteServer {
       return this.html(
         res,
         400,
-        errorPage('Unknown app', 'This app is not registered with sel. Remove the connector in Claude and add it again.')
+        errorPage('App desconhecido', 'Este app não está registrado no sel. Remova o conector no Claude e adicione de novo.')
       )
     if (!redirectMatches(client.redirectUris, redirectUri))
-      return this.html(res, 400, errorPage('Wrong return address', 'The app asked to be sent back somewhere it did not register.'))
+      return this.html(res, 400, errorPage('Endereço de volta errado', 'O app pediu para voltar a um lugar que ele não registrou.'))
     const back = (error: string, description: string): void => {
       const target = new URL(redirectUri)
       target.searchParams.set('error', error)
@@ -434,13 +434,14 @@ export class RemoteServer {
     if (resource && resource.replace(/\/+$/u, '') !== `${this.base()}/mcp`)
       return back('invalid_target', 'That resource is not this server.')
     const clientId = this.clientId()
-    if (!clientId) return this.html(res, 503, errorPage('sel is not set up yet', 'This build of sel has no GitHub app to sign in with.'))
+    if (!clientId)
+      return this.html(res, 503, errorPage('O sel ainda não está configurado', 'Esta versão do sel não tem um app do GitHub para entrar.'))
     const asked = cleanScopes(q.get('scope'))
     let device: DeviceCode
     try {
       device = await startDeviceFlow(clientId, this.options.fetch, this.now())
     } catch (err) {
-      return this.html(res, 502, errorPage('GitHub sign-in failed', err instanceof Error ? err.message : 'Try again.'))
+      return this.html(res, 502, errorPage('A entrada pelo GitHub falhou', err instanceof Error ? err.message : 'Tente de novo.'))
     }
     const pending = auth.begin({
       clientId: client.id,
@@ -475,7 +476,7 @@ export class RemoteServer {
       200,
       consentPage({
         flow: pending.id,
-        client: client?.name ?? 'An app',
+        client: client?.name ?? 'Um app',
         redirectHost: new URL(pending.redirectUri).host,
         login: pending.login ?? '',
         scopes: pending.scopes,
@@ -492,7 +493,7 @@ export class RemoteServer {
     const auth = this.options.auth
     const flow = url.searchParams.get('flow') ?? ''
     const pending = auth.flow(flow, cookieOf(req, `${COOKIE}${flow}`))
-    if (!pending || !pending.device) return this.html(res, 400, errorPage('This sign-in expired', 'Start again from Claude.'))
+    if (!pending || !pending.device) return this.html(res, 400, errorPage('Esta entrada expirou', 'Comece de novo pelo Claude.'))
     if (pending.login) return this.showConsent(res, pending)
     const device = pending.device
     if (this.now() >= device.expiresAt) return this.refuse(res, pending, 'access_denied')
@@ -507,7 +508,7 @@ export class RemoteServer {
       pending.nextPollAt = this.now() + device.interval * 1000
       if (poll.status === 'failed') {
         auth.end(pending.id)
-        return this.html(res, 400, errorPage('GitHub sign-in failed', poll.message))
+        return this.html(res, 400, errorPage('A entrada pelo GitHub falhou', poll.message))
       }
       if (poll.status === 'done') {
         if (!auth.isOwner(poll.login, poll.id, this.options.config().githubLogin)) {
@@ -516,8 +517,8 @@ export class RemoteServer {
             res,
             403,
             errorPage(
-              'Not allowed',
-              `The GitHub account ${poll.login} is not the one this sel lets in. To let a new account in, end every connection in sel → Settings → MCP and connect again.`
+              'Não permitido',
+              `A conta do GitHub ${poll.login} não é a que este sel deixa entrar. Para deixar uma conta nova, encerre todas as conexões em sel → Ajustes → MCP e conecte de novo.`
             )
           )
         }
@@ -533,7 +534,7 @@ export class RemoteServer {
     const fields = fieldsOf(req, await readBody(req))
     const flow = one(fields['flow'])
     const pending = auth.flow(flow, cookieOf(req, `${COOKIE}${flow}`))
-    if (!pending || !pending.login) return this.html(res, 400, errorPage('This sign-in expired', 'Start again from Claude.'))
+    if (!pending || !pending.login) return this.html(res, 400, errorPage('Esta entrada expirou', 'Comece de novo pelo Claude.'))
     const clear = { 'Set-Cookie': `${COOKIE}${pending.id}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0` }
     const target = new URL(pending.redirectUri)
     if (pending.state) target.searchParams.set('state', pending.state)

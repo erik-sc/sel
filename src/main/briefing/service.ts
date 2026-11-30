@@ -238,7 +238,7 @@ export class BriefingService {
       if (database.id === phrases?.id || out.length >= BRIEFING_LIMITS.databases) continue
       const entry: BriefingDatabase = {
         id: database.id,
-        name: plainText(database.props.title).trim().slice(0, 120) || 'Untitled',
+        name: plainText(database.props.title).trim().slice(0, 120) || 'Sem título',
         detected: detectSignal(database.props) !== null
       }
       if (typeof database.props.icon === 'string') entry.icon = database.props.icon.slice(0, 16)

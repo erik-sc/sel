@@ -81,9 +81,9 @@ function recoverFromCrashes(win: BrowserWindow): void {
     else {
       const choice = dialog.showMessageBoxSync(win, {
         type: 'error',
-        message: 'This window keeps crashing.',
-        detail: `Reason: ${details.reason}. Your pages are saved on disk.`,
-        buttons: ['Reload', 'Close window'],
+        message: 'Esta janela continua travando.',
+        detail: `Motivo: ${details.reason}. Suas notas estão salvas no disco.`,
+        buttons: ['Recarregar', 'Fechar a janela'],
         cancelId: 1
       })
       if (choice === 0) win.webContents.reloadIgnoringCache()
@@ -330,7 +330,7 @@ function recoverStore(): void {
     .then(() => app.exit(1))
     .catch((err: unknown) => {
       console.error('[main] could not recover the database', err)
-      dialog.showErrorBox('sel could not open its database', err instanceof Error ? err.message : String(err))
+      dialog.showErrorBox('O sel não conseguiu abrir o banco de dados', err instanceof Error ? err.message : String(err))
       app.exit(1)
     })
 }
@@ -465,8 +465,8 @@ function adoptEarlierNotes(): boolean {
   } catch (err) {
     console.error('[main] could not bring over the notes of the earlier app', err)
     dialog.showErrorBox(
-      'sel could not bring over your notes',
-      'Your notes were made when this app was called Selida, and they could not be moved. Close Selida if it is open, then start sel again. Nothing was lost.'
+      'O sel não conseguiu trazer suas notas',
+      'Suas notas foram feitas quando este app se chamava Selida, e não puderam ser movidas. Feche o Selida se estiver aberto e abra o sel de novo. Nada se perdeu.'
     )
     app.exit(1)
     return false

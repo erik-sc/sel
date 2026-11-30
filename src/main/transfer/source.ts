@@ -78,7 +78,7 @@ export async function zipSource(path: string): Promise<ImportSource> {
       }
       files = inner
     }
-    if (files.length > MAX_SOURCE_FILES) throw new ZipError('The zip file has too many files')
+    if (files.length > MAX_SOURCE_FILES) throw new ZipError('O arquivo zip tem arquivos demais')
     return {
       name: basename(path),
       files: unwrap(files),

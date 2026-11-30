@@ -63,7 +63,7 @@ describe('a zip written and read back', () => {
   })
 
   it('says when a file is not a zip, or is damaged', async () => {
-    await expect(openZip(bufferAccess(Buffer.from('not a zip at all, just some text here')))).rejects.toThrow('not a zip')
+    await expect(openZip(bufferAccess(Buffer.from('not a zip at all, just some text here')))).rejects.toThrow('não é um arquivo zip')
     const path = await written([['a.md', 'hello hello hello hello hello hello hello hello hello hello hello hello hello']])
     const bytes = readFileSync(path)
     // Flip a byte of the compressed data: the checksum no longer matches.

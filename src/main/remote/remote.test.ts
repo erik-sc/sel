@@ -279,7 +279,7 @@ describe('the remote server', () => {
       resource: `${base}/mcp`
     })
     const { cookie, html } = await signIn(query)
-    expect(html).toContain('Let Claude use sel?')
+    expect(html).toContain('Deixar Claude usar o sel?')
     const flow = /name="flow" value="([^"]+)"/u.exec(html)?.[1] as string
     const allowed = await form('/oauth/consent', { flow, decision: 'allow', scope: scopes }, { cookie })
     expect(allowed.status).toBe(302)

@@ -62,7 +62,7 @@ export async function fileAccess(path: string): Promise<RandomAccess> {
       let done = 0
       while (done < length) {
         const { bytesRead } = await handle.read(buffer, done, length - done, position + done)
-        if (bytesRead === 0) throw new ZipError('The zip file ends too soon')
+        if (bytesRead === 0) throw new ZipError('O arquivo zip termina antes da hora')
         done += bytesRead
       }
       return buffer
@@ -75,7 +75,7 @@ export function bufferAccess(buffer: Buffer): RandomAccess {
   return {
     size: buffer.length,
     async read(position, length) {
-      if (position < 0 || position + length > buffer.length) throw new ZipError('The zip file ends too soon')
+      if (position < 0 || position + length > buffer.length) throw new ZipError('O arquivo zip termina antes da hora')
       return buffer.subarray(position, position + length)
     },
     close: async () => undefined
@@ -127,7 +127,7 @@ function readExtra(extra: Buffer, entry: ZipEntry, raw: { size: number; compress
     if (id === 0x0001) {
       let p = 0
       const next = (): number => {
-        if (p + 8 > body.length) throw new ZipError('The zip file is damaged')
+        if (p + 8 > body.length) throw new ZipError('O arquivo zip está danificado')
         const value = Number(body.readBigUInt64LE(p))
         p += 8
         return value
@@ -148,7 +148,7 @@ function readExtra(extra: Buffer, entry: ZipEntry, raw: { size: number; compress
 }
 
 export async function openZip(access: RandomAccess): Promise<ZipArchive> {
-  if (access.size < 22) throw new ZipError('This is not a zip file')
+  if (access.size < 22) throw new ZipError('Isto não é um arquivo zip')
   const tailLength = Math.min(access.size, END_SEARCH)
   const tail = await access.read(access.size - tailLength, tailLength)
   let end = -1
@@ -158,7 +158,7 @@ export async function openZip(access: RandomAccess): Promise<ZipArchive> {
       break
     }
   }
-  if (end < 0) throw new ZipError('This is not a zip file')
+  if (end < 0) throw new ZipError('Isto não é um arquivo zip')
   let count = tail.readUInt16LE(end + 10)
   let directorySize = tail.readUInt32LE(end + 12)
   let directoryOffset = tail.readUInt32LE(end + 16)
@@ -169,20 +169,20 @@ export async function openZip(access: RandomAccess): Promise<ZipArchive> {
     if (locator.readUInt32LE(0) === SIG_END64_LOCATOR) {
       const at = Number(locator.readBigUInt64LE(8))
       const end64 = await access.read(at, 56)
-      if (end64.readUInt32LE(0) !== SIG_END64) throw new ZipError('The zip file is damaged')
+      if (end64.readUInt32LE(0) !== SIG_END64) throw new ZipError('O arquivo zip está danificado')
       count = Number(end64.readBigUInt64LE(32))
       directorySize = Number(end64.readBigUInt64LE(40))
       directoryOffset = Number(end64.readBigUInt64LE(48))
     }
   }
-  if (count > MAX_ZIP_ENTRIES) throw new ZipError('The zip file has too many files')
-  if (directoryOffset + directorySize > access.size) throw new ZipError('The zip file is damaged')
+  if (count > MAX_ZIP_ENTRIES) throw new ZipError('O arquivo zip tem arquivos demais')
+  if (directoryOffset + directorySize > access.size) throw new ZipError('O arquivo zip está danificado')
   const directory = await access.read(directoryOffset, directorySize)
 
   const entries: ZipEntry[] = []
   let at = 0
   for (let n = 0; n < count; n++) {
-    if (at + 46 > directory.length || directory.readUInt32LE(at) !== SIG_CENTRAL) throw new ZipError('The zip file is damaged')
+    if (at + 46 > directory.length || directory.readUInt32LE(at) !== SIG_CENTRAL) throw new ZipError('O arquivo zip está danificado')
     const flags = directory.readUInt16LE(at + 8)
     const method = directory.readUInt16LE(at + 10)
     const crc = directory.readUInt32LE(at + 16)
@@ -216,12 +216,12 @@ export async function openZip(access: RandomAccess): Promise<ZipArchive> {
     entries,
     async read(entry, max) {
       if (entry.isDirectory) return Buffer.alloc(0)
-      if (entry.flags & FLAG_ENCRYPTED) throw new ZipError('The zip file is protected by a password')
-      if (entry.size > max) throw new ZipError('A file in the zip is too large')
+      if (entry.flags & FLAG_ENCRYPTED) throw new ZipError('O arquivo zip é protegido por senha')
+      if (entry.size > max) throw new ZipError('Um arquivo do zip é grande demais')
       const local = await access.read(entry.localOffset, 30)
-      if (local.readUInt32LE(0) !== SIG_LOCAL) throw new ZipError('The zip file is damaged')
+      if (local.readUInt32LE(0) !== SIG_LOCAL) throw new ZipError('O arquivo zip está danificado')
       const start = entry.localOffset + 30 + local.readUInt16LE(26) + local.readUInt16LE(28)
-      if (start + entry.compressedSize > access.size) throw new ZipError('The zip file is damaged')
+      if (start + entry.compressedSize > access.size) throw new ZipError('O arquivo zip está danificado')
       const data = await access.read(start, entry.compressedSize)
       let out: Buffer
       if (entry.method === 0) out = Buffer.from(data)
@@ -229,10 +229,10 @@ export async function openZip(access: RandomAccess): Promise<ZipArchive> {
         try {
           out = await inflate(data, { maxOutputLength: Math.max(1, max) })
         } catch {
-          throw new ZipError('A file in the zip is damaged or too large')
+          throw new ZipError('Um arquivo do zip está danificado ou é grande demais')
         }
-      } else throw new ZipError('The zip file uses a compression sel cannot read')
-      if (out.length !== entry.size || crc32(out) !== entry.crc) throw new ZipError('A file in the zip is damaged')
+      } else throw new ZipError('O arquivo zip usa uma compressão que o sel não lê')
+      if (out.length !== entry.size || crc32(out) !== entry.crc) throw new ZipError('Um arquivo do zip está danificado')
       return out
     },
     close: () => access.close()
@@ -285,7 +285,7 @@ export class ZipWriter {
   async add(name: string, content: string | Uint8Array, { compress = true }: { compress?: boolean } = {}): Promise<void> {
     const data =
       typeof content === 'string' ? Buffer.from(content, 'utf8') : Buffer.from(content.buffer, content.byteOffset, content.byteLength)
-    if (this.written.length >= 0xffff) throw new ZipError('Too many files for one zip')
+    if (this.written.length >= 0xffff) throw new ZipError('Arquivos demais para um zip só')
     const nameBytes = Buffer.from(name, 'utf8')
     const crc = crc32(data)
     let body: Buffer = data
@@ -297,7 +297,7 @@ export class ZipWriter {
         method = 8
       }
     }
-    if (this.offset + 30 + nameBytes.length + body.length > 0xfffffffe) throw new ZipError('The export is too large for one zip')
+    if (this.offset + 30 + nameBytes.length + body.length > 0xfffffffe) throw new ZipError('A exportação é grande demais para um zip só')
     const header = Buffer.alloc(30)
     header.writeUInt32LE(SIG_LOCAL, 0)
     header.writeUInt16LE(20, 4)

@@ -460,7 +460,7 @@ describe('settings, seed and persistence', () => {
     expect(repo.getSetting('theme')).toBeNull()
   })
 
-  it('seeds a getting-started page with an example database exactly once', () => {
+  it('seeds a getting-started note with a task list exactly once', () => {
     const id = seedIfEmpty(repo)
     expect(id).not.toBeNull()
     expect(seedIfEmpty(repo)).toBeNull()
@@ -468,15 +468,17 @@ describe('settings, seed and persistence', () => {
     expect(root.id).toBe(id)
     const tree = repo.getTree(root.id)
     const types = new Set(tree.map((b) => b.type))
-    for (const t of ['heading_2', 'to_do', 'bulleted_list', 'numbered_list', 'toggle', 'quote', 'code', 'callout', 'divider']) {
+    // Only the blocks the 1.0.0 notepad offers.
+    for (const t of ['text', 'heading_2', 'bulleted_list', 'database']) {
       expect(types.has(t as never)).toBe(true)
     }
     const db = tree.find((b) => b.type === 'database')!
-    expect(db.props.views![0].type).toBe('table')
+    expect(db.props.views![0].type).toBe('list')
     const kinds = Object.values(db.props.schema!).map((s) => s.type)
-    expect(kinds).toEqual(expect.arrayContaining(['title', 'select', 'date', 'checkbox']))
+    // A checkbox and a date: its rows reach Hoje.
+    expect(kinds).toEqual(expect.arrayContaining(['title', 'date', 'checkbox']))
     expect(repo.children(db.id)).toHaveLength(3)
-    expect(repo.search('getting')[0].id).toBe(id)
+    expect(repo.search('primeiros')[0].id).toBe(id)
     expect(repo.drainChanges()).toEqual([])
     // Emptying the workspace must not bring the sample content back.
     repo.deleteForever(root.id)

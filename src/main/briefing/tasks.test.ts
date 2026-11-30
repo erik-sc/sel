@@ -185,7 +185,7 @@ describe('selecting tasks', () => {
     const selected = selectTasks(blocks(), { today: TODAY })
     expect(titles(selected.overdue)).toEqual(['File taxes', 'Pay the rent'])
     expect(titles(selected.today)).toEqual(['Call the bank', 'Write the report', 'Water the plants'])
-    expect(titles(selected.noDate)).toEqual(['Read that book', 'Untitled'])
+    expect(titles(selected.noDate)).toEqual(['Read that book', 'Sem título'])
     const call = selected.today[0]
     expect(call).toEqual({
       id: 'now',
