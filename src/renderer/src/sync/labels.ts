@@ -81,8 +81,13 @@ export function conflictCount(entry: SyncActivity): number {
 export function conflictMessage(entry: SyncActivity): string {
   const count = conflictCount(entry)
   return count === 1
-    ? '1 bloco mudou nos dois dispositivos; a outra versão fica guardada no arquivo'
-    : `${count} blocos mudaram nos dois dispositivos; as outras versões ficam guardadas no arquivo`
+    ? "1 bloco mudou nos dois dispositivos; a outra versão está na Lixeira, como 'Conflito: …'"
+    : `${count} blocos mudaram nos dois dispositivos; as outras versões estão na Lixeira, como 'Conflito: …'`
+}
+
+/** Where the version a merge did not keep went (sync writes it as a page in the trash). */
+export function conflictWhere(count: number): string {
+  return count === 1 ? "A outra versão está na Lixeira, como 'Conflito: …'." : "As outras versões estão na Lixeira, como 'Conflito: …'."
 }
 
 /** What is wrong with the address in the field, or null when it can be used. Empty is not an error yet. */

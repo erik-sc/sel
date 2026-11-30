@@ -152,7 +152,14 @@ describe('built-in databases', () => {
     const db = tasks()
     repo.move(db.id, note.id)
     // As a 0.15 device or an older bug could leave it: the note in the trash, the database inside.
-    repo.applySync({ put: [{ ...(repo.get(note.id) as Block), trashedAt: 1 }], remove: [], snapshots: [], foreign: [], resetPages: [], settings: {} })
+    repo.applySync({
+      put: [{ ...(repo.get(note.id) as Block), trashedAt: 1 }],
+      remove: [],
+      snapshots: [],
+      foreign: [],
+      resetPages: [],
+      settings: {}
+    })
     expect(repo.get(note.id)?.trashedAt).not.toBeNull()
     repo.deleteForever(note.id)
     expect(repo.get(note.id)).toBeNull()
@@ -194,13 +201,27 @@ describe('built-in databases', () => {
     const note = page('Tarefas', outer.id)
     const db = tasks()
     repo.move(db.id, note.id)
-    repo.applySync({ put: [{ ...(repo.get(note.id) as Block), trashedAt: 1 }], remove: [], snapshots: [], foreign: [], resetPages: [], settings: {} })
+    repo.applySync({
+      put: [{ ...(repo.get(note.id) as Block), trashedAt: 1 }],
+      remove: [],
+      snapshots: [],
+      foreign: [],
+      resetPages: [],
+      settings: {}
+    })
     expect(repo.rehomeSystem(db.id)).toBe(true)
     expect(repo.get(db.id)?.parentId).toBe(outer.id)
     expect(repo.rehomeSystem(db.id)).toBe(false)
     const table = repo.create({ type: 'database', parentId: null, props: { title: [['Table']] } })
     const row = repo.create({ type: 'page', parentId: table.id, props: { title: [['Row']] } })
-    repo.applySync({ put: [{ ...(repo.get(db.id) as Block), parentId: row.id }], remove: [], snapshots: [], foreign: [], resetPages: [], settings: {} })
+    repo.applySync({
+      put: [{ ...(repo.get(db.id) as Block), parentId: row.id }],
+      remove: [],
+      snapshots: [],
+      foreign: [],
+      resetPages: [],
+      settings: {}
+    })
     expect(repo.rehomeSystem(db.id)).toBe(true)
     expect(repo.get(db.id)?.parentId).toBeNull()
     expect(repo.listRoot().some((b) => b.id === db.id)).toBe(true)

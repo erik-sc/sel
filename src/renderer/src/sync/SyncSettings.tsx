@@ -6,7 +6,17 @@ import { Segmented } from '@/ui/controls'
 import { Button } from '@/ui/Button'
 import { notifyError, toast } from '@/ui/toast'
 import { SyncAlert, SyncBusy, SyncDone, SyncOff, SyncPending } from './icons'
-import { conflictCount, describeActivity, lastSynced, passphraseProblem, plural, summarize, urlProblem, when } from './labels'
+import {
+  conflictCount,
+  conflictWhere,
+  describeActivity,
+  lastSynced,
+  passphraseProblem,
+  plural,
+  summarize,
+  urlProblem,
+  when
+} from './labels'
 import { acceptStatus, useSync } from './store'
 import './sync.css'
 import { Advanced } from '@/ui/Advanced'
@@ -514,8 +524,7 @@ function Connected({ status }: { status: SyncStatus }): JSX.Element {
                     {entry.conflicts.length > 0 && (
                       <span className="ap-row-help">
                         {plural(conflictCount(entry), 'bloco', 'blocos')} {conflictCount(entry) === 1 ? 'mudou' : 'mudaram'} nos dois
-                        dispositivos, em {entry.conflicts.map((page) => page.title).join(', ')}. A outra{' '}
-                        {conflictCount(entry) === 1 ? 'versão fica guardada' : 'versões ficam guardadas'} no arquivo.
+                        dispositivos, em {entry.conflicts.map((page) => page.title).join(', ')}. {conflictWhere(conflictCount(entry))}
                       </span>
                     )}
                   </div>

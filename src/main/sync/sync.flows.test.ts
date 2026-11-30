@@ -180,6 +180,46 @@ suite('sync with real git: flows', () => {
     expect(a.texts(pageId)).toEqual(b.texts(pageId))
   })
 
+  it('puts the losing version of a conflict in the trash as a page "Conflito: …", leaving the winner alone', async () => {
+    const { a, b, pageId, blocks } = await pair()
+    const stamp = String.raw`\d{2}/\d{2}/\d{4} \d{2}:\d{2}`
+    b.repo.update(blocks[0], { props: { title: [['B wins']] } })
+    a.repo.update(blocks[0], { props: { title: [['A loses']] } })
+    await sync(a)
+    await sync(b)
+    // B kept its own: the other device's version is a page in B's trash.
+    expect(b.texts(pageId)).toEqual(['B wins', 'two', 'three'])
+    const onB = b.repo.listTrash().filter((block) => plain(block.props.title).startsWith('Conflito:'))
+    expect(onB).toHaveLength(1)
+    expect(plain(onB[0].props.title)).toMatch(new RegExp(`^Conflito: Shared page \\(outro dispositivo, ${stamp}\\)$`))
+    expect(b.texts(onB[0].id)).toEqual(['A loses', 'two', 'three'])
+    expect(onB[0].id).not.toBe(pageId)
+    // The page_versions entry is still written.
+    expect(
+      b.repo
+        .listVersions(pageId)
+        .filter((v) => v.kind === 'sync')
+        .map((v) => v.label)
+    ).toEqual(['From Device A, not kept by sync'])
+    // Restored from the trash, it is an ordinary page; the winner did not change.
+    b.repo.restore(onB[0].id)
+    expect(b.repo.get(onB[0].id)?.trashedAt).toBeNull()
+    expect(b.texts(pageId)).toEqual(['B wins', 'two', 'three'])
+
+    // The other direction: this device's edit is the older one; its version goes to the trash here.
+    await sync(a)
+    a.repo.update(blocks[2], { props: { title: [['A, earlier']] } })
+    b.repo.update(blocks[2], { props: { title: [['B, later']] } })
+    await sync(b)
+    await sync(a)
+    expect(a.texts(pageId)).toEqual(['B wins', 'two', 'B, later'])
+    const onA = a.repo
+      .listTrash()
+      .filter((block) => new RegExp(`^Conflito: Shared page \\(este dispositivo, ${stamp}\\)$`).test(plain(block.props.title)))
+    expect(onA).toHaveLength(1)
+    expect(a.texts(onA[0].id)).toEqual(['B wins', 'two', 'A, earlier'])
+  })
+
   it('announces changed blocks and reset pages to the windows when a merge is applied', async () => {
     const { a, pageId, blocks } = await pair()
     const b = device('Device C', 3_000_000)

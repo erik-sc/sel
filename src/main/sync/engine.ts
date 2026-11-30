@@ -1013,6 +1013,12 @@ export class SyncEngine {
       foreign: [...theirs.keys()]
         .filter((pageId) => result.blocks.has(pageId))
         .map((pageId) => ({ pageId, label: `From ${from}, not kept by sync`, tree: pageTree(remote.ws, pageId) as Block[] })),
+      // The losing side, also as a page in the trash that can be restored (the versions above
+      // have no screen in 1.0.0). A copy: the page that won is not touched.
+      conflictCopies: [
+        ...[...lost.keys()].map((pageId) => conflictCopy(local, pageId, 'este dispositivo')),
+        ...[...theirs.keys()].map((pageId) => conflictCopy(remote.ws, pageId, 'outro dispositivo'))
+      ].filter((copy): copy is { title: string; tree: Block[] } => copy !== null),
       resetPages: [...touched],
       settings
     }
@@ -1718,4 +1724,28 @@ export class SyncEngine {
     if (this.queued) return this.queued.then((status) => status.lastError ?? null)
     return this.exclusive(() => this.runCycle(this.config(), false))
   }
+}
+
+/** "30/11/2026 14:05", in local time. */
+function conflictStamp(ms: number): string {
+  const d = new Date(ms)
+  const two = (n: number): string => String(n).padStart(2, '0')
+  return `${two(d.getDate())}/${two(d.getMonth() + 1)}/${d.getFullYear()} ${two(d.getHours())}:${two(d.getMinutes())}`
+}
+
+/**
+ * The page `pageId` as `ws` has it, to be kept in the trash as "Conflito: <título> (<side>, <data>)",
+ * the date its latest edit there. Null when there is no such page (a database's own conflict
+ * stays in the page history only).
+ */
+function conflictCopy(ws: Workspace, pageId: string, side: string): { title: string; tree: Block[] } | null {
+  const tree = pageTree(ws, pageId) as Block[]
+  const root = tree[0]
+  if (!root || root.type !== 'page') return null
+  const at = tree.reduce((latest, block) => Math.max(latest, block.updatedAt), 0)
+  const title =
+    plainText(root.props['title'] as RichText | undefined)
+      .trim()
+      .slice(0, 120) || 'Sem título'
+  return { title: `Conflito: ${title} (${side}, ${conflictStamp(at)})`, tree }
 }

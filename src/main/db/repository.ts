@@ -63,6 +63,11 @@ export interface SyncChange {
   snapshots: { pageId: string; label: string }[]
   /** Versions built from the state another device had (the tree of the page there, root first). */
   foreign: { pageId: string; label: string; tree: Block[] }[]
+  /**
+   * The losing side of each conflict, kept as a new page in the trash (fresh ids, the root page
+   * titled `title`), so it can be restored from Lixeira. The page given is never touched.
+   */
+  conflictCopies?: { title: string; tree: Block[] }[]
   /** Pages whose content changed as a whole: editors showing them drop their undo history. */
   resetPages: string[]
   /** Settings written with the blocks, so that a crash leaves both or neither. */
@@ -1869,6 +1874,7 @@ export class Repository {
       }
       // Edits made here from now on are later than anything that was just received.
       this.lastNow = latest
+      for (const copy of change.conflictCopies ?? []) this.insertConflictCopy(copy.title, copy.tree)
       if (change.root) {
         this.setSetting(ROOT_ORDER_KEY, change.root.order.filter(isValidId))
         this.setSetting(ROOT_ORDER_AT_KEY, stamp(change.root.at))
@@ -1882,6 +1888,46 @@ export class Repository {
       change.finish?.()
       if (states) this.writeSyncStates(states())
     })
+  }
+
+  /**
+   * Writes `tree` (a page and the blocks it holds, root first, as another state had them) as a
+   * new page in the trash titled `title`, every block with a new id. Pages nested in it are
+   * pages of their own and are left out; a built-in kind is not copied.
+   */
+  private insertConflictCopy(title: string, tree: Block[]): void {
+    const root = tree[0]
+    if (!root || root.type !== 'page') return
+    const ids = new Map<string, string>()
+    for (const b of tree) {
+      if (b === root || !isPageLike(b.type)) ids.set(b.id, randomUUID())
+    }
+    const now = this.now()
+    for (const b of tree) {
+      const id = ids.get(b.id)
+      if (id === undefined || !isBlockType(b.type)) continue
+      const props = mergeProps({}, b.props)
+      if (b === root) {
+        delete props.system
+        delete props.archivedAt
+        props.title = [[title]]
+      }
+      const parentId = b === root ? null : (ids.get(b.parentId ?? '') ?? null)
+      if (b !== root && parentId === null) continue
+      this.insertRow({
+        id,
+        type: b.type,
+        parentId,
+        content: b.content.flatMap((child) => {
+          const mapped = ids.get(child)
+          return mapped === undefined ? [] : [mapped]
+        }),
+        props,
+        createdAt: now,
+        updatedAt: now,
+        trashedAt: b === root ? now : null
+      })
+    }
   }
 
   // ---------------------------------------------------------------- settings

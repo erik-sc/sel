@@ -4,7 +4,7 @@
  */
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { emptySyncStatus, type SyncActivity, type SyncStatus } from '../../../shared/sync'
-import { ago, conflictMessage, describeActivity, lastSynced, passphraseProblem, summarize, urlProblem, when } from './labels'
+import { ago, conflictMessage, conflictWhere, describeActivity, lastSynced, passphraseProblem, summarize, urlProblem, when } from './labels'
 
 function status(patch: Partial<SyncStatus> = {}): SyncStatus {
   return {
@@ -76,9 +76,11 @@ describe('labels', () => {
         { pageId: 'q', title: 'Notes', blocks: 1 }
       ]
     })
-    expect(conflictMessage(two)).toBe('2 blocos mudaram nos dois dispositivos; as outras versões ficam guardadas no arquivo')
+    expect(conflictMessage(two)).toBe("2 blocos mudaram nos dois dispositivos; as outras versões estão na Lixeira, como 'Conflito: …'")
+    expect(conflictWhere(1)).toBe("A outra versão está na Lixeira, como 'Conflito: …'.")
+    expect(conflictWhere(2)).toBe("As outras versões estão na Lixeira, como 'Conflito: …'.")
     expect(conflictMessage(activity({ conflicts: [{ pageId: 'p', title: 'Plan', blocks: 1 }] }))).toBe(
-      '1 bloco mudou nos dois dispositivos; a outra versão fica guardada no arquivo'
+      "1 bloco mudou nos dois dispositivos; a outra versão está na Lixeira, como 'Conflito: …'"
     )
   })
 
@@ -185,7 +187,7 @@ describe('store', () => {
     await store.initSync()
     const entry = activity({ at: 2000, received: 1, from: 'Desk', conflicts: [{ pageId: 'page-1', title: 'Plan', blocks: 2 }] })
     emit(status({ activity: [entry] }))
-    expect(messages()).toEqual(['2 blocos mudaram nos dois dispositivos; as outras versões ficam guardadas no arquivo'])
+    expect(messages()).toEqual(["2 blocos mudaram nos dois dispositivos; as outras versões estão na Lixeira, como 'Conflito: …'"])
     const [item] = toasts.useToasts.getState().toasts
     expect(item.action).toBeUndefined()
     for (const shown of toasts.useToasts.getState().toasts) toasts.dismissToast(shown.id)
