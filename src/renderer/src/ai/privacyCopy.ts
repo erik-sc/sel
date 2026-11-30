@@ -35,9 +35,9 @@ export const PRIVACY_COPY: Record<HomeLocale, PrivacyCopy> = {
     private: 'Esconder do assistente (MCP)',
     privateWhy: {
       self: 'Escondido do assistente: nada disso chega aos apps conectados ao sel (MCP).',
-      ancestor: 'Escondido do assistente: está dentro de uma página que está.',
+      ancestor: 'Escondido do assistente: está dentro de uma nota que está.',
       project: 'Escondido do assistente: o projeto está.',
-      source: 'Escondido do assistente: mostra um database que está.'
+      source: 'Escondido do assistente: mostra um banco de dados que está.'
     },
     privateOn: 'Escondido do assistente. Nada disso chega aos apps conectados ao sel (MCP).',
     privateOff: 'Não está mais escondido do assistente.',

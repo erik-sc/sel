@@ -49,7 +49,7 @@ export function chooseView(databaseId: string, viewId: string): void {
 
 type Panel = 'filter' | 'sort' | 'properties'
 
-const PANEL_LABEL: Record<Panel, string> = { filter: 'Filters', sort: 'Sorts', properties: 'Propriedades' }
+const PANEL_LABEL: Record<Panel, string> = { filter: 'Filtros', sort: 'Ordenação', properties: 'Propriedades' }
 
 /** Popovers opened from the database menu ("⋯" in the header). */
 type LinkPanel = 'menu' | 'locations' | 'link'

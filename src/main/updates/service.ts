@@ -60,8 +60,8 @@ export interface UpdatesDeps {
   log(message: string, err?: unknown): void
 }
 
-const CHECK_FAILED = 'sel could not reach GitHub to look for a new version.'
-const DOWNLOAD_FAILED = 'The download did not finish. Try again later.'
+const CHECK_FAILED = 'O sel não conseguiu falar com o GitHub para procurar uma versão nova.'
+const DOWNLOAD_FAILED = 'O download não terminou. Tente de novo mais tarde.'
 
 export class UpdatesService {
   private state: UpdateStatus

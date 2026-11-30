@@ -175,7 +175,7 @@ describe('date_is filter', () => {
     expect(L.operatorsOf({ id: 't', name: 'Text', type: 'text' })).not.toContain('date_is')
     expect(L.ruleValueOf(due, 'next_week', schema, 'date_is')).toBe('next_week')
     expect(L.ruleValueOf(due, '2026-10-15', schema, 'date_is')).toBeUndefined()
-    expect(L.operatorLabel('date_is', 'date')).toBe('is within')
+    expect(L.operatorLabel('date_is', 'date')).toBe('está em')
   })
 
   it('gives a new row the first day of the span from today on', () => {

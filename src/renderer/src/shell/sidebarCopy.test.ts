@@ -13,10 +13,8 @@ describe('the words of the sidebar', () => {
     expect(`${SIDEBAR_COPY['pt-BR'].empty} · ${SIDEBAR_COPY['pt-BR'].emptyAction}`).toBe('Barra lateral vazia · Personalizar')
   })
 
-  it('speak the language set for AI answers, else the system one', () => {
-    expect(sidebarLocale('pt-BR', 'en-US')).toBe('pt-BR')
-    expect(sidebarLocale('en', 'pt-BR')).toBe('en')
-    expect(sidebarLocale(null, 'pt-BR')).toBe('pt-BR')
-    expect(sidebarLocale(undefined, 'de-DE')).toBe('en')
+  it('speak Brazilian Portuguese whatever the stored or system language (1.0.0)', () => {
+    expect(sidebarLocale('en', 'en-US')).toBe('pt-BR')
+    expect(sidebarLocale(undefined, 'de-DE')).toBe('pt-BR')
   })
 })

@@ -14,13 +14,13 @@ const MAX_RELATIVE_DAYS = 30
 function ago(timestamp: number | null): string {
   if (!timestamp) return ''
   const minutes = Math.max(0, Math.round((Date.now() - timestamp) / MS_PER_MINUTE))
-  if (minutes < 1) return 'just now'
-  if (minutes < 60) return `${minutes} min ago`
+  if (minutes < 1) return 'agora há pouco'
+  if (minutes < 60) return `há ${minutes} min`
   const hours = Math.round(minutes / 60)
-  if (hours < 24) return `${hours} h ago`
+  if (hours < 24) return `há ${hours} h`
   const days = Math.round(hours / 24)
-  if (days < MAX_RELATIVE_DAYS) return `${days} d ago`
-  return new Date(timestamp).toLocaleDateString()
+  if (days < MAX_RELATIVE_DAYS) return `há ${days} d`
+  return new Date(timestamp).toLocaleDateString('pt-BR')
 }
 
 export function TrashList({ onClose }: { onClose: () => void }) {

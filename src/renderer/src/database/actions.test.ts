@@ -328,7 +328,7 @@ describe('repairing malformed data', () => {
   it('writes the normalised schema and views once', () => {
     seed([], { schema: { junk: 5, t: { type: 'title' } }, views: 'nope' })
     expect(actions.repairDatabase('db')).toBe(true)
-    expect(dbProps().schema).toEqual({ t: { id: 't', name: 'Title', type: 'title' } })
+    expect(dbProps().schema).toEqual({ t: { id: 't', name: 'Título', type: 'title' } })
     expect(dbProps().views).toHaveLength(1)
     expect(actions.repairDatabase('db')).toBe(false)
     expect(store.batches).toHaveLength(1)
@@ -961,7 +961,7 @@ describe('trashing rows', () => {
     seed([page('a', 'A'), page('b', 'B'), page('c', 'C'), page('d', 'D')])
     actions.trashRows('db', ['b', 'd', 'b'])
     expect([get('b').trashedAt, get('d').trashedAt].every((t) => t !== null)).toBe(true)
-    expect(toasts.map((t) => t.message)).toEqual(['2 rows moved to the trash'])
+    expect(toasts.map((t) => t.message)).toEqual(['2 linhas movidas para a lixeira'])
     // Meanwhile the backend dropped them from the order, and a row was added at the end.
     store.blocks.db = { ...get('db'), content: ['a', 'c', 'e'] }
     store.blocks.e = page('e', 'E')
@@ -977,6 +977,6 @@ describe('trashing rows', () => {
     actions.trashRows('db', ['missing'])
     expect(toasts).toEqual([])
     actions.trashRows('db', ['a'])
-    expect(toasts.map((t) => t.message)).toEqual(['Row moved to the trash'])
+    expect(toasts.map((t) => t.message)).toEqual(['Linha movida para a lixeira'])
   })
 })

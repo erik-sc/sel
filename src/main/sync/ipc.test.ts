@@ -245,7 +245,7 @@ describe('sync ipc', () => {
     writeFileSync(impostor, '')
     electron.dialog = { canceled: false, filePaths: [impostor] }
     expect(await invoke('sync:pickGit', win)).toMatchObject({
-      lastError: { code: 'git-not-found', message: 'That file is not the git program.' }
+      lastError: { code: 'git-not-found', message: 'Esse arquivo não é o programa do git.' }
     })
     expect(repo.getSetting('sync.gitPath')).toBeNull()
     const real = join(dir, windows ? 'git.exe' : 'git')
@@ -270,7 +270,7 @@ describe('sync ipc', () => {
       passphrase: 'a long passphrase'
     })) as SyncStatus
     expect(status).toMatchObject({ configured: false, lastError: { code: 'failed' } })
-    expect(status.lastError?.message).toContain('no secure place')
+    expect(status.lastError?.message).toContain('lugar seguro')
     await expect(invoke('sync:setEncryption', sender(), 'a long passphrase')).rejects.toThrow('no secure place')
     electron.keychain = true
   })

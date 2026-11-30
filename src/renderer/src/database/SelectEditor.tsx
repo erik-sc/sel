@@ -15,7 +15,7 @@ export function OptionEditPane({
   option,
   onBack,
   onDeleted,
-  backLabel = 'Back',
+  backLabel = 'Voltar',
   canDelete = true
 }: {
   databaseId: string

@@ -650,7 +650,7 @@ export function groupRows(rows: Block[], property: PropertySchema | undefined, c
     let g = byKey.get(key)
     if (!g) {
       const label =
-        property.type === 'checkbox' ? (v === true ? 'Checked' : 'Unchecked') : isDateLike ? formatDay(key) : formatValue(v, property)
+        property.type === 'checkbox' ? (v === true ? 'Marcada' : 'Desmarcada') : isDateLike ? formatDay(key) : formatValue(v, property)
       g = { key, label, rows: [] }
       byKey.set(key, g)
       order.push(g)

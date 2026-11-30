@@ -235,7 +235,7 @@ describe('linkedViewProps', () => {
       views: [
         {
           id: expect.stringMatching(/^id-/),
-          name: 'Table',
+          name: 'Tabela',
           type: 'table',
           visibleProperties: ['title', 'st', 'due'],
           filters: [],

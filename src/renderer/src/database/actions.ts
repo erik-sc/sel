@@ -542,7 +542,7 @@ export function setRelationTwoWay(databaseId: string, propertyId: string, on: bo
       const added = L.addPartnerProperty(self ? snap.schema : target.schema, {
         partnerId: newId(),
         sourceDatabaseId: snap.sourceId,
-        sourceTitle: L.titleOf(snap.source) || 'Related',
+        sourceTitle: L.titleOf(snap.source) || 'Relacionada',
         propertyId
       })
       const linked: PropertySchema = { ...prop, relation: { ...relation, syncedPropertyId: added.partner.id } }

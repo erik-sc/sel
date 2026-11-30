@@ -41,9 +41,9 @@ function PreviewLine({
       </button>
     )
   }
-  if (!text.trim()) return <div className="db-formula-status">Write an expression, like prop("Price") * 2</div>
+  if (!text.trim()) return <div className="db-formula-status">Escreva uma expressão, como prop("Preço") * 2</div>
   const kind = type ? L.FORMULA_TYPE_LABELS[type] : ''
-  if (!outcome || rowTitle === null) return <div className="db-formula-status">Gives {kind}. Add a row to see a result.</div>
+  if (!outcome || rowTitle === null) return <div className="db-formula-status">Dá {kind}. Adicione uma linha para ver um resultado.</div>
   if (!outcome.ok) {
     return (
       <div className="db-formula-status is-error">
@@ -51,7 +51,7 @@ function PreviewLine({
           !
         </span>
         <span>
-          In {rowTitle}: {outcome.error}
+          Em {rowTitle}: {outcome.error}
         </span>
       </div>
     )
@@ -61,7 +61,7 @@ function PreviewLine({
     <div className="db-formula-status is-ok">
       <span className="db-formula-row">{rowTitle}</span>
       <span className="db-formula-equals">=</span>
-      <span className="db-formula-result">{shown === '' ? <span className="is-muted">empty</span> : shown}</span>
+      <span className="db-formula-result">{shown === '' ? <span className="is-muted">vazio</span> : shown}</span>
       <span className="db-formula-kind">{kind}</span>
     </div>
   )
@@ -216,7 +216,7 @@ export function FormulaEditor({
           ))}
         </div>
       )}
-      <PreviewLine preview={preview} text={text} rowTitle={row ? L.titleOf(row) || 'Untitled' : null} onShow={showProblem} />
+      <PreviewLine preview={preview} text={text} rowTitle={row ? L.titleOf(row) || 'Sem título' : null} onShow={showProblem} />
       <div className="db-formula-lists">
         <div className="db-formula-list" aria-label="Propriedades">
           <div className="db-formula-list-title">Propriedades</div>

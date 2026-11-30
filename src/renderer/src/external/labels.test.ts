@@ -16,10 +16,13 @@ const status = (patch: Partial<McpStatus>): McpStatus => ({
 describe('Settings → MCP', () => {
   it('says whether apps can connect now', () => {
     expect(stateLine(null)).toEqual({ text: '', error: false })
-    expect(stateLine(status({ enabled: false, running: false }))).toEqual({ text: 'Off: no app can connect.', error: false })
-    expect(stateLine(status({ running: false }))).toEqual({ text: 'Opening…', error: false })
+    expect(stateLine(status({ enabled: false, running: false }))).toEqual({
+      text: 'Desligado: nenhum app consegue se conectar.',
+      error: false
+    })
+    expect(stateLine(status({ running: false }))).toEqual({ text: 'Abrindo…', error: false })
     expect(stateLine(status({ running: false, error: 'The connection for other apps could not be opened.' })).error).toBe(true)
-    expect(stateLine(status({})).text).toMatch(/^On:/)
+    expect(stateLine(status({})).text).toMatch(/^Ligado:/)
   })
 
   it('names every tool an app can call', () => {

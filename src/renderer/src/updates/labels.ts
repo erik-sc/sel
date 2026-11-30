@@ -58,23 +58,23 @@ export function noticeFor(status: UpdateStatus | null): UpdateNotice | null {
 /** The line under the version in Settings. */
 export function statusLine(status: UpdateStatus | null): string {
   if (!status) return ''
-  if (!status.supported) return 'Updates work only in the installed app.'
+  if (!status.supported) return 'As atualizações só funcionam no app instalado.'
   const name = status.version ? `sel ${status.version}` : ''
   switch (status.phase) {
     case 'checking':
-      return 'Looking for a new version…'
+      return 'Procurando uma versão nova…'
     case 'current':
-      return 'This is the newest version.'
+      return 'Esta é a versão mais nova.'
     case 'available':
       return `${name} está disponível.`
     case 'downloading':
-      return `Downloading ${name}… ${status.percent}%`
+      return `Baixando ${name}… ${status.percent}%`
     case 'ready':
-      return `${name} is ready. It is installed when you quit sel.`
+      return `${name} está pronta. Ela é instalada quando você sair do sel.`
     case 'error':
       return status.error ?? 'Algo deu errado.'
     default:
-      return 'Not checked yet.'
+      return 'Ainda não verificado.'
   }
 }
 

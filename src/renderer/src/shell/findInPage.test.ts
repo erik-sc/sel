@@ -174,9 +174,9 @@ describe('describeCount', () => {
   })
 
   it('counts', () => {
-    expect(describeCount(-1, 0, 'x')).toBe('No results')
-    expect(describeCount(0, 12, 'x')).toBe('1 of 12')
-    expect(describeCount(MAX_MATCHES - 1, MAX_MATCHES, 'x')).toBe(`${MAX_MATCHES} of ${MAX_MATCHES}+`)
+    expect(describeCount(-1, 0, 'x')).toBe('Nenhum resultado')
+    expect(describeCount(0, 12, 'x')).toBe('1 de 12')
+    expect(describeCount(MAX_MATCHES - 1, MAX_MATCHES, 'x')).toBe(`${MAX_MATCHES} de ${MAX_MATCHES}+`)
   })
 })
 

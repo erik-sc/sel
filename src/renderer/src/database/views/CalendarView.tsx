@@ -47,9 +47,9 @@ export function CalendarView(p: ViewProps): JSX.Element {
         <button
           type="button"
           className="ui-button"
-          onClick={() => actions.addProperty(databaseId, 'date', view.id, 'Date', { groupView: true })}
+          onClick={() => actions.addProperty(databaseId, 'date', view.id, 'Data', { groupView: true })}
         >
-          <Plus size={14} /> Add a Date property
+          <Plus size={14} /> Adicionar uma propriedade de data
         </button>
       </div>
     )
@@ -247,7 +247,7 @@ export function CalendarView(p: ViewProps): JSX.Element {
                     {editing ? (
                       <RowTitleInput row={row} onDone={() => setEditingRowId(null)} />
                     ) : (
-                      <span className={title ? 'db-text' : 'db-text is-muted'}>{title || 'Untitled'}</span>
+                      <span className={title ? 'db-text' : 'db-text is-muted'}>{title || 'Sem título'}</span>
                     )}
                   </div>
                 )

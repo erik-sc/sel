@@ -122,7 +122,7 @@ describe('the lists', () => {
     const groups = listTasks(readTasks(rows(), schema), schema, { kind: 'today' }, TODAY)
     expect(groups.map((group) => group.id)).toEqual(['overdue', TODAY])
     expect(titles(groups)).toEqual([['Late'], ['Urgent today', 'This morning', 'This afternoon']])
-    expect(groups[1].title).toMatch(/^Today · /)
+    expect(groups[1].title).toMatch(/^Hoje · /)
   })
 
   it('Today without overdue tasks is a single untitled group', () => {
@@ -135,7 +135,7 @@ describe('the lists', () => {
     const groups = listTasks(readTasks(rows(), schema), schema, { kind: 'upcoming' }, TODAY)
     expect(groups.map((group) => group.id)).toEqual(['2026-10-16', '2026-10-22'])
     expect(titles(groups)).toEqual([['Tomorrow'], ['Next week']])
-    expect(groups[0].title).toMatch(/^Tomorrow · /)
+    expect(groups[0].title).toMatch(/^Amanhã · /)
   })
 
   it('Inbox: open tasks without a project, in the manual order', () => {
@@ -220,18 +220,18 @@ describe('subtasks', () => {
 
 describe('naming days', () => {
   it('relative to today', () => {
-    expect(relativeDay('2026-10-15', TODAY)).toBe('Today')
-    expect(relativeDay('2026-10-16', TODAY)).toBe('Tomorrow')
-    expect(relativeDay('2026-10-14', TODAY)).toBe('Yesterday')
+    expect(relativeDay('2026-10-15', TODAY)).toBe('Hoje')
+    expect(relativeDay('2026-10-16', TODAY)).toBe('Amanhã')
+    expect(relativeDay('2026-10-14', TODAY)).toBe('Ontem')
     expect(relativeDay('2026-10-19', TODAY)).toBe(
-      new Intl.DateTimeFormat(undefined, { weekday: 'long', timeZone: 'UTC' }).format(Date.UTC(2026, 9, 19))
+      new Intl.DateTimeFormat('pt-BR', { weekday: 'long', timeZone: 'UTC' }).format(Date.UTC(2026, 9, 19))
     )
-    expect(relativeDay('2026-11-30', TODAY)).toBe(L.formatDay('2026-11-30'))
+    expect(relativeDay('2026-11-30', TODAY)).toBe(L.formatDay('2026-11-30', { locale: 'pt-BR' }))
   })
 
   it('with the time, and late when the day has passed', () => {
-    expect(dueLabel('2026-10-16T09:00', TODAY)).toEqual({ text: `Tomorrow ${L.formatTime('09:00')}`, overdue: false })
-    expect(dueLabel('2026-10-14', TODAY)).toEqual({ text: 'Yesterday', overdue: true })
+    expect(dueLabel('2026-10-16T09:00', TODAY)).toEqual({ text: `Amanhã ${L.formatTime('09:00')}`, overdue: false })
+    expect(dueLabel('2026-10-14', TODAY)).toEqual({ text: 'Ontem', overdue: true })
     expect(dueLabel('nonsense', TODAY)).toEqual({ text: '', overdue: false })
     // Under its own day's heading, only the time.
     expect(dueLabel('2026-10-16T09:00', TODAY, '2026-10-16')).toEqual({ text: L.formatTime('09:00'), overdue: false })

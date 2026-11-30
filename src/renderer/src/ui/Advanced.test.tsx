@@ -17,7 +17,7 @@ describe('Advanced', () => {
     )
     const details = document.querySelector('details.ui-advanced') as HTMLDetailsElement
     expect(details.open).toBe(false)
-    expect(details.querySelector('summary')?.textContent).toBe('Advanced')
+    expect(details.querySelector('summary')?.textContent).toBe('Avançado')
     expect(details.textContent).toContain('Space for all history')
     expect(details.querySelector('.ap-group-title')?.textContent).toBe('Storage')
   })

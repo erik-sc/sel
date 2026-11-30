@@ -54,24 +54,24 @@ export const HOME_COPY: Record<HomeLocale, HomeCopy> = {
     saveFailed: 'The home could not be saved.'
   },
   'pt-BR': {
-    home: 'Home',
-    choose: 'Escolha uma home nas Configurações',
-    trashed: 'A home foi para a lixeira',
-    missing: 'A página da home não está neste dispositivo',
-    setAsHome: 'Definir como home',
-    removeAsHome: 'Deixar de ser a home',
-    homeLabel: 'Home',
-    homeHelp: (shortcut) => `O que o botão Home abre (${shortcut}). A mesma em todos os dispositivos sincronizados.`,
+    home: 'Início',
+    choose: 'Escolha um início em Ajustes',
+    trashed: 'A nota de início foi para a lixeira',
+    missing: 'A nota de início não está neste dispositivo',
+    setAsHome: 'Definir como início',
+    removeAsHome: 'Deixar de ser o início',
+    homeLabel: 'Início',
+    homeHelp: (shortcut) => `O que o botão Início abre (${shortcut}). O mesmo em todos os dispositivos sincronizados.`,
     none: 'Nenhuma',
     screensGroup: 'Telas',
-    pagesGroup: 'Páginas',
+    pagesGroup: 'Notas',
     untitled: 'Sem título',
     startupLabel: 'Ao abrir o sel',
     startupHelp: 'Só neste dispositivo.',
-    startup: { tabs: 'Restaurar abas', home: 'Abrir a home', both: 'Os dois (home primeiro)' },
+    startup: { tabs: 'Restaurar abas', home: 'Abrir o início', both: 'Os dois (início primeiro)' },
     screens: { _today: 'Hoje', _calendar: 'Calendário' },
-    openHome: 'Abrir a home',
-    saveFailed: 'Não foi possível salvar a home.'
+    openHome: 'Abrir o início',
+    saveFailed: 'Não foi possível salvar o início.'
   }
 }
 

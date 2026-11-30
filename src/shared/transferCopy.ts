@@ -104,38 +104,38 @@ export const TRANSFER_COPY: Record<DataLocale, TransferCopy> = {
   },
   'pt-BR': {
     importTitle: 'Importar do Notion ou do Obsidian',
-    importHelp: 'Páginas, databases, links e imagens, tudo debaixo de uma página nova. Você vê o que vai entrar antes.',
+    importHelp: 'Notas, bancos de dados, links e imagens, tudo debaixo de uma nota nova. Você vê o que vai entrar antes.',
     fromNotion: 'Zip do Notion…',
     fromObsidian: 'Pasta do Obsidian…',
     zipTitle: 'Exportar em zip',
-    zipHelp: 'Cada página em Markdown, em pastas, cada database em CSV, as imagens e um índice. Abre no Obsidian.',
+    zipHelp: 'Cada nota em Markdown, em pastas, cada banco de dados em CSV, as imagens e um índice. Abre no Obsidian.',
     exportZip: 'Salvar zip…',
     exporting: 'Exportando…',
     exported: (pages, databases, images) =>
-      `${plural(pages, 'página salva', 'páginas salvas')}, ${plural(databases, 'database', 'databases')} e ${plural(images, 'imagem', 'imagens')}.`,
+      `${plural(pages, 'nota salva', 'notas salvas')}, ${plural(databases, 'banco de dados', 'bancos de dados')} e ${plural(images, 'imagem', 'imagens')}.`,
     previewTitle: (format) => (format === 'notion' ? 'Importar do Notion' : 'Importar do Obsidian'),
     previewLead: (source) => `Em “${source}”:`,
     counts: (c) => [
-      plural(c.pages, 'página', 'páginas'),
-      plural(c.databases, 'database', 'databases'),
+      plural(c.pages, 'nota', 'notas'),
+      plural(c.databases, 'banco de dados', 'bancos de dados'),
       plural(c.attachments, 'imagem', 'imagens'),
       ...(c.skipped ? [`${plural(c.skipped, 'arquivo', 'arquivos')} que o sel não guarda (o nome fica como texto)`] : []),
-      ...(c.unresolved ? [`${plural(c.unresolved, 'link', 'links')} para páginas que não vêm junto (o texto fica)`] : [])
+      ...(c.unresolved ? [`${plural(c.unresolved, 'link', 'links')} para notas que não vêm junto (o texto fica)`] : [])
     ],
-    previewNote: 'Tudo entra debaixo de uma página nova, “Importado em …”. Apagar essa página desfaz a importação.',
+    previewNote: 'Tudo entra debaixo de uma nota nova, “Importado em …”. Apagar essa nota desfaz a importação.',
     importNow: 'Importar',
     cancel: 'Cancelar',
     reading: 'Lendo…',
     importing: 'Importando…',
     progress: (done, total) => `${done} de ${total}`,
     doneTitle: 'Importado',
-    doneLead: (c) => `${plural(c.pages, 'página', 'páginas')} e ${plural(c.databases, 'database', 'databases')} entraram.`,
+    doneLead: (c) => `${plural(c.pages, 'nota', 'notas')} e ${plural(c.databases, 'banco de dados', 'bancos de dados')} entraram.`,
     openPage: 'Abrir',
     undo: 'Desfazer importação',
     undone: 'A importação foi para a lixeira.',
     close: 'Fechar',
     failed: 'Algo deu errado. Nada foi importado.',
-    nothingToImport: 'Não há páginas para importar aí.',
+    nothingToImport: 'Não há notas para importar aí.',
     importedOn: (day) => `Importado em ${day}`,
     chooseNotion: 'Escolha um export do Notion',
     notionFilter: 'Export do Notion',
@@ -148,6 +148,6 @@ export const TRANSFER_COPY: Record<DataLocale, TransferCopy> = {
     commandImportNotion: 'Importar do Notion…',
     commandImportObsidian: 'Importar do Obsidian…',
     commandExportZip: 'Exportar tudo em zip…',
-    commandExportPageZip: 'Exportar esta página e as subpáginas em zip…'
+    commandExportPageZip: 'Exportar esta nota e as subpáginas em zip…'
   }
 }

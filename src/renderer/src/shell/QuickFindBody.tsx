@@ -150,7 +150,7 @@ export function QuickFindBody() {
             </span>
             <span className="quickfind-text">
               <span className="quickfind-title">
-                {item.title || 'Untitled'}
+                {item.title || 'Sem título'}
                 {item.archived && <span className="quickfind-badge">{archive.badge}</span>}
                 {item.path.length > 0 && <span className="quickfind-path">{item.path.join(' / ')}</span>}
               </span>
@@ -166,16 +166,16 @@ export function QuickFindBody() {
       </div>
       <div className="quickfind-footer">
         <span>
-          <kbd>↑↓</kbd> Select
+          <kbd>↑↓</kbd> Escolher
         </span>
         <span>
-          <kbd>Enter</kbd> Open
+          <kbd>Enter</kbd> Abrir
         </span>
         <span>
-          <kbd>{MOD_KEY}Enter</kbd> Open in new tab
+          <kbd>{MOD_KEY}Enter</kbd> Abrir em nova aba
         </span>
         <span>
-          <kbd>Esc</kbd> Close
+          <kbd>Esc</kbd> Fechar
         </span>
       </div>
     </>

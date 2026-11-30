@@ -9,7 +9,7 @@ import { ROOT, loadTreeChildren, refreshTree, useTree } from '@/store/tree'
 import { setExpanded } from '@/store/ui'
 
 export function pageTitle(block: Block | undefined | null): string {
-  return plainText(block?.props.title) || 'Untitled'
+  return plainText(block?.props.title) || 'Sem título'
 }
 
 /**

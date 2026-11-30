@@ -96,15 +96,15 @@ export const SIDEBAR_COPY: Record<SidebarLocale, SidebarCopy> = {
   'pt-BR': {
     items: {
       search: 'Buscar',
-      home: 'Home',
+      home: 'Início',
       today: 'Hoje',
       calendar: 'Calendário',
-      'new-page': 'Nova página',
+      'new-page': 'Nova nota',
       favorites: 'Favoritos',
-      pages: 'Páginas',
+      pages: 'Notas',
       trash: 'Lixeira',
       archive: 'Arquivo',
-      settings: 'Configurações',
+      settings: 'Ajustes',
       sync: 'Sincronização'
     },
     mcp: {
@@ -113,7 +113,7 @@ export const SIDEBAR_COPY: Record<SidebarLocale, SidebarCopy> = {
       starting: 'MCP iniciando…',
       problem: 'MCP precisa de atenção',
       off: 'MCP desligado',
-      open: 'Abrir as configurações do MCP'
+      open: 'Abrir os ajustes do MCP'
     },
     privatePages: 'Notas',
     addPage: 'Adicionar uma nota',
@@ -131,14 +131,14 @@ export const SIDEBAR_COPY: Record<SidebarLocale, SidebarCopy> = {
     itemsHelp: (palette) =>
       `Arraste para reordenar, ou use Alt+↑ e Alt+↓. Um item escondido continua na paleta de comandos (${palette}) e mantém o atalho. A mesma em todos os dispositivos sincronizados.`,
     zones: { top: 'Topo', middle: 'Meio', footer: 'Rodapé' },
-    middleHelp: 'Rola junto com as páginas. Seus dois itens só trocam de lugar entre si.',
+    middleHelp: 'Rola junto com as notas. Seus dois itens só trocam de lugar entre si.',
     show: (item) => `Mostrar ${item} na barra lateral`,
     moved: (item, place, count, zone) => `${item}, ${place} de ${count}, ${zone}`,
     restore: 'Restaurar padrão',
     restoreHelp: 'Todos os itens de volta, na ordem original.',
     saveFailed: 'Não foi possível salvar a barra lateral.',
     customizeCommand: 'Personalizar barra lateral…',
-    openTrash: 'Abrir a Lixeira',
+    openTrash: 'Abrir a lixeira',
     openArchive: 'Abrir o Arquivo'
   }
 }

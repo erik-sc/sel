@@ -199,7 +199,7 @@ describe('with the check on', () => {
     expect(t.service.status()).toMatchObject({
       phase: 'error',
       version: null,
-      error: 'sel could not reach GitHub to look for a new version.'
+      error: 'O sel não conseguiu falar com o GitHub para procurar uma versão nova.'
     })
     await t.advance(UPDATE_TIMING.intervalMs - 1)
     expect(t.calls).toEqual(['check'])
@@ -291,7 +291,11 @@ describe('what the user decides', () => {
     await t.service.check()
     t.service.download()
     await t.flush()
-    expect(t.service.status()).toMatchObject({ phase: 'error', version: '0.3.0', error: 'The download did not finish. Try again later.' })
+    expect(t.service.status()).toMatchObject({
+      phase: 'error',
+      version: '0.3.0',
+      error: 'O download não terminou. Tente de novo mais tarde.'
+    })
     t.service.download()
     await t.flush()
     expect(t.calls).toEqual(['check', 'download', 'download'])

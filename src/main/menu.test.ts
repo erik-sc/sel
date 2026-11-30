@@ -54,35 +54,35 @@ async function menuOn(platform: NodeJS.Platform): Promise<Record<string, string[
 afterEach(() => vi.resetModules())
 
 const VIEW = [
-  'Command Palette… (CmdOrCtrl+K)',
+  'Paleta de comandos… (CmdOrCtrl+K)',
   '—',
-  'Home (CmdOrCtrl+Alt+H)',
-  'Today (CmdOrCtrl+Alt+T)',
-  'Calendar (CmdOrCtrl+Alt+C)',
+  'Início (CmdOrCtrl+Alt+H)',
+  'Hoje (CmdOrCtrl+Alt+T)',
+  'Calendário (CmdOrCtrl+Alt+C)',
   'Tarefas (CmdOrCtrl+Alt+K)',
   'Nova tarefa… (CmdOrCtrl+Alt+A)',
   '—',
-  'Toggle Sidebar (CmdOrCtrl+\\)',
-  'Toggle Light/Dark Theme (CmdOrCtrl+Shift+L)',
+  'Mostrar/ocultar barra lateral (CmdOrCtrl+\\)',
+  'Alternar tema claro/escuro (CmdOrCtrl+Shift+L)',
   '—',
-  'Back (Alt+Left)',
-  'Forward (Alt+Right)',
+  'Voltar (Alt+Left)',
+  'Avançar (Alt+Right)',
   '—',
-  'Next Tab (Control+Tab)',
-  'Previous Tab (Control+Shift+Tab)',
+  'Próxima aba (Control+Tab)',
+  'Aba anterior (Control+Shift+Tab)',
   '—',
   '[reload]',
   '[forceReload]',
   '[toggleDevTools]',
   '—',
   // Remembered per device (zoom.ts); the hidden ones are the other keys that mean the same.
-  'Actual Size (CmdOrCtrl+0)',
-  'Actual Size (CmdOrCtrl+num0), hidden',
-  'Zoom In (CmdOrCtrl+Plus)',
-  'Zoom In (CmdOrCtrl+=), hidden',
-  'Zoom In (CmdOrCtrl+numadd), hidden',
-  'Zoom Out (CmdOrCtrl+-)',
-  'Zoom Out (CmdOrCtrl+numsub), hidden',
+  'Tamanho real (CmdOrCtrl+0)',
+  'Tamanho real (CmdOrCtrl+num0), hidden',
+  'Aumentar (CmdOrCtrl+Plus)',
+  'Aumentar (CmdOrCtrl+=), hidden',
+  'Aumentar (CmdOrCtrl+numadd), hidden',
+  'Diminuir (CmdOrCtrl+-)',
+  'Diminuir (CmdOrCtrl+numsub), hidden',
   '—',
   '[togglefullscreen]'
 ]
@@ -99,30 +99,30 @@ const EDIT = [
   '—',
   '[selectAll]',
   '—',
-  'Find in Page… (CmdOrCtrl+F)'
+  'Buscar na nota… (CmdOrCtrl+F)'
 ]
 
-const HELP = ['Keyboard Shortcuts (CmdOrCtrl+/)']
+const HELP = ['Atalhos de teclado (CmdOrCtrl+/)']
 
 describe('the menu bar', () => {
   it('on Windows and Linux', async () => {
     expect(await menuOn('win32')).toEqual({
-      File: [
-        'New Page (CmdOrCtrl+N)',
-        'New Tab (CmdOrCtrl+T)',
+      Arquivo: [
+        'Nova nota (CmdOrCtrl+N)',
+        'Nova aba (CmdOrCtrl+T)',
         '—',
-        'Quick Find… (CmdOrCtrl+P)',
+        'Buscar… (CmdOrCtrl+P)',
         '—',
-        'Close Tab (CmdOrCtrl+W)',
+        'Fechar aba (CmdOrCtrl+W)',
         '—',
-        'Settings… (CmdOrCtrl+,)',
+        'Ajustes… (CmdOrCtrl+,)',
         '—',
         '[quit]'
       ],
-      Edit: EDIT,
-      View: VIEW,
-      Window: ['[minimize]'],
-      Help: HELP
+      Editar: EDIT,
+      Exibir: VIEW,
+      Janela: ['[minimize]'],
+      Ajuda: HELP
     })
   })
 
@@ -131,7 +131,7 @@ describe('the menu bar', () => {
     expect(menu.sel).toEqual([
       '[about]',
       '—',
-      'Settings… (CmdOrCtrl+,)',
+      'Ajustes… (CmdOrCtrl+,)',
       '—',
       '[services]',
       '—',
@@ -141,20 +141,20 @@ describe('the menu bar', () => {
       '—',
       '[quit]'
     ])
-    expect(menu.File).toEqual([
-      'New Page (CmdOrCtrl+N)',
-      'New Tab (CmdOrCtrl+T)',
+    expect(menu.Arquivo).toEqual([
+      'Nova nota (CmdOrCtrl+N)',
+      'Nova aba (CmdOrCtrl+T)',
       '—',
-      'Quick Find… (CmdOrCtrl+P)',
+      'Buscar… (CmdOrCtrl+P)',
       '—',
-      'Close Tab (CmdOrCtrl+W)',
+      'Fechar aba (CmdOrCtrl+W)',
       '[close] (Cmd+Shift+W)'
     ])
-    expect(menu.Edit).toEqual(EDIT)
-    expect(menu.View).toEqual(
-      VIEW.map((line) => line.replace('Back (Alt+Left)', 'Back (Cmd+[)').replace('Forward (Alt+Right)', 'Forward (Cmd+])'))
+    expect(menu.Editar).toEqual(EDIT)
+    expect(menu.Exibir).toEqual(
+      VIEW.map((line) => line.replace('Voltar (Alt+Left)', 'Voltar (Cmd+[)').replace('Avançar (Alt+Right)', 'Avançar (Cmd+])'))
     )
-    expect(menu.Window).toEqual(['[minimize]', '[zoom]', '—', '[front]'])
-    expect(menu.Help).toEqual(HELP)
+    expect(menu.Janela).toEqual(['[minimize]', '[zoom]', '—', '[front]'])
+    expect(menu.Ajuda).toEqual(HELP)
   })
 })

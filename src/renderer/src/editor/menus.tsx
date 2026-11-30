@@ -178,7 +178,7 @@ function AltTextField({ block, onDone }: { block: Block; onDone: () => void }): 
   return (
     <div className="pe-alt" onMouseDown={stop}>
       <label className="pe-alt-label" htmlFor={id}>
-        Alternative text
+        Texto alternativo
       </label>
       <textarea
         id={id}

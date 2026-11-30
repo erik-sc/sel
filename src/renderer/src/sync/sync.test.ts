@@ -25,28 +25,28 @@ describe('labels', () => {
   const NOW = new Date(2026, 9, 13, 15, 0, 0).getTime()
 
   it('says how long ago in plain words', () => {
-    expect(ago(NOW - 5_000, NOW)).toBe('just now')
-    expect(ago(NOW - 60_000, NOW)).toBe('1 minute ago')
-    expect(ago(NOW - 59 * 60_000, NOW)).toBe('59 minutes ago')
-    expect(ago(NOW - 3 * 3_600_000, NOW)).toBe('3 hours ago')
-    expect(ago(NOW - 30 * 3_600_000, NOW)).toBe('yesterday')
-    expect(ago(NOW - 5 * 86_400_000, NOW)).toBe('8 Oct')
-    expect(ago(NOW + 5000, NOW)).toBe('just now')
+    expect(ago(NOW - 5_000, NOW)).toBe('agora há pouco')
+    expect(ago(NOW - 60_000, NOW)).toBe('há 1 minuto')
+    expect(ago(NOW - 59 * 60_000, NOW)).toBe('há 59 minutos')
+    expect(ago(NOW - 3 * 3_600_000, NOW)).toBe('há 3 horas')
+    expect(ago(NOW - 30 * 3_600_000, NOW)).toBe('ontem')
+    expect(ago(NOW - 5 * 86_400_000, NOW)).toBe('8 de out')
+    expect(ago(NOW + 5000, NOW)).toBe('agora há pouco')
     expect(when(NOW - 3_600_000, NOW)).toBe('14:00')
-    expect(when(NOW - 26 * 3_600_000, NOW)).toBe('12 Oct, 13:00')
-    expect(lastSynced(status({ lastSyncAt: NOW - 120_000 }), NOW)).toBe('Last synced 2 minutes ago')
-    expect(lastSynced(status(), NOW)).toBe('Not synced yet')
+    expect(when(NOW - 26 * 3_600_000, NOW)).toBe('12 de out, 13:00')
+    expect(lastSynced(status({ lastSyncAt: NOW - 120_000 }), NOW)).toBe('Última sincronização há 2 minutos')
+    expect(lastSynced(status(), NOW)).toBe('Ainda não sincronizado')
   })
 
   it('summarises every state, quietly when all is well', () => {
-    expect(summarize(emptySyncStatus())).toEqual({ label: 'Sync is not set up', tone: 'quiet' })
-    expect(summarize(status())).toEqual({ label: 'Synced', tone: 'quiet' })
-    expect(summarize(status({ pending: 2 }))).toEqual({ label: 'Changes waiting to sync', tone: 'quiet' })
+    expect(summarize(emptySyncStatus())).toEqual({ label: 'Sincronização não configurada', tone: 'quiet' })
+    expect(summarize(status())).toEqual({ label: 'Sincronizado', tone: 'quiet' })
+    expect(summarize(status({ pending: 2 }))).toEqual({ label: 'Mudanças esperando para sincronizar', tone: 'quiet' })
     expect(summarize(status({ state: 'syncing' })).tone).toBe('busy')
-    expect(summarize(status({ paused: true }))).toEqual({ label: 'Sync is paused', tone: 'calm' })
+    expect(summarize(status({ paused: true }))).toEqual({ label: 'Sincronização pausada', tone: 'calm' })
     expect(summarize(status({ state: 'offline', lastError: { code: 'offline', message: 'x' } })).tone).toBe('calm')
     expect(summarize(status({ state: 'needs-auth', lastError: { code: 'auth-failed', message: 'x' } }))).toEqual({
-      label: 'Sync needs you to sign in to git',
+      label: 'A sincronização precisa que você entre no git',
       tone: 'attention'
     })
     expect(summarize(status({ state: 'error', lastError: { code: 'failed', message: 'x' } })).tone).toBe('attention')
@@ -58,27 +58,27 @@ describe('labels', () => {
       status({ state: 'offline' }),
       status({ state: 'needs-auth' })
     ]) {
-      expect(summarize(s).label).toMatch(/^[A-Z][^A-Z!]*$/)
+      expect(summarize(s).label).toMatch(/^[A-ZÀ-Ú][^A-Z!]*$/)
     }
   })
 
   it('describes a line of activity and a merge that had to choose', () => {
-    expect(describeActivity(activity({ sent: 1 }))).toBe('Sent 1 page')
-    expect(describeActivity(activity({ sent: 3, received: 2, from: 'Desk' }))).toBe('Sent 3 pages, received 2 pages from Desk')
-    expect(describeActivity(activity({ received: 1, from: 'Desk' }))).toBe('Received 1 page from Desk')
-    expect(describeActivity(activity({ appearance: true }))).toBe('Appearance updated')
-    expect(describeActivity(activity({ error: 'offline' }))).toBe('Could not sync')
-    expect(describeActivity(activity({ sent: 1, error: 'rejected' }))).toBe('Sent 1 page, then stopped with a problem')
-    expect(describeActivity(activity())).toBe('Nothing to sync')
+    expect(describeActivity(activity({ sent: 1 }))).toBe('1 nota enviada')
+    expect(describeActivity(activity({ sent: 3, received: 2, from: 'Desk' }))).toBe('3 notas enviadas, 2 notas recebidas de Desk')
+    expect(describeActivity(activity({ received: 1, from: 'Desk' }))).toBe('1 nota recebida de Desk')
+    expect(describeActivity(activity({ appearance: true }))).toBe('Ajustes atualizados')
+    expect(describeActivity(activity({ error: 'offline' }))).toBe('Não foi possível sincronizar')
+    expect(describeActivity(activity({ sent: 1, error: 'rejected' }))).toBe('1 nota enviada, depois parou com um problema')
+    expect(describeActivity(activity())).toBe('Nada para sincronizar')
     const two = activity({
       conflicts: [
         { pageId: 'p', title: 'Plan', blocks: 1 },
         { pageId: 'q', title: 'Notes', blocks: 1 }
       ]
     })
-    expect(conflictMessage(two)).toBe('2 blocks were changed on both devices; the other versions are kept in the file')
+    expect(conflictMessage(two)).toBe('2 blocos mudaram nos dois dispositivos; as outras versões ficam guardadas no arquivo')
     expect(conflictMessage(activity({ conflicts: [{ pageId: 'p', title: 'Plan', blocks: 1 }] }))).toBe(
-      '1 block was changed on both devices; the other version is kept in the file'
+      '1 bloco mudou nos dois dispositivos; a outra versão fica guardada no arquivo'
     )
   })
 
@@ -86,13 +86,13 @@ describe('labels', () => {
     expect(urlProblem('')).toBeNull()
     expect(urlProblem('  https://github.com/me/notes.git  ')).toBeNull()
     expect(urlProblem('git@github.com:me/notes.git')).toBeNull()
-    expect(urlProblem('https://me:token@github.com/me/notes.git')).toContain('Remove the user name')
-    expect(urlProblem('http://github.com/me/notes.git')).toContain('HTTPS address')
+    expect(urlProblem('https://me:token@github.com/me/notes.git')).toContain('Tire do endereço o usuário')
+    expect(urlProblem('http://github.com/me/notes.git')).toContain('endereço HTTPS')
     expect(urlProblem('C:\\notes')).not.toBeNull()
     expect(passphraseProblem('', '')).toBeNull()
-    expect(passphraseProblem('short', '')).toBe('Use at least 8 characters.')
+    expect(passphraseProblem('short', '')).toBe('Use pelo menos 8 caracteres.')
     expect(passphraseProblem('long enough', '')).toBeNull()
-    expect(passphraseProblem('long enough', 'long enoug')).toBe('The two passphrases are not the same.')
+    expect(passphraseProblem('long enough', 'long enoug')).toBe('As duas frases secretas não são iguais.')
     expect(passphraseProblem('long enough', 'long enough')).toBeNull()
     expect(passphraseProblem('long enough', null)).toBeNull()
   })
@@ -157,7 +157,7 @@ describe('store', () => {
     const offline = status({ state: 'offline', lastError: { code: 'offline', message: 'The repository could not be reached.' } })
     emit(status({ state: 'syncing' }))
     emit(offline)
-    expect(messages()).toEqual(['sel is offline. Your changes will sync when the connection is back.'])
+    expect(messages()).toEqual(['O sel está sem conexão. Suas mudanças sincronizam quando ela voltar.'])
     for (const item of toasts.useToasts.getState().toasts) toasts.dismissToast(item.id)
     for (let i = 0; i < 5; i++) {
       emit({ ...offline, state: 'syncing' })
@@ -176,7 +176,7 @@ describe('store', () => {
     emit(status({ state: 'needs-auth', lastError: { code: 'auth-failed', message: 'Git is not signed in to this repository.' } }))
     const [item] = toasts.useToasts.getState().toasts
     expect(item).toMatchObject({ kind: 'error', message: 'Git is not signed in to this repository.' })
-    expect(item.action?.label).toBe('Open Sync settings')
+    expect(item.action?.label).toBe('Abrir os ajustes de sincronização')
     item.action?.run()
     expect(ui.useUi.getState()).toMatchObject({ settingsOpen: true, settingsSection: 'sync' })
   })
@@ -185,7 +185,7 @@ describe('store', () => {
     await store.initSync()
     const entry = activity({ at: 2000, received: 1, from: 'Desk', conflicts: [{ pageId: 'page-1', title: 'Plan', blocks: 2 }] })
     emit(status({ activity: [entry] }))
-    expect(messages()).toEqual(['2 blocks were changed on both devices; the other versions are kept in the file'])
+    expect(messages()).toEqual(['2 blocos mudaram nos dois dispositivos; as outras versões ficam guardadas no arquivo'])
     const [item] = toasts.useToasts.getState().toasts
     expect(item.action).toBeUndefined()
     for (const shown of toasts.useToasts.getState().toasts) toasts.dismissToast(shown.id)

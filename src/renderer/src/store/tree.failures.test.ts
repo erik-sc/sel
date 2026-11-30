@@ -112,7 +112,7 @@ describe('the page tree', () => {
     await tree.refreshTree()
     expect(tree.useTree.getState()).toBe(before)
     expect(toasts.useToasts.getState().toasts).toEqual([
-      expect.objectContaining({ kind: 'error', message: 'The page list could not be loaded.' })
+      expect.objectContaining({ kind: 'error', message: 'Não foi possível carregar a lista de notas.' })
     ])
   })
 

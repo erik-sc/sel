@@ -82,7 +82,7 @@ export function RowProperties(props: {
           </div>
         ))}
         <button type="button" className="db-row-property-add" onClick={(event) => setAddAnchor(event.currentTarget)}>
-          <Plus size={14} /> Add a property
+          <Plus size={14} /> Adicionar uma propriedade
         </button>
 
         {menu && menuProp && (

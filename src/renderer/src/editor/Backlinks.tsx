@@ -72,7 +72,7 @@ export function Backlinks({ pageId }: { pageId: string }): JSX.Element | null {
             <span className="pe-backlink-icon">
               <NoteIcon id={page.pageId} size={16} />
             </span>
-            <span className="pe-backlink-title">{page.title || 'Untitled'}</span>
+            <span className="pe-backlink-title">{page.title || 'Sem título'}</span>
             {page.archived && <span className="quickfind-badge">{archive.badge}</span>}
             {page.path.length > 0 && <span className="pe-backlink-path">{page.path.join(' / ')}</span>}
           </span>

@@ -28,7 +28,7 @@ function AddGroup({ onAdd }: { onAdd: (name: string) => void }): JSX.Element {
   if (!open) {
     return (
       <button type="button" className="db-board-add-group" onClick={() => setOpen(true)}>
-        <Plus size={14} /> Add group
+        <Plus size={14} /> Adicionar grupo
       </button>
     )
   }
@@ -98,7 +98,7 @@ export function BoardView(p: ViewProps): JSX.Element {
           className="ui-button"
           onClick={() => actions.addProperty(databaseId, 'select', view.id, 'Status', { groupView: true })}
         >
-          <Plus size={14} /> Add a Status property
+          <Plus size={14} /> Adicionar uma propriedade Status
         </button>
       </div>
     )
@@ -487,7 +487,7 @@ const BoardCard = memo(function BoardCard({
         {editing ? (
           <RowTitleInput row={row} onDone={onDoneEditing} />
         ) : (
-          <span className={title ? 'db-text' : 'db-text is-muted'}>{title || 'Untitled'}</span>
+          <span className={title ? 'db-text' : 'db-text is-muted'}>{title || 'Sem título'}</span>
         )}
       </div>
       <RowProps row={row} props={props} skip={skip} className="db-card-props" />

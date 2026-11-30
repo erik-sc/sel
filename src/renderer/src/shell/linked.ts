@@ -20,5 +20,5 @@ export function useSource(block: Block | undefined | null): Block | undefined {
  */
 export function usePageTitle(block: Block | undefined | null): string {
   const source = useSource(block)
-  return plainText(block?.props.title) || plainText(source?.props.title) || 'Untitled'
+  return plainText(block?.props.title) || plainText(source?.props.title) || 'Sem título'
 }

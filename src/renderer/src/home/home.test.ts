@@ -29,19 +29,16 @@ describe('the home', () => {
 
   it('says why the Home button cannot open it', () => {
     const copy = HOME_COPY['pt-BR']
-    expect(homeHint('trashed', copy)).toBe('A home foi para a lixeira')
+    expect(homeHint('trashed', copy)).toBe('A nota de início foi para a lixeira')
     expect(homeHint('missing', copy)).toBe(copy.missing)
     expect(homeHint('none', copy)).toBe(copy.choose)
     expect(homeHint('ready', copy)).toBeNull()
     expect(homeHint('loading', copy)).toBeNull()
   })
 
-  it('speaks the language set for AI answers, else the system one', () => {
-    expect(homeLocale('pt-BR', 'en-US')).toBe('pt-BR')
-    expect(homeLocale('en', 'pt-BR')).toBe('en')
-    expect(homeLocale(null, 'pt-BR')).toBe('pt-BR')
-    expect(homeLocale(undefined, 'pt')).toBe('pt-BR')
-    expect(homeLocale(null, 'de-DE')).toBe('en')
+  it('speaks Brazilian Portuguese whatever the stored or system language (1.0.0)', () => {
+    expect(homeLocale('en', 'en-US')).toBe('pt-BR')
+    expect(homeLocale(null, 'de-DE')).toBe('pt-BR')
     expect(Object.keys(HOME_COPY.en).sort()).toEqual(Object.keys(HOME_COPY['pt-BR']).sort())
   })
 })

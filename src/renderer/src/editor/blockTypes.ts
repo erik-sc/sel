@@ -188,7 +188,7 @@ export const SLASH_ITEMS: SlashItem[] = [
   },
   {
     id: 'db-linked',
-    label: 'Visão vinculada',
+    label: 'Visualização vinculada',
     hint: 'Mostra aqui uma tabela que já existe',
     glyph: '↗',
     keywords: 'linked view source database vinculado vinculada fonte banco de dados',

@@ -122,7 +122,7 @@ describe('a new feature', () => {
     const combos = shortcuts.map((s) => `${s.ctrl ? 'c' : ''}${s.shift ? 's' : ''}${s.alt ? 'a' : ''}+${s.key}`)
     expect(new Set(combos).size).toBe(combos.length)
     buildMenu(commands)
-    const view = electron.menu.find((menu) => menu.label === 'View')?.submenu ?? []
+    const view = electron.menu.find((menu) => menu.label === 'Exibir')?.submenu ?? []
     const addTask = view.findIndex((item) => item.label === 'Nova tarefa…')
     expect(view[addTask + 1]).toMatchObject({ label: 'Fake', accelerator: 'CmdOrCtrl+Alt+Y' })
   })

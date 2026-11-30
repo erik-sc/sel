@@ -224,7 +224,7 @@ describe('remote address', () => {
     expect(cleanDeviceName('Erik\u2019s  MacBook Pro (work)')).toBe('Eriks MacBook Pro (work)')
     expect(cleanDeviceName('--upload-pack=evil; rm -rf ~')).toBe('upload-packevil rm -rf')
     expect(cleanDeviceName('a\nb\r\n"c" <d@e.f>')).toBe('a b c de.f')
-    expect(cleanDeviceName('   ')).toBe('This device')
+    expect(cleanDeviceName('   ')).toBe('Este dispositivo')
     expect(cleanDeviceName(null, 'Fallback')).toBe('Fallback')
     expect(cleanDeviceName('x'.repeat(200))).toHaveLength(48)
     expect(isPassphrase('1234567')).toBe(false)
@@ -419,7 +419,7 @@ describe('what a failure says', () => {
   it('explains what to do about a sign-in problem without storing anything', () => {
     expect(SYNC_MESSAGES['auth-failed']).toContain('Git Credential Manager')
     expect(SYNC_MESSAGES['auth-failed']).toContain('gh auth login')
-    expect(SYNC_MESSAGES['auth-failed']).toContain('sel stores no token')
+    expect(SYNC_MESSAGES['auth-failed']).toContain('O sel não guarda token')
   })
 
   it("keeps every sync setting out of the renderer's reach for writing", () => {

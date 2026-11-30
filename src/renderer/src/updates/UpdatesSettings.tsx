@@ -72,8 +72,8 @@ export function UpdatesGroup() {
           <div className="ap-row-text">
             <span className="ap-row-label">Versões de teste neste computador</span>
             <span className="ap-row-help">
-              Every push to a release being prepared makes a build, before its pull request is merged. On, this computer looks for one every
-              half hour, downloads it by itself and installs it at the next restart. They are not final, and they work on your real data.
+              Cada envio para uma versão em preparo gera uma compilação, antes de o pull request ser aceito. Ligado, este computador procura
+              uma a cada meia hora, baixa sozinho e instala ao reiniciar. Não são finais e trabalham com os seus dados de verdade.
             </span>
           </div>
           <div className="ap-row-control">

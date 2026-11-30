@@ -191,7 +191,7 @@ export function CodeBlock({ block }: { block: Block }): JSX.Element {
         >
           {languages.map((l) => (
             <option key={l} value={l}>
-              {l}
+              {l === PLAIN_TEXT ? 'texto simples' : l}
             </option>
           ))}
         </select>

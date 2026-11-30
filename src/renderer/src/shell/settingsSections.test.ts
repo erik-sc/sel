@@ -4,9 +4,9 @@ import { SETTINGS_SECTIONS } from './settingsSections'
 describe('the sections of Settings', () => {
   it('are listed in this order, each with its own place', () => {
     expect(SETTINGS_SECTIONS.map((section) => [section.id, section.label])).toEqual([
-      ['general', 'General'],
-      ['sidebar', 'Sidebar'],
-      ['sync', 'Sync'],
+      ['general', 'Geral'],
+      ['sidebar', 'Barra lateral'],
+      ['sync', 'Sincronização'],
       ['today', 'Calendário'],
       ['mcp', 'MCP']
     ])

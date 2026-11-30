@@ -48,11 +48,11 @@ const PT: FailureCopy = {
   uncaught: 'Algo deu errado nesta janela.',
   notice: {
     crashed: 'Algo deu errado. Salve e reinicie o sel.',
-    'seed-failed': 'Não foi possível criar a página de boas-vindas. O sel tenta de novo na próxima vez que abrir.',
+    'seed-failed': 'Não foi possível criar a nota de boas-vindas. O sel tenta de novo na próxima vez que abrir.',
     'database-damaged':
-      'O sel encontrou um problema no arquivo do banco de dados. Suas páginas continuam abertas; por segurança, restaure um backup recente em Configurações → General → Data.'
+      'O sel encontrou um problema no arquivo do banco de dados. Suas notas continuam abertas; por segurança, ligue a sincronização em Ajustes ou copie a pasta de dados do sel, e reinicie o sel.'
   },
-  openBackups: 'Abrir backups',
+  openBackups: 'Abrir Ajustes',
   brokenTitle: 'Algo deu errado',
   brokenText: 'Esta janela não pôde ser desenhada. Recarregar mantém tudo o que foi salvo.',
   reload: 'Recarregar'

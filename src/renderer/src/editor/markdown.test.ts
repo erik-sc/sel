@@ -244,7 +244,7 @@ describe('block catalogue', () => {
       'Imagem',
       'Código',
       'Divisor',
-      'Visão vinculada'
+      'Visualização vinculada'
     ])
     for (const item of SLASH_ITEMS) expect(item.hint.length).toBeGreaterThan(3)
     // Retired types are not offered (they still render when a note has them).

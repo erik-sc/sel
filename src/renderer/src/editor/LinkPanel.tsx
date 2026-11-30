@@ -70,7 +70,7 @@ export function LinkPanel({ value, invalid, hasLink, pageId, onChange, onApply, 
     window.api.blocks
       .get(linked)
       .then((block) => {
-        if (alive) setLinkedTitle(block && !block.trashedAt ? plainText(block.props.title) || 'Untitled' : null)
+        if (alive) setLinkedTitle(block && !block.trashedAt ? plainText(block.props.title) || 'Sem título' : null)
       })
       .catch(() => undefined)
     return () => {
@@ -151,7 +151,7 @@ export function LinkPanel({ value, invalid, hasLink, pageId, onChange, onApply, 
             <span className="pe-tb-page-icon">
               <NoteIcon id={page.pageId} size={16} />
             </span>
-            <span className="pe-tb-page-title">{page.title || 'Untitled'}</span>
+            <span className="pe-tb-page-title">{page.title || 'Sem título'}</span>
             {page.archived && <span className="quickfind-badge">{archive.badge}</span>}
             {page.path.length > 0 && <span className="pe-tb-page-path">{page.path.join(' / ')}</span>}
           </button>

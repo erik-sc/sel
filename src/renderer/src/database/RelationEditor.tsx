@@ -23,7 +23,7 @@ function fold(text: string): string {
 /** One linked row: its icon and title. Clicking opens it (Ctrl+click or middle click: a new tab). */
 export function RelationChip({ row, onRemove }: { row: Block; onRemove?: () => void }): JSX.Element {
   const { openPage } = useRelated()
-  const title = L.titleOf(row) || 'Untitled'
+  const title = L.titleOf(row) || 'Sem título'
   const open = (event: ReactMouseEvent | ReactKeyboardEvent, newTab: boolean): void => {
     if (!openPage) return
     event.preventDefault()
@@ -85,9 +85,9 @@ export function RelationValue({ row, prop }: { row: Block; prop: PropertySchema 
 }
 
 function unavailableText(state: L.RelatedDatabaseState): string {
-  if (state === 'trashed') return 'The related database is in the trash.'
-  if (state === 'missing') return 'The related database was deleted.'
-  return 'Loading…'
+  if (state === 'trashed') return 'O banco de dados relacionado está na lixeira.'
+  if (state === 'missing') return 'O banco de dados relacionado foi apagado.'
+  return 'Carregando…'
 }
 
 /**
@@ -163,7 +163,7 @@ export function RelationEditor({ row, prop, onClose }: { row: Block; prop: Prope
     else if (canCreate) create()
   }
 
-  const targetTitle = L.titleOf(cells?.get(config.databaseId)) || 'Untitled'
+  const targetTitle = L.titleOf(cells?.get(config.databaseId)) || 'Sem título'
 
   return (
     <div className="db-select-editor db-relation-editor">
@@ -221,7 +221,7 @@ export function RelationEditor({ row, prop, onClose }: { row: Block; prop: Prope
             <span className="db-relation-icon">
               <NoteIcon id={b.id} size={14} />
             </span>
-            <span className="db-relation-option">{L.titleOf(b) || 'Untitled'}</span>
+            <span className="db-relation-option">{L.titleOf(b) || 'Sem título'}</span>
             <span className="db-spacer" />
             {linkedIds.has(b.id) && <Check size={14} />}
           </div>

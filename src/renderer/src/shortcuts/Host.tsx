@@ -14,7 +14,7 @@ export function preloadShortcuts(): void {
 export function ShortcutsHost() {
   const open = useShortcutsGate((state) => state.open)
   return (
-    <Modal open={open} onClose={closeShortcuts} label="Keyboard shortcuts" align="top" className="shortcuts">
+    <Modal open={open} onClose={closeShortcuts} label="Atalhos de teclado" align="top" className="shortcuts">
       <Suspense fallback={null}>
         <ShortcutsBody />
       </Suspense>

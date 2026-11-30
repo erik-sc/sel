@@ -225,7 +225,7 @@ describe('groupRows', () => {
     const groups = L.groupRows(rows, schema.sel)
     expect(groups.map((g) => g.key)).toEqual([null, 'todo', 'doing', 'done'])
     expect(groups.map((g) => ids(g.rows))).toEqual([['r4', 'r5'], ['r2'], ['r3'], ['r1']])
-    expect(groups[0].label).toBe('No Status')
+    expect(groups[0].label).toBe('Sem Status')
     expect(groups[1].option?.name).toBe('To do')
   })
 
@@ -242,7 +242,7 @@ describe('groupRows', () => {
     const byNum = L.groupRows(rows, schema.num)
     expect(byNum.map((g) => g.key)).toEqual([null, '3', '10', '-1'])
     expect(L.groupRows(rows, undefined)).toHaveLength(1)
-    expect(L.groupRows(rows, schema.chk).map((g) => g.label)).toEqual(['No Done?', 'Checked', 'Unchecked'])
+    expect(L.groupRows(rows, schema.chk).map((g) => g.label)).toEqual(['Sem Done?', 'Marcada', 'Desmarcada'])
   })
 })
 
@@ -342,16 +342,16 @@ describe('schema mutations', () => {
   it('createDefaultSchema has exactly one title', () => {
     const s = L.createDefaultSchema()
     expect(Object.values(s).filter((p) => p.type === 'title')).toHaveLength(1)
-    expect(L.getTitleProperty(s)?.name).toBe('Name')
+    expect(L.getTitleProperty(s)?.name).toBe('Nome')
   })
 
   it('addProperty generates unique names and never a second title', () => {
     const a = L.addProperty(schema, { type: 'text', id: 'new' })
-    expect(a.property).toMatchObject({ id: 'new', name: 'Text', type: 'text' })
+    expect(a.property).toMatchObject({ id: 'new', name: 'Texto', type: 'text' })
     expect(a.schema).not.toBe(schema)
     expect(schema.new).toBeUndefined()
     const b = L.addProperty(a.schema, { type: 'text' })
-    expect(b.property.name).toBe('Text 1')
+    expect(b.property.name).toBe('Texto 1')
     expect(L.addProperty(schema, { type: 'title' }).property.type).toBe('text')
     expect(L.addProperty(schema, { type: 'select' }).property.options).toEqual([])
     expect(L.addProperty(schema, { type: 'text', id: 't' }).property.id).not.toBe('t')
@@ -493,7 +493,7 @@ describe('schema mutations', () => {
 describe('views', () => {
   it('createDefaultView per type', () => {
     const table = L.createDefaultView('table', schema, 'id1')
-    expect(table).toMatchObject({ id: 'id1', name: 'Table', type: 'table', filters: [], sorts: [] })
+    expect(table).toMatchObject({ id: 'id1', name: 'Tabela', type: 'table', filters: [], sorts: [] })
     expect(table.visibleProperties[0]).toBe('t')
     expect(table.visibleProperties).toHaveLength(Object.keys(schema).length)
     expect(L.createDefaultView('board', schema).groupBy).toBe('sel')
@@ -515,9 +515,9 @@ describe('views', () => {
     const cal = L.addView(board.schema, board.views, 'calendar')
     expect(cal.schema[cal.view.groupBy!].type).toBe('date')
 
-    const again = L.addView(schema, [view({ name: 'Table' })], 'table')
+    const again = L.addView(schema, [view({ name: 'Tabela' })], 'table')
     expect(again.schema).toBe(schema)
-    expect(again.view.name).toBe('Table 1')
+    expect(again.view.name).toBe('Tabela 1')
   })
 
   it('rename / duplicate / delete', () => {
@@ -526,7 +526,7 @@ describe('views', () => {
     expect(L.renameView(views, 'a', '')).toBe(views)
 
     const dup = L.duplicateView(views, 'a')
-    expect(dup.views.map((v) => v.name)).toEqual(['A', 'A copy', 'B'])
+    expect(dup.views.map((v) => v.name)).toEqual(['A', 'A (cópia)', 'B'])
     expect(dup.view!.id).not.toBe('a')
     expect(dup.view!.filters).not.toBe(views[0].filters)
     expect(L.duplicateView(views, 'zz').view).toBeUndefined()
@@ -574,7 +574,7 @@ describe('views', () => {
     expect(fixed.filters).toEqual([])
     expect(fixed.sorts).toEqual([])
     expect(fixed.groupBy).toBe('sel')
-    expect(fixed.name).toBe('Board')
+    expect(fixed.name).toBe('Quadro')
   })
 })
 
@@ -588,7 +588,7 @@ describe('ensureDatabaseProps', () => {
     const b = L.ensureDatabaseProps(undefined)
     expect(a.changed).toBe(true)
     expect(a).toEqual(b)
-    expect(L.getTitleProperty(a.schema)?.name).toBe('Name')
+    expect(L.getTitleProperty(a.schema)?.name).toBe('Nome')
     expect(a.views).toHaveLength(1)
     expect(a.views[0].type).toBe('table')
     expect(a.views[0].visibleProperties).toEqual([L.getTitleProperty(a.schema)!.id])
@@ -619,7 +619,7 @@ describe('ensureDatabaseProps', () => {
 
     const junk = L.ensureDatabaseProps({ schema: { x: null, y: { id: 'zz', type: 'text' } } as never })
     expect(junk.schema.x).toBeUndefined()
-    expect(junk.schema.y).toMatchObject({ id: 'y', name: 'Text', type: 'text' })
+    expect(junk.schema.y).toMatchObject({ id: 'y', name: 'Texto', type: 'text' })
   })
 })
 

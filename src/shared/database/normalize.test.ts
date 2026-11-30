@@ -48,7 +48,7 @@ describe('normalizeDatabase: shape of the result', () => {
     const out = L.normalizeDatabase(input as Block | undefined)
     const props = Object.values(out.schema)
     expect(props).toHaveLength(1)
-    expect(props[0]).toEqual({ id: L.DEFAULT_TITLE_ID, name: 'Name', type: 'title' })
+    expect(props[0]).toEqual({ id: L.DEFAULT_TITLE_ID, name: 'Nome', type: 'title' })
     expect(out.views).toHaveLength(1)
     expect(out.views[0]).toMatchObject({ type: 'table', visibleProperties: [L.DEFAULT_TITLE_ID], filters: [], sorts: [] })
     expect(out.changed).toBe(true)
@@ -139,13 +139,13 @@ describe('normalizeDatabase: schema', () => {
         }
       })
     ).schema
-    expect(out.t).toEqual({ id: 't', name: 'Title', type: 'title' })
+    expect(out.t).toEqual({ id: 't', name: 'Título', type: 'title' })
     expect(out.long.name).toHaveLength(L.MAX_NAME_LENGTH)
     expect(out.long.options).toBeUndefined()
-    expect(out.blank).toEqual({ id: 'blank', name: 'Number', type: 'number' })
+    expect(out.blank).toEqual({ id: 'blank', name: 'Número', type: 'number' })
     expect(out.sel.options).toEqual([
       { id: 'ok', name: 'OK', color: 'green' },
-      { id: 'noname', name: 'Untitled', color: 'gray' },
+      { id: 'noname', name: 'Sem título', color: 'gray' },
       { id: 'longname', name: 'n'.repeat(L.MAX_NAME_LENGTH), color: 'blue' }
     ])
     expect(out.multi.options).toEqual([])
@@ -180,7 +180,7 @@ describe('normalizeDatabase: views', () => {
     expect(new Set(views.map((v) => v.id)).size).toBe(4)
     // A gallery (removed in 1.0.0) opens as a table.
     expect(views.map((v) => v.type)).toEqual(['table', 'table', 'list', 'table'])
-    expect(views[2].name).toBe('List')
+    expect(views[2].name).toBe('Lista')
     expect(views[3].name).toHaveLength(L.MAX_NAME_LENGTH)
     for (const v of views) expect(v.visibleProperties[0]).toBe('t')
   })

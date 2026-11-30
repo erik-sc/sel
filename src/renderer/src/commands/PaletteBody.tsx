@@ -109,13 +109,13 @@ export function PaletteBody() {
       </div>
       <div className="quickfind-footer">
         <span>
-          <kbd>↑↓</kbd> Select
+          <kbd>↑↓</kbd> Escolher
         </span>
         <span>
-          <kbd>Enter</kbd> Run
+          <kbd>Enter</kbd> Executar
         </span>
         <span>
-          <kbd>Esc</kbd> Close
+          <kbd>Esc</kbd> Fechar
         </span>
       </div>
     </>

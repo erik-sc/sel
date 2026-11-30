@@ -137,7 +137,7 @@ describe('Settings', () => {
     await settle(10)
     const dialog = document.querySelector('[role="dialog"]') as HTMLElement
     const title = document.getElementById(dialog.getAttribute('aria-labelledby') ?? '')
-    expect(title?.textContent?.trim()).toBe('Settings')
+    expect(title?.textContent?.trim()).toBe('Ajustes')
     expect(await seriousViolations()).toEqual([])
   })
 })

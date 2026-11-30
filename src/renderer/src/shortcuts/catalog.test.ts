@@ -71,15 +71,15 @@ describe('filtering', () => {
 
   it('ignores case and accents and needs every word', () => {
     expect(ids('BOLD')).toEqual(['bold', 'md-bold'])
-    expect(ids('itálico')).toEqual([])
+    expect(ids('ITALICO')).toEqual(['italic', 'md-italic'])
     expect(ids('ítalic')).toEqual(['italic', 'md-italic'])
-    expect(ids('bold markdown')).toEqual(['md-bold'])
+    expect(ids('negrito digitar')).toEqual(['md-bold'])
   })
 
   it('finds keys, keywords and group titles', () => {
     expect(ids('ctrl+b')).toEqual(['bold'])
     expect(ids('dark mode')).toEqual(['toggle-theme'])
-    expect(ids('databases')).toEqual(group('databases').map((e) => e.id))
+    expect(ids('tabelas e listas')).toEqual(group('databases').map((e) => e.id))
   })
 
   it('drops groups with nothing left and shows everything for a blank query', () => {
