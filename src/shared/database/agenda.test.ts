@@ -32,7 +32,12 @@ describe('agenda databases', () => {
   it('find a repetition and a project when there are', () => {
     const projeto: PropertySchema = { id: 'p', name: 'Projeto', type: 'select', options: [] }
     const repeat: PropertySchema = { id: AGENDA_RECURRENCE, name: 'Repetição', type: 'text' }
-    expect(agendaFields(schema(title, feito, data, projeto, repeat))).toEqual({ done: 'f', date: 'd', recurrence: AGENDA_RECURRENCE, project: 'p' })
+    expect(agendaFields(schema(title, feito, data, projeto, repeat))).toEqual({
+      done: 'f',
+      date: 'd',
+      recurrence: AGENDA_RECURRENCE,
+      project: 'p'
+    })
   })
 
   it('place an unticked row as late or today', () => {

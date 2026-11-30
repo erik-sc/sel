@@ -112,7 +112,8 @@ function oldBudget(repo: Repository): Seed[] {
     const optionId = values['fin.group']
     const group = budgetGroupOf(groupOptions.find((option) => option.id === optionId)?.name ?? null)
     const limit = values['fin.limit']
-    const amount = typeof limit === 'number' && Number.isFinite(limit) ? (group?.id === BUDGET_GROUPS[0].id ? Math.abs(limit) : -Math.abs(limit)) : null
+    const amount =
+      typeof limit === 'number' && Number.isFinite(limit) ? (group?.id === BUDGET_GROUPS[0].id ? Math.abs(limit) : -Math.abs(limit)) : null
     // The same id on every device: two devices that seed before they sync write the same rows.
     seeds.push({ id: `orc-${row.id}`.slice(0, 64), title: plainText(row.props.title ?? []).trim(), group: group?.id ?? null, amount })
   }

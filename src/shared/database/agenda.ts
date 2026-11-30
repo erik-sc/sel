@@ -67,7 +67,9 @@ export function agendaFields(schema: unknown): AgendaFields | null {
   if (!done || !date) return null
   const fields: AgendaFields = { done: done.id, date: date.id }
   if (typed(AGENDA_RECURRENCE, 'text')) fields.recurrence = AGENDA_RECURRENCE
-  const project = properties.find((property) => property.type === 'select' && typeof property.name === 'string' && PROJECT_NAMES.has(fold(property.name)))
+  const project = properties.find(
+    (property) => property.type === 'select' && typeof property.name === 'string' && PROJECT_NAMES.has(fold(property.name))
+  )
   if (project) fields.project = project.id
   return fields
 }
@@ -97,7 +99,11 @@ export function todayStanding(values: unknown, fields: AgendaFields, today: stri
  * (when the database can hold one) and the option id of its project. `#projeto` is only read
  * when the database has a project (the caller parses with it ignored otherwise).
  */
-export function quickAddValues(parsed: ParsedTask, fields: AgendaFields, projectOptionId: string | null = null): Record<string, PropertyValue> {
+export function quickAddValues(
+  parsed: ParsedTask,
+  fields: AgendaFields,
+  projectOptionId: string | null = null
+): Record<string, PropertyValue> {
   const values: Record<string, PropertyValue> = {}
   if (parsed.due) values[fields.date] = { start: parsed.due }
   if (parsed.recurrence && fields.recurrence) values[fields.recurrence] = JSON.stringify(parsed.recurrence)
