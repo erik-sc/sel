@@ -55,7 +55,7 @@ interface Keyed {
   shiftKey: boolean
 }
 
-const LETTERS: Readonly<Record<string, TaskField>> = { d: 'date', r: 'repeat', l: 'remind' }
+const LETTERS: Readonly<Record<string, TaskField>> = { d: 'date', r: 'repeat' }
 
 /**
  * The command of a key pressed on the card, or null when the card lets it go (Tab, keys with

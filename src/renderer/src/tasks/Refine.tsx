@@ -134,8 +134,6 @@ export function Refine({ tasks, from, today, onExit }: RefineProps): JSX.Element
         return task.project ? `#${task.project.name}` : ''
       case 'labels':
         return task.labels.map((label) => `@${label.name}`).join(' ')
-      case 'remind':
-        return task.remind ? dueLabel(task.remind, today, undefined, words.days).text : ''
     }
   }
   const edit = (field: TaskField): void => setEditing({ field, anchor: fieldRefs.current[field] ?? card.current })

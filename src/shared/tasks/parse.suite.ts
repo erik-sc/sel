@@ -122,13 +122,7 @@ const CASES: [string, Expect, ParseOptions?][] = [
     { title: 'Pagar aluguel', due: '2026-10-16T09:00', priority: 1, project: 'Casa', labels: ['contas'] }
   ],
   // ---- reminders
-  ['Consulta amanhã 15h lembrar 8h', { title: 'Consulta', due: '2026-10-16T15:00', remind: '2026-10-16T08:00' }],
-  ['Consulta amanhã 15h lembrar 30 min antes', { title: 'Consulta', due: '2026-10-16T15:00', remind: '2026-10-16T14:30' }],
-  ['Meeting tomorrow 9am remind me 2 hours before', { title: 'Meeting', due: '2026-10-16T09:00', remind: '2026-10-16T07:00' }],
-  ['Meeting tomorrow 00:30 remind 1h before', { title: 'Meeting', due: '2026-10-16T00:30', remind: '2026-10-15T23:30' }],
-  ['Buy milk remind at 6pm', { title: 'Buy milk', due: null, remind: '2026-10-15T18:00' }],
   // Relative to nothing: left as it was typed.
-  ['Buy milk remind 30 min before', { title: 'Buy milk remind 30 min before', remind: null }],
   // ---- things that are not what they look like
   ['Comprar 2 pães', { title: 'Comprar 2 pães', due: null }],
   ['Ter que ligar', { title: 'Ter que ligar', due: null }],

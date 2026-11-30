@@ -11,7 +11,7 @@ export interface DayWords {
   locale?: string
 }
 
-export type TaskField = 'date' | 'repeat' | 'priority' | 'project' | 'labels' | 'remind'
+export type TaskField = 'date' | 'repeat' | 'priority' | 'project' | 'labels'
 
 export interface TaskCopy {
   days: DayWords
@@ -26,7 +26,6 @@ export interface TaskCopy {
   noPriority: string
   noProject: string
   priorityName: (level: 1 | 2 | 3 | 4) => string
-  /** Chip text of a reminder: "⏰ Tomorrow 9:00". */
   more: (title: string) => string
   rename: string
   renameLabel: string
@@ -109,7 +108,7 @@ export interface TaskCopy {
 const EN: TaskCopy = {
   days: { today: 'Today', tomorrow: 'Tomorrow', yesterday: 'Yesterday' },
   untitled: 'Untitled',
-  field: { date: 'Date', repeat: 'Repeat', priority: 'Priority', project: 'Project', labels: 'Labels', remind: 'Reminder' },
+  field: { date: 'Date', repeat: 'Repeat', priority: 'Priority', project: 'Project', labels: 'Labels' },
   rowLabel: (title, details) => [title, ...details].join(', '),
   complete: (title) => `Complete "${title}"`,
   reopen: (title) => `Mark "${title}" as not done`,
@@ -144,7 +143,7 @@ const EN: TaskCopy = {
   none: 'none',
   willSet: (parts) => `Will set ${parts.join(', ')}`,
   fromCompletion: 'from completion',
-  addField: { date: '+ date', repeat: '+ repeat', priority: '+ priority', project: '+ project', labels: '+ labels', remind: '+ reminder' },
+  addField: { date: '+ date', repeat: '+ repeat', priority: '+ priority', project: '+ project', labels: '+ labels' },
   refineList: 'To refine',
   refine: 'Refine',
   refineEmpty: 'Nothing to refine. Every open task has a date, a priority and a project.',
@@ -186,7 +185,7 @@ const EN: TaskCopy = {
 const PT: TaskCopy = {
   days: { today: 'Hoje', tomorrow: 'Amanhã', yesterday: 'Ontem', locale: 'pt-BR' },
   untitled: 'Sem título',
-  field: { date: 'Data', repeat: 'Repetir', priority: 'Prioridade', project: 'Projeto', labels: 'Rótulos', remind: 'Lembrete' },
+  field: { date: 'Data', repeat: 'Repetir', priority: 'Prioridade', project: 'Projeto', labels: 'Rótulos' },
   rowLabel: (title, details) => [title, ...details].join(', '),
   complete: (title) => `Concluir "${title}"`,
   reopen: (title) => `Reabrir "${title}"`,
@@ -226,8 +225,7 @@ const PT: TaskCopy = {
     repeat: '+ repetir',
     priority: '+ prioridade',
     project: '+ projeto',
-    labels: '+ rótulos',
-    remind: '+ lembrete'
+    labels: '+ rótulos'
   },
   refineList: 'A refinar',
   refine: 'Refinar',

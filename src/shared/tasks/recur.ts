@@ -126,14 +126,6 @@ function moveOn(current: Record<string, PropertyValue>, previous: Record<string,
     previous[TASK_PROPS.recurrence] = own(TASK_PROPS.recurrence)
     current[TASK_PROPS.recurrence] = JSON.stringify({ ...recurrence, rule: recurrence.rule.replace(/COUNT=\d+/i, `COUNT=${left - 1}`) })
   }
-  const remind = startOf(own(TASK_PROPS.remind))
-  const from = due ? split(due) : null
-  const to = split(next)
-  const time = remind ? split(remind) : null
-  if (time && from && to) {
-    previous[TASK_PROPS.remind] = own(TASK_PROPS.remind)
-    current[TASK_PROPS.remind] = { start: isoOf(time.day + (to.day - from.day), time.time) }
-  }
   return next
 }
 

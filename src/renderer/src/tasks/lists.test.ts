@@ -89,8 +89,7 @@ describe('reading tasks', () => {
       labels: [],
       due: null,
       recurring: false,
-      recurrence: null,
-      remind: null
+      recurrence: null
     })
   })
 

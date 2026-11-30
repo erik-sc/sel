@@ -45,7 +45,7 @@ function focusRow(from: HTMLElement, id: string): void {
   list.querySelector<HTMLElement>(`${ROW_SELECTOR}[data-task-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: false })
 }
 /** The key that opens each field's editor on the focused row (model.ts `rowKeyAction`), shown inside its empty chip. */
-const FIELD_KEYS: Record<TaskField, string> = { date: 'D', repeat: 'R', priority: '1–4', project: '#', labels: '@', remind: 'L' }
+const FIELD_KEYS: Record<TaskField, string> = { date: 'D', repeat: 'R', priority: '1–4', project: '#', labels: '@' }
 const KEYS = 'Enter Control+Enter F2 D R 1 2 3 4 # @ L Space Delete'
 
 /** A repeat in words, as a chip's title and the screen reader say it. */
@@ -194,7 +194,6 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
     { id: 'priority', label: words.field.priority, hint: '1–4', submenu: priorityItems(task.priority, words, pickPriority) },
     { id: 'project', label: words.field.project, hint: '#', onSelect: () => edit('project') },
     { id: 'labels', label: words.field.labels, hint: '@', onSelect: () => edit('labels') },
-    { id: 'remind', label: words.field.remind, hint: 'L', onSelect: () => edit('remind') },
     ...(task.project && !task.done
       ? [
           {

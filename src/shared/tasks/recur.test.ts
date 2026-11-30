@@ -82,24 +82,21 @@ describe('completing a task', () => {
     })
   })
 
-  it('with a repeat: open, moved on with its reminder, and dated', () => {
+  it('with a repeat: open, moved on, and dated', () => {
     const recurrence = JSON.stringify({ rule: 'FREQ=WEEKLY;BYDAY=MO,TH', from: 'due', text: 'toda seg e qui' })
     const values = {
       [TASK_PROPS.due]: { start: '2026-10-15T09:00' },
-      [TASK_PROPS.remind]: { start: '2026-10-14T20:00' },
       [TASK_PROPS.recurrence]: recurrence
     }
     const result = completeTaskValues(values, NOW)
     expect(result?.next).toBe('2026-10-19T09:00')
     expect(result?.values).toEqual({
       [TASK_PROPS.due]: { start: '2026-10-19T09:00' },
-      [TASK_PROPS.remind]: { start: '2026-10-18T20:00' },
       [TASK_PROPS.recurrence]: recurrence,
       [TASK_PROPS.completedAt]: { start: '2026-10-15T18:40' }
     })
     expect(result?.previous).toEqual({
       [TASK_PROPS.due]: values[TASK_PROPS.due],
-      [TASK_PROPS.remind]: values[TASK_PROPS.remind],
       [TASK_PROPS.completedAt]: undefined
     })
   })
@@ -159,21 +156,19 @@ describe('skipping a repeating task', () => {
   const NOW = new Date(2026, 9, 15, 18, 40)
   const repeat = (rule: string, from: 'due' | 'completion' = 'due'): string => JSON.stringify({ rule, from, text: '' })
 
-  it('moves on with its reminder, and nothing is marked as done', () => {
+  it('moves on, and nothing is marked as done', () => {
     const values = {
       [TASK_PROPS.due]: { start: '2026-10-15T09:00' },
-      [TASK_PROPS.remind]: { start: '2026-10-14T20:00' },
       [TASK_PROPS.recurrence]: repeat('FREQ=WEEKLY;BYDAY=MO,TH')
     }
     const result = skipTaskValues(values, NOW)
     expect(result?.next).toBe('2026-10-19T09:00')
     expect(result?.values).toEqual({
       [TASK_PROPS.due]: { start: '2026-10-19T09:00' },
-      [TASK_PROPS.remind]: { start: '2026-10-18T20:00' },
       [TASK_PROPS.recurrence]: values[TASK_PROPS.recurrence]
     })
     // What Undo puts back: only what moved.
-    expect(result?.previous).toEqual({ [TASK_PROPS.due]: values[TASK_PROPS.due], [TASK_PROPS.remind]: values[TASK_PROPS.remind] })
+    expect(result?.previous).toEqual({ [TASK_PROPS.due]: values[TASK_PROPS.due] })
   })
 
   it('goes past today for one that is late, and past its own date for one still to come', () => {

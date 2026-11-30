@@ -27,7 +27,6 @@ describe('the keys of a focused task row', () => {
     expect(rowKeyAction(key('d'))).toEqual({ kind: 'edit', field: 'date' })
     expect(rowKeyAction(key('D'))).toEqual({ kind: 'edit', field: 'date' })
     expect(rowKeyAction(key('r'))).toEqual({ kind: 'edit', field: 'repeat' })
-    expect(rowKeyAction(key('l'))).toEqual({ kind: 'edit', field: 'remind' })
     // Typed with Shift on most layouts: read as the sign, whatever key makes it.
     expect(rowKeyAction(key('#', { shift: true }))).toEqual({ kind: 'edit', field: 'project' })
     expect(rowKeyAction(key('@', { shift: true }))).toEqual({ kind: 'edit', field: 'labels' })
@@ -107,8 +106,8 @@ describe('the keys of a focused row inside a selection of several', () => {
     expect(many(' ')).toEqual({ kind: 'toggle' })
   })
 
-  it('ignore the keys of one task: repeat, reminder, labels, rename and delete', () => {
-    for (const k of ['r', 'l', 'F2', 'Delete']) expect(many(k)).toEqual({ kind: 'ignore' })
+  it('ignore the keys of one task: repeat, labels, rename and delete', () => {
+    for (const k of ['r', 'F2', 'Delete']) expect(many(k)).toEqual({ kind: 'ignore' })
     expect(many('@', { shift: true })).toEqual({ kind: 'ignore' })
   })
 

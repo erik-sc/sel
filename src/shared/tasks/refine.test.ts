@@ -133,29 +133,12 @@ describe('what is stored', () => {
 })
 
 describe('the settings', () => {
-  it('are on by default, the refine time on weekdays at 17:00', () => {
+  it('keep the mark on the sidebar, on by default', () => {
     expect(readRefineSettings(() => null)).toEqual(REFINE_DEFAULTS)
-    expect(REFINE_DEFAULTS).toEqual({
-      briefing: true,
-      herman: true,
-      time: { enabled: true, time: '17:00', days: [1, 2, 3, 4, 5] },
-      mark: true
-    })
-  })
-
-  it('take only what fits, and fall back to the default otherwise', () => {
+    expect(REFINE_DEFAULTS).toEqual({ mark: true })
     expect(cleanRefineSetting(REFINE_SETTING.mark, false)).toBe(false)
     expect(cleanRefineSetting(REFINE_SETTING.mark, 'no')).toBeUndefined()
-    expect(cleanRefineSetting(REFINE_SETTING.time, { enabled: false, time: '09:30', days: [3, 1, 1] })).toEqual({
-      enabled: false,
-      time: '09:30',
-      days: [1, 3]
-    })
-    expect(cleanRefineSetting(REFINE_SETTING.time, { enabled: true, time: '9:30', days: [] })).toBeUndefined()
-    expect(cleanRefineSetting(REFINE_SETTING.time, { enabled: true, time: '09:30', days: [7] })).toBeUndefined()
-    expect(cleanRefineSetting(REFINE_SETTING.time, { enabled: true, time: '09:30', days: [], extra: 1 })).toBeUndefined()
-    expect(cleanRefineSetting('tasks.other', true)).toBeUndefined()
-    const stored: Record<string, unknown> = { [REFINE_SETTING.herman]: false, [REFINE_SETTING.time]: 'junk' }
-    expect(readRefineSettings((key) => stored[key])).toMatchObject({ herman: false, time: REFINE_DEFAULTS.time })
+    expect(cleanRefineSetting('tasks.refineTime', { enabled: true, time: '09:30', days: [1] })).toBeUndefined()
+    expect(readRefineSettings((key) => (key === REFINE_SETTING.mark ? 'junk' : null))).toEqual({ mark: true })
   })
 })

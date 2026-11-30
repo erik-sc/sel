@@ -51,7 +51,6 @@ const task = (id: string, title: string, extra: Partial<TaskView> = {}): TaskVie
   project: null,
   labels: [],
   recurrence: null,
-  remind: null,
   parent: null,
   ...extra
 })
@@ -191,8 +190,7 @@ describe('a list of task rows', () => {
       ['d', 'date'],
       ['r', 'repeat'],
       ['#', 'project'],
-      ['@', 'labels'],
-      ['l', 'remind']
+      ['@', 'labels']
     ]) {
       await press(rowOf('a'), key)
       expect(document.querySelector('[data-editor]')?.getAttribute('data-editor')).toBe(field)
@@ -246,7 +244,6 @@ describe('a list of task rows', () => {
       'Priority',
       'Project',
       'Labels',
-      'Reminder',
       'Make next action',
       'Rename',
       'Open page',

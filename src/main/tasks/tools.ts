@@ -238,7 +238,6 @@ export function addTask(repo: Repository, raw: unknown, now: Date): string {
   if (parsed.due) values[TASK_PROPS.due] = { start: parsed.due }
   if (parsed.priority) values[TASK_PROPS.priority] = `tasks.p${parsed.priority}`
   if (parsed.recurrence) values[TASK_PROPS.recurrence] = JSON.stringify(parsed.recurrence)
-  if (parsed.remind) values[TASK_PROPS.remind] = { start: parsed.remind }
   const before = JSON.stringify(schema)
   if (parsed.project) {
     const projectId = optionFor(schema, TASK_PROPS.project, parsed.project)

@@ -4,8 +4,7 @@ import type { Block } from '../../shared/types'
 
 /**
  * What there is to refine, from what is stored (the rule is shared/tasks/refine.ts): the
- * sidebar's mark and the Today line ask through `tasks:refining`, Herman reads the Inbox's
- * waiting tasks from it. The alarms read the rows themselves (alarms/service.ts).
+ * sidebar's mark and the Today line ask through `tasks:refining`.
  */
 
 /** The part of the repository this needs. */

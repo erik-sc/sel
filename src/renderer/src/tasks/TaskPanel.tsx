@@ -19,7 +19,7 @@ import { TitleEditor } from './TitleEditor'
 import type { PopoverAnchor } from '@/ui/Popover'
 import './panel.css'
 
-const FIELDS: readonly TaskField[] = ['date', 'repeat', 'priority', 'project', 'labels', 'remind']
+const FIELDS: readonly TaskField[] = ['date', 'repeat', 'priority', 'project', 'labels']
 
 export interface TaskPanelProps {
   taskId: string
@@ -94,8 +94,6 @@ export function TaskPanel({ taskId, today, onClose, onToggle, onSelect, overlay 
         return task.project?.name ?? ''
       case 'labels':
         return task.labels.map((label) => `@${label.name}`).join(' ')
-      case 'remind':
-        return task.remind ? dueLabel(task.remind, today, undefined, words.days).text : ''
     }
   }
 

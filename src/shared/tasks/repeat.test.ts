@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { defaultForm, firstOccurrence, formOf, presetOf, presetRule, ruleOf } from './repeat'
-import { reminderAt, reminderShortcutOf } from './remind'
 
 describe('recurrence presets', () => {
   it('anchors on the due date', () => {
@@ -60,35 +59,5 @@ describe('the first day of a repeat', () => {
     expect(firstOccurrence('FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=29', '2026-10-15')).toBe('2028-02-29')
     expect(firstOccurrence('FREQ=DAILY;UNTIL=20261001', '2026-10-15')).toBeNull()
     expect(firstOccurrence('nonsense', '2026-10-15')).toBeNull()
-  })
-})
-
-describe('relative reminders', () => {
-  it('works out the moment from a due date with a time', () => {
-    const due = '2026-10-16T15:00'
-    expect(reminderAt(due, 'atTime')).toBe('2026-10-16T15:00')
-    expect(reminderAt(due, 'minutes15')).toBe('2026-10-16T14:45')
-    expect(reminderAt(due, 'hour1')).toBe('2026-10-16T14:00')
-    expect(reminderAt(due, 'dayBefore')).toBe('2026-10-15T09:00')
-  })
-
-  it('crosses midnight, months and years', () => {
-    expect(reminderAt('2027-01-01T00:10', 'minutes15')).toBe('2026-12-31T23:55')
-    expect(reminderAt('2026-03-01T00:30', 'hour1')).toBe('2026-02-28T23:30')
-    expect(reminderAt('2026-03-01', 'dayBefore')).toBe('2026-02-28T09:00')
-  })
-
-  it('gives a day without a time its morning, and nothing minutes before it', () => {
-    expect(reminderAt('2026-10-16', 'atTime')).toBe('2026-10-16T09:00')
-    expect(reminderAt('2026-10-16', 'minutes15')).toBeNull()
-    expect(reminderAt('2026-10-16', 'hour1')).toBeNull()
-    expect(reminderAt(null, 'atTime')).toBeNull()
-    expect(reminderAt('2026-02-30', 'atTime')).toBeNull()
-  })
-
-  it('knows which shortcut a stored reminder is', () => {
-    expect(reminderShortcutOf('2026-10-16T15:00', '2026-10-16T14:45')).toBe('minutes15')
-    expect(reminderShortcutOf('2026-10-16T15:00', '2026-10-16T14:40')).toBeNull()
-    expect(reminderShortcutOf('2026-10-16', null)).toBeNull()
   })
 })

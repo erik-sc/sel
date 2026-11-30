@@ -8,14 +8,13 @@ const TODAY = '2026-10-15'
 
 describe('the values a line stores', () => {
   it('every field the parser read', () => {
-    const parsed = parseTask('Consulta toda segunda 15h p2 lembrar 8h', { now: NOW })
+    const parsed = parseTask('Consulta toda segunda 15h p2', { now: NOW })
     expect(taskValues(parsed, { project: 'home', labels: ['calls'] })).toEqual({
       [TASK_PROPS.due]: { start: '2026-10-19T15:00' },
       [TASK_PROPS.priority]: 'tasks.p2',
       [TASK_PROPS.project]: 'home',
       [TASK_PROPS.labels]: ['calls'],
-      [TASK_PROPS.recurrence]: JSON.stringify({ rule: 'FREQ=WEEKLY;BYDAY=MO', from: 'due', text: 'toda segunda' }),
-      [TASK_PROPS.remind]: { start: '2026-10-19T08:00' }
+      [TASK_PROPS.recurrence]: JSON.stringify({ rule: 'FREQ=WEEKLY;BYDAY=MO', from: 'due', text: 'toda segunda' })
     })
   })
 

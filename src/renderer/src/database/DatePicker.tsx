@@ -1,7 +1,6 @@
 import { useEffect, useId, useMemo, useState } from 'react'
 import type { JSX, KeyboardEvent } from 'react'
 import { clockOf, parseDate, quickDate, stepTime, type QuickDate } from '@shared/tasks/dates'
-import { REMINDER_SHORTCUTS, reminderAt } from '@shared/tasks/remind'
 import { useHome } from '@/home/store'
 import { localeDayFirst } from '@/tasks/addTask'
 import { ChevronLeft, ChevronRight } from '@/ui/icons'
@@ -20,18 +19,9 @@ export function useDateCopy(): DateCopy {
  * Month grid for picking a day or a range, each optionally at a time of day. Works on
  * `YYYY-MM-DD[THH:mm]` strings only: no value is ever round-tripped through a local-time Date.
  * On top: a field that reads a date in words, as the quick add does ("sex 15h", "next monday"),
- * and quick choices. With `reminderFor` (the due date of the task it reminds about), relative
- * reminders too: they are worked out from it and written as the moment they mean.
+ * and quick choices.
  */
-export function DatePicker({
-  value,
-  onChange,
-  reminderFor
-}: {
-  value: L.DateValue | null
-  onChange: (value: L.DateValue | null) => void
-  reminderFor?: string | null
-}): JSX.Element {
+export function DatePicker({ value, onChange }: { value: L.DateValue | null; onChange: (value: L.DateValue | null) => void }): JSX.Element {
   const copy = useDateCopy()
   const today = L.todayISO()
   const start = value ? L.dayKey(value.start) : null
@@ -51,7 +41,7 @@ export function DatePicker({
   // A picked day keeps the time of day that end of the value had.
   const at = (day: string, time: string | null): string => (withTime ? L.withTime(day, time ?? DEFAULT_TIME) : day)
 
-  /** One moment, from the field, a quick choice or a reminder: the start, keeping an end that still follows it. */
+  /** One moment, from the field or a quick choice: the start, keeping an end that still follows it. */
   const place = (moment: string): void => {
     const day = L.dayKey(moment)
     if (!day) return
@@ -119,10 +109,6 @@ export function DatePicker({
     setText('')
   }
 
-  const remindAt = (shortcut: (typeof REMINDER_SHORTCUTS)[number]): string | null =>
-    reminderFor ? reminderAt(reminderFor, shortcut) : null
-  const current = value && !value.end ? L.normalizeMoment(value.start) : null
-
   return (
     <div className="db-datepicker">
       <div className="db-datepicker-field">
@@ -147,26 +133,6 @@ export function DatePicker({
           </span>
         )}
       </div>
-      {reminderFor !== undefined && (
-        <div className="db-datepicker-quick" role="group" aria-label={copy.reminders}>
-          {REMINDER_SHORTCUTS.map((shortcut) => {
-            const moment = remindAt(shortcut)
-            return (
-              <button
-                key={shortcut}
-                type="button"
-                className="db-quick-choice"
-                disabled={!moment}
-                title={moment ? L.formatMoment(moment) : reminderFor ? copy.reminderNeedsTime : copy.reminderNeedsDue}
-                aria-pressed={!!moment && moment === current}
-                onClick={() => moment && place(moment)}
-              >
-                {copy.reminder[shortcut]}
-              </button>
-            )
-          })}
-        </div>
-      )}
       <div className="db-datepicker-quick" role="group" aria-label={copy.fieldLabel}>
         {QUICK.map((choice) => {
           const day = quickDate(choice)

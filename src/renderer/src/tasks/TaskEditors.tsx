@@ -16,7 +16,7 @@ import { SelectEditor } from '@/database/SelectEditor'
 import { Menu } from '@/ui/Menu'
 import type { PopoverAnchor } from '@/ui/Popover'
 import { TASK_COPY, type TaskField } from './copy'
-import { setDue, setPriority, setProject, setRecurrence, setRemind, taskRow, updateLabels } from './edit'
+import { setDue, setPriority, setProject, setRecurrence, taskRow, updateLabels } from './edit'
 import { priorityOf, type Priority } from './model'
 import { LEVELS, priorityItems } from './priority'
 
@@ -102,14 +102,10 @@ export function TaskFieldPopover({ taskId, field, anchor, onClose }: TaskFieldPo
 
   const due = dateOf(values, TASK_PROPS.due)
   let body: JSX.Element | null = null
-  if (field === 'date' || field === 'remind') {
+  if (field === 'date') {
     body = (
       <Suspense fallback={<PartFallback kind="popover" />}>
-        <DatePicker
-          value={dateOf(values, field === 'date' ? TASK_PROPS.due : TASK_PROPS.remind)}
-          onChange={(next) => (field === 'date' ? setDue(taskId, next) : setRemind(taskId, next))}
-          reminderFor={field === 'remind' ? (due?.start ?? null) : undefined}
-        />
+        <DatePicker value={dateOf(values, TASK_PROPS.due)} onChange={(next) => setDue(taskId, next)} />
       </Suspense>
     )
   } else if (field === 'repeat') {

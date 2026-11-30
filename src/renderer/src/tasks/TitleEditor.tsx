@@ -24,7 +24,6 @@ function fields(parsed: ParsedTask, today: string, words: (typeof TASK_COPY)['en
   if (parsed.priority) parts.push(`P${parsed.priority}`)
   if (parsed.project) parts.push(`#${parsed.project}`)
   for (const label of parsed.labels) parts.push(`@${label}`)
-  if (parsed.remind) parts.push(`⏰ ${dueLabel(parsed.remind, today, undefined, words.days).text}`)
   return parts
 }
 

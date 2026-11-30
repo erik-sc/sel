@@ -64,10 +64,6 @@ export function setDue(id: string, value: L.DateValue | null): void {
   setValue(id, TASK_PROPS.due, value)
 }
 
-export function setRemind(id: string, value: L.DateValue | null): void {
-  setValue(id, TASK_PROPS.remind, value)
-}
-
 export function setPriority(id: string, level: Priority | null): void {
   setValue(id, TASK_PROPS.priority, priorityValue(level))
 }

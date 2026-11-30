@@ -49,7 +49,6 @@ export function readTasks(rows: readonly Block[], schema: L.Schema): TaskItem[] 
     const project = get(TASK_PROPS.project)
     const tagged = get(TASK_PROPS.labels)
     const recurrence = readRecurrence(get(TASK_PROPS.recurrence))
-    const remind = L.normalizeDateValue(get(TASK_PROPS.remind))
     const parent = get(TASK_PROPS.parent)
     const parentId = Array.isArray(parent) && typeof parent[0] === 'string' && parent[0] !== row.id ? parent[0] : null
     return {
@@ -65,7 +64,6 @@ export function readTasks(rows: readonly Block[], schema: L.Schema): TaskItem[] 
       completedAt: completed?.start ?? null,
       recurring: recurrence !== null,
       recurrence,
-      remind: remind?.start ?? null,
       parent: parentId,
       row,
       order,

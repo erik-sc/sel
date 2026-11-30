@@ -21,8 +21,6 @@ export interface TaskView {
   project: SelectOption | null
   labels: SelectOption[]
   recurrence: TaskRecurrence | null
-  /** When to remind, a wall-clock moment. */
-  remind: string | null
   /** The task this is a subtask of, when there is one. */
   parent: string | null
 }
@@ -53,7 +51,6 @@ export function viewOfBriefing(task: BriefingTask): TaskView | null {
     project: task.project ?? null,
     labels: task.labels,
     recurrence: task.recurrence ?? null,
-    remind: null,
     parent: null
   }
 }
@@ -77,7 +74,7 @@ interface Keyed {
   shiftKey: boolean
 }
 
-const LETTERS: Readonly<Record<string, TaskField>> = { d: 'date', r: 'repeat', l: 'remind' }
+const LETTERS: Readonly<Record<string, TaskField>> = { d: 'date', r: 'repeat' }
 
 /**
  * The key's action on a focused task row, or null when the row lets it go (arrows, Tab, keys
@@ -112,7 +109,7 @@ export type ManyAction =
   | { kind: 'project' }
   | { kind: 'priority'; level: Priority }
   | { kind: 'toggle' }
-  /** A key of one task (rename, repeat, labels, reminder, delete): nothing happens to several. */
+  /** A key of one task (rename, repeat, labels, delete): nothing happens to several. */
   | { kind: 'ignore' }
 
 /**

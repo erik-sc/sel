@@ -2,7 +2,6 @@
 // language of the home (the language set for AI answers when it is one of the two, else the
 // system's). Pure: no React, no DOM.
 import type { RepeatPreset } from '@shared/tasks/repeat'
-import type { ReminderShortcut } from '@shared/tasks/remind'
 import type { QuickDate } from '@shared/tasks/dates'
 import { MONTH_NAMES, ordinalEn, weekdayName, type RuleLocale } from '@shared/rrule'
 import type { RecurrenceRule } from '@shared/rrule'
@@ -26,10 +25,6 @@ export interface DateCopy {
   nextMonth: string
   /** The time field's own hint: what can be typed. */
   timeHint: string
-  reminders: string
-  reminder: Record<ReminderShortcut, string>
-  reminderNeedsDue: string
-  reminderNeedsTime: string
 
   repeat: string
   noRepeat: string
@@ -73,10 +68,6 @@ export const DATE_COPY: Record<DateLocale, DateCopy> = {
     previousMonth: 'Previous month',
     nextMonth: 'Next month',
     timeHint: '9:30, 2pm; ↑↓ in 15 minutes',
-    reminders: 'Remind',
-    reminder: { atTime: 'At the time', minutes15: '15 min before', hour1: '1 hour before', dayBefore: '1 day before at 9:00' },
-    reminderNeedsDue: 'Give the task a due date to remind relative to it.',
-    reminderNeedsTime: 'Minutes before need a due time.',
 
     repeat: 'Repeat',
     noRepeat: 'Does not repeat',
@@ -129,10 +120,6 @@ export const DATE_COPY: Record<DateLocale, DateCopy> = {
     previousMonth: 'Mês anterior',
     nextMonth: 'Próximo mês',
     timeHint: '9:30, 14h; ↑↓ de 15 em 15 min',
-    reminders: 'Lembrar',
-    reminder: { atTime: 'Na hora', minutes15: '15 min antes', hour1: '1 h antes', dayBefore: '1 dia antes às 9h' },
-    reminderNeedsDue: 'Dê um prazo à tarefa para lembrar em relação a ele.',
-    reminderNeedsTime: 'Minutos antes precisam de um horário no prazo.',
 
     repeat: 'Repetir',
     noRepeat: 'Não repete',

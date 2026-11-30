@@ -23,7 +23,6 @@ export function taskValues(parsed: ParsedTask, ids: { project: string | null; la
     values[TASK_PROPS.labels] = [...new Set([...(Array.isArray(current) ? current : []), ...ids.labels])]
   }
   if (parsed.recurrence) values[TASK_PROPS.recurrence] = JSON.stringify(parsed.recurrence)
-  if (parsed.remind) values[TASK_PROPS.remind] = { start: parsed.remind }
   return values
 }
 

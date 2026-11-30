@@ -1,4 +1,4 @@
-import type { Briefing, BriefingEvent } from '../../shared/briefing'
+import type { Briefing } from '../../shared/briefing'
 import type { Repository } from '../db/repository'
 import type { Handlers } from '../invoke'
 import type { CalendarSync } from '../sync/format'
@@ -23,10 +23,6 @@ export interface BriefingAccess {
   stored(): Promise<Briefing>
   /** The calendars for sync. Loads the briefing, so it is asked for only by an encrypted repository. */
   calendarSync(): Promise<CalendarSync>
-  /** Stored events overlapping [from, to), for the alarms; a calendar that is due is read in the background. */
-  upcoming(from: number, to: number): Promise<BriefingEvent[]>
-  /** One stored occurrence of an event, by UID and start; nothing is read for it. */
-  occurrence(uid: string, start: number): Promise<BriefingEvent | null>
 }
 
 export function registerBriefingIpc({ repo, onCalendarsChanged }: BriefingIpcContext): BriefingAccess & { handlers: Handlers<'briefing'> } {
@@ -70,9 +66,7 @@ export function registerBriefingIpc({ repo, onCalendarsChanged }: BriefingIpcCon
   return {
     handlers,
     stored: async () => (await briefing()).service.build(),
-    calendarSync: async () => (await briefing()).calendarSync,
-    upcoming: async (from, to) => (await briefing()).service.upcoming(from, to),
-    occurrence: async (uid, start) => (await briefing()).service.occurrence(uid, start)
+    calendarSync: async () => (await briefing()).calendarSync
   }
 }
 

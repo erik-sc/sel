@@ -24,8 +24,7 @@ const KIND_LABEL: Record<ParsedToken['kind'], string> = {
   recurrence: 'repeat',
   priority: 'priority',
   project: 'project',
-  label: 'label',
-  remind: 'reminder'
+  label: 'label'
 }
 
 /** The fields a line will set, in words, under the input. */
@@ -36,7 +35,6 @@ function summary(parsed: ParsedTask, today: string): string[] {
   if (parsed.priority) parts.push(`P${parsed.priority}`)
   if (parsed.project) parts.push(`#${parsed.project}`)
   for (const label of parsed.labels) parts.push(`@${label}`)
-  if (parsed.remind) parts.push(`⏰ ${dueLabel(parsed.remind, today).text}`)
   return parts
 }
 

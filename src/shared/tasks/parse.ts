@@ -20,7 +20,7 @@
  *  - a repeat said in one word ("weekly", "quinzenal") counts only when the line says no other.
  */
 
-export type TokenKind = 'date' | 'time' | 'recurrence' | 'priority' | 'project' | 'label' | 'remind'
+export type TokenKind = 'date' | 'time' | 'recurrence' | 'priority' | 'project' | 'label'
 
 export interface ParsedToken {
   start: number
@@ -45,8 +45,6 @@ export interface ParsedTask {
   /** The project as typed, or as the known project it names (its own spelling). */
   project: string | null
   labels: string[]
-  /** When to remind, a wall-clock moment. */
-  remind: string | null
   tokens: ParsedToken[]
 }
 
@@ -67,7 +65,6 @@ import {
   UNIT,
   WEEKDAY,
   addDays,
-  clockOf,
   countOf,
   dateRules,
   dayOfDate,
@@ -79,7 +76,6 @@ import {
   nextDate,
   nextMonthDay,
   nextWeekday,
-  pad,
   rule,
   TIMES,
   unitOf,
@@ -95,7 +91,6 @@ import {
 type Reading =
   | DateReading
   | { kind: 'recurrence'; rule: string; from: 'due' | 'completion'; first: (today: Day) => Day }
-  | { kind: 'remind'; time?: string; before?: number }
   | { kind: 'priority'; priority: 1 | 2 | 3 | 4 }
 
 const RRULE_DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA']
@@ -219,21 +214,6 @@ const ADVERBS: Rule<Reading>[] = [
   rule('anualmente|yearly|annually', () => recurrence('FREQ=YEARLY', undefined, (today) => today))
 ]
 
-const REMIND = '(?:me lembrar|lembre-me|lembre me|lembrar|lembrete|remind me|remind)'
-const CLOCK = '(\\d{1,2}(?:(?::|h)\\d{2}|h)?(?:\\s*(?:am|pm|a\\.m\\.|p\\.m\\.))?)'
-
-const REMINDERS: Rule<Reading>[] = [
-  rule(`${REMIND}\\s+(\\d{1,3})\\s*(min|mins|minutos?|minutes?|h|hs|horas?|hours?|hrs?)\\s+(?:antes|before)`, (m) => {
-    const amount = Number(m[1])
-    const minutes = /^(min|mins|minutos?|minutes?)$/.test(m[2]) ? amount : amount * 60
-    return minutes > 0 && minutes <= 60 * 24 * 7 ? { kind: 'remind', before: minutes } : null
-  }),
-  rule(`${REMIND}\\s+(?:(?:as|a|at)\\s+)?${CLOCK}`, (m) => {
-    const time = clockOf(m[1])
-    return time ? { kind: 'remind', time } : null
-  })
-]
-
 const PRIORITIES: Rule<Reading>[] = [rule('p([1-4])', (m) => ({ kind: 'priority', priority: Number(m[1]) as 1 | 2 | 3 | 4 }))]
 
 // ---- the parse --------------------------------------------------------------------------
@@ -274,7 +254,6 @@ export function parseTask(text: string, options: ParseOptions = {}): ParsedTask 
   }
 
   const repeat = take('recurrence', RECURRENCES) ?? take('recurrence', ADVERBS)
-  const remind = take('remind', REMINDERS)
   const date = take('date', dateRules(options.dayFirst ?? true))
   const time = take('time', TIMES)
   const priority = take('priority', PRIORITIES)
@@ -312,22 +291,6 @@ export function parseTask(text: string, options: ParseOptions = {}): ParsedTask 
   if (day === null && timeReading) day = today
   const due = day === null ? null : timeReading ? `${isoOf(day)}T${timeReading}` : isoOf(day)
 
-  // A reminder at a time is on the due day (today without one); "30 min before" needs a due time.
-  let remindAt: string | null = null
-  if (remind?.kind === 'remind') {
-    if (remind.time) remindAt = `${isoOf(day ?? today)}T${remind.time}`
-    else if (remind.before !== undefined && due && timeReading) {
-      const [hours, minutes] = timeReading.split(':').map(Number)
-      const at = (day as Day) + (hours * 60 + minutes - remind.before) * 60_000
-      const d = new Date(at)
-      remindAt = `${isoOf(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()))}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`
-    }
-    if (remindAt === null) {
-      const index = tokens.findIndex((token) => token.kind === 'remind')
-      if (index >= 0) tokens.splice(index, 1)
-    }
-  }
-
   tokens.sort((a, b) => a.start - b.start)
   const cut = tokens.map(({ start, end }) => ({ start, end }))
   let title = ''
@@ -357,7 +320,6 @@ export function parseTask(text: string, options: ParseOptions = {}): ParsedTask 
     priority: priority?.kind === 'priority' ? priority.priority : null,
     project,
     labels: [...new Set(labels)],
-    remind: remindAt,
     tokens: tokens.map(({ start, end, kind, text: typed }) => ({ start, end, kind, text: typed }))
   }
 }

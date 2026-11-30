@@ -7,21 +7,21 @@ import { TASK_PRIORITIES, TASK_PROPS } from './index'
  * Refining (docs/plans/tasks-refine.md, 9c): a task is captured with whatever the moment gave
  * (often just a name, in the Inbox) and pointed later. It is **refined** once it has a date, a
  * priority and a project; none of them is needed for it to exist. What it still lacks shows on its
- * row as an empty chip, the "A refinar" list holds the open ones that lack something, and the app
- * reminds of them in four ways, each with its own switch (the settings below).
+ * row as an empty chip, the "A refinar" list holds the open ones that lack something, and the
+ * sidebar's Tasks item carries a quiet mark while there is something to refine (the setting below).
  *
- * A subtask is refined with its parent: it is left out of the list, the counts and the reminders.
+ * A subtask is refined with its parent: it is left out of the list and the counts.
  *
  * Pure: no Electron, React or store. The renderer hands in its tasks as the lists read them; the
  * main process hands in the rows of the Tasks database as stored.
  */
 
+/** A task in the Inbox this many local days (or more) is counted as waiting. */
+export const INBOX_WAIT_DAYS = 2
+
 /** What a task needs to be refined, in the order its chips are drawn. */
 export const REFINE_FIELDS = ['date', 'priority', 'project'] as const
 export type RefineField = (typeof REFINE_FIELDS)[number]
-
-/** A task in the Inbox this many local days (or more) is worth a word from Herman. */
-export const INBOX_WAIT_DAYS = 2
 
 /** A task as the rule reads it. A field is there when it is not null, undefined or empty. */
 export interface Refinable {
@@ -150,81 +150,35 @@ export function refineSummary(database: Block, rows: readonly Block[], now: numb
   }
 }
 
-// ---- settings: the four reminders --------------------------------------------------------
-
-/** When the refine time rings: a time of day on some days of the week (0 = Sunday). */
-export interface RefineTime {
-  enabled: boolean
-  /** `HH:mm`, local wall-clock time. */
-  time: string
-  days: number[]
-}
+// ---- settings: the mark ------------------------------------------------------------------
 
 export interface RefineSettings {
-  /** A line in the scheduled briefing when there is something to refine. */
-  briefing: boolean
-  /** Herman, once a day at most, when a task has sat in the Inbox for two days or more. */
-  herman: boolean
-  /** A notification at a fixed time, when there is something to refine then. */
-  time: RefineTime
   /** A quiet mark on the sidebar's Tasks item while there is something to refine. */
   mark: boolean
 }
 
-export const REFINE_DEFAULTS: RefineSettings = {
-  briefing: true,
-  herman: true,
-  time: { enabled: true, time: '17:00', days: [1, 2, 3, 4, 5] },
-  mark: true
-}
+export const REFINE_DEFAULTS: RefineSettings = { mark: true }
 
-export const REFINE_SETTING: Record<keyof RefineSettings, string> = {
-  briefing: 'tasks.refineBriefing',
-  herman: 'tasks.refineHerman',
-  time: 'tasks.refineTime',
-  mark: 'tasks.refineMark'
-}
+export const REFINE_SETTING: Record<keyof RefineSettings, string> = { mark: 'tasks.refineMark' }
 
-/** Not synced: like the alarms, reminders belong to the device they ring on. */
+/** Not synced: the mark belongs to the device it shows on. */
 export const REFINE_KEYS = Object.values(REFINE_SETTING)
-
-const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
 
 /** The value a refine setting accepts from a renderer, or undefined when it does not. */
 export function cleanRefineSetting(key: string, value: unknown): unknown {
-  switch (key) {
-    case REFINE_SETTING.briefing:
-    case REFINE_SETTING.herman:
-    case REFINE_SETTING.mark:
-      return typeof value === 'boolean' ? value : undefined
-    case REFINE_SETTING.time: {
-      const raw = record(value)
-      if (Object.keys(raw).some((name) => name !== 'enabled' && name !== 'time' && name !== 'days')) return undefined
-      const { enabled, time, days } = raw
-      if (typeof enabled !== 'boolean' || typeof time !== 'string' || !TIME_RE.test(time) || !Array.isArray(days) || days.length > 7)
-        return undefined
-      if (!days.every((day) => Number.isInteger(day) && (day as number) >= 0 && (day as number) <= 6)) return undefined
-      return { enabled, time, days: [...new Set(days as number[])].sort((a, b) => a - b) }
-    }
-    default:
-      return undefined
-  }
+  return key === REFINE_SETTING.mark && typeof value === 'boolean' ? value : undefined
 }
 
 /** The settings as stored, each one its default when nothing valid is stored. */
 export function readRefineSettings(get: (key: string) => unknown): RefineSettings {
-  const out: RefineSettings = { ...REFINE_DEFAULTS, time: { ...REFINE_DEFAULTS.time, days: [...REFINE_DEFAULTS.time.days] } }
-  for (const name of Object.keys(REFINE_SETTING) as (keyof RefineSettings)[]) {
-    let stored: unknown
-    try {
-      stored = get(REFINE_SETTING[name])
-    } catch {
-      stored = undefined
-    }
-    const clean = stored === null || stored === undefined ? undefined : cleanRefineSetting(REFINE_SETTING[name], stored)
-    if (clean !== undefined) (out as unknown as Record<string, unknown>)[name] = clean
+  let stored: unknown
+  try {
+    stored = get(REFINE_SETTING.mark)
+  } catch {
+    stored = undefined
   }
-  return out
+  const mark = cleanRefineSetting(REFINE_SETTING.mark, stored)
+  return { mark: typeof mark === 'boolean' ? mark : REFINE_DEFAULTS.mark }
 }
 
 export const REFINE_SETTINGS: SettingsSpec = { keys: REFINE_KEYS, clean: cleanRefineSetting }

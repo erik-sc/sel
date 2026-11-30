@@ -8,7 +8,6 @@ import {
   type BriefingAgenda,
   type BriefingCalendar,
   type BriefingDatabase,
-  type BriefingEvent,
   type CalendarTestResult
 } from '../../shared/briefing'
 import { CALENDAR_ERROR_TEXT } from '../../shared/briefing'
@@ -104,22 +103,6 @@ export class BriefingService {
     if (force) await calendars.refresh(true)
     else if (calendars.stale()) void calendars.refresh(false)
     return this.build()
-  }
-
-  /**
-   * The stored events of the enabled calendars that overlap [from, to), for the alarms. A
-   * calendar that is due (the same 15 minutes as for the briefing) is read in the background, so
-   * the alarms keep it fresh while no window looks at Today; with none connected nothing is fetched.
-   */
-  upcoming(from: number, to: number): BriefingEvent[] {
-    const { calendars } = this.deps
-    if (calendars.stale()) void calendars.refresh(false)
-    return calendars.events(from, to)
-  }
-
-  /** One occurrence of a stored event, by its UID and start, for a meeting page made for it. Reads nothing. */
-  occurrence(uid: string, start: number): BriefingEvent | null {
-    return this.deps.calendars.events(start, start + 1).find((event) => event.uid === uid && event.start === start) ?? null
   }
 
   build(): Briefing {

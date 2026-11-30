@@ -134,10 +134,10 @@ function UrlValue({ url }: { url: string }): JSX.Element {
   )
 }
 
-/** A field of the built-in Tasks database that has an editor of its own (its repeat, its reminder). */
-function taskField(row: Block, prop: PropertySchema): 'recurrence' | 'remind' | null {
+/** A field of the built-in Tasks database that has an editor of its own (its repeat). */
+function taskField(row: Block, prop: PropertySchema): 'recurrence' | null {
   if (row.parentId !== TASKS_DATABASE_ID) return null
-  return prop.id === TASK_PROPS.recurrence ? 'recurrence' : prop.id === TASK_PROPS.remind ? 'remind' : null
+  return prop.id === TASK_PROPS.recurrence ? 'recurrence' : null
 }
 
 /** The start of a date cell's value, as stored. */
@@ -474,11 +474,7 @@ export function PropertyCell({
             </Suspense>
           ) : prop.type === 'date' ? (
             <Suspense fallback={<PartFallback kind="popover" />}>
-              <DatePicker
-                value={L.isDateValue(value) ? value : null}
-                onChange={(next) => actions.setCell(row.id, prop, next)}
-                reminderFor={field === 'remind' ? dateStart(row.props.values?.[TASK_PROPS.due]) : undefined}
-              />
+              <DatePicker value={L.isDateValue(value) ? value : null} onChange={(next) => actions.setCell(row.id, prop, next)} />
             </Suspense>
           ) : prop.type === 'relation' ? (
             <RelationEditor row={row} prop={prop} onClose={() => onStopEdit()} />
