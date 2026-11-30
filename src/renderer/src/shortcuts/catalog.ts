@@ -40,62 +40,71 @@ export interface ShortcutGroup {
 const OWN_GROUPS: readonly ShortcutGroup[] = [
   {
     id: 'general',
-    title: 'General',
+    title: 'Geral',
     entries: [
-      { id: 'find-next', order: 50, label: 'Next match, in the find bar', keys: ['Enter', 'F3'], keywords: ['search'] },
-      { id: 'find-previous', order: 60, label: 'Previous match, in the find bar', keys: ['Shift+Enter', 'Shift+F3'], keywords: ['search'] },
-      { id: 'focus-leave', order: 110, label: 'Leave focus mode, when nothing else takes the key', keys: ['Escape'], keywords: ['zen'] },
+      { id: 'find-next', order: 50, label: 'Próximo resultado, na barra de busca', keys: ['Enter', 'F3'], keywords: ['search', 'buscar'] },
+      {
+        id: 'find-previous',
+        order: 60,
+        label: 'Resultado anterior, na barra de busca',
+        keys: ['Shift+Enter', 'Shift+F3'],
+        keywords: ['search', 'buscar']
+      },
       {
         id: 'item-menu',
         order: 130,
-        label: 'Open the menu of the focused page, tab, card or row',
+        label: 'Abrir o menu da nota, aba, cartão ou linha em foco',
         keys: ['Shift+F10'],
-        keywords: ['menu key', 'context', 'right click']
+        keywords: ['menu key', 'context', 'right click', 'contexto']
       },
-      { id: 'zoom-in', order: 140, label: 'Zoom in', keys: ['CmdOrCtrl+Plus', 'CmdOrCtrl+='], keywords: ['bigger', 'larger'] },
-      { id: 'zoom-out', order: 150, label: 'Zoom out', keys: ['CmdOrCtrl+-'], keywords: ['smaller'] },
-      { id: 'zoom-reset', order: 160, label: 'Actual size', keys: ['CmdOrCtrl+0'], keywords: ['zoom', 'reset'] }
+      { id: 'zoom-in', order: 140, label: 'Aumentar o zoom', keys: ['CmdOrCtrl+Plus', 'CmdOrCtrl+='], keywords: ['zoom in', 'maior'] },
+      { id: 'zoom-out', order: 150, label: 'Diminuir o zoom', keys: ['CmdOrCtrl+-'], keywords: ['zoom out', 'menor'] },
+      { id: 'zoom-reset', order: 160, label: 'Tamanho real', keys: ['CmdOrCtrl+0'], keywords: ['zoom', 'reset', 'actual size'] }
     ]
   },
   {
     id: 'navigation',
-    title: 'Navigation',
+    title: 'Navegação',
     entries: [
       {
         id: 'tab-move',
         order: 75,
-        label: 'Move the tab left or right, in the tab strip',
+        label: 'Mover a aba para a esquerda ou a direita, na faixa de abas',
         keys: ['Control+Shift+PageUp', 'Control+Shift+PageDown'],
-        keywords: ['reorder']
+        keywords: ['reorder', 'reordenar']
       },
-      { id: 'tab-position', order: 80, label: 'Go to tab 1 to 8', keys: ['CmdOrCtrl+1…8'], notMac: true },
-      { id: 'tab-last', order: 90, label: 'Go to the last tab', keys: ['CmdOrCtrl+9'], notMac: true },
-      { id: 'open-in-tab', order: 100, label: 'Open a page in a new tab, from the sidebar', keys: ['CmdOrCtrl+Click', 'CmdOrCtrl+Enter'] },
-      { id: 'add-task-here', order: 160, label: 'Add a task, on the Tasks screen', keys: ['Q'], keywords: ['quick add'] },
-      { id: 'calendar-day', order: 190, label: 'A day earlier or later, in the calendar', keys: ['Left', 'Right'] },
-      { id: 'calendar-week', order: 200, label: 'A week earlier or later, in the calendar', keys: ['Up', 'Down'] }
+      { id: 'tab-position', order: 80, label: 'Ir para a aba 1 a 8', keys: ['CmdOrCtrl+1…8'], notMac: true },
+      { id: 'tab-last', order: 90, label: 'Ir para a última aba', keys: ['CmdOrCtrl+9'], notMac: true },
+      {
+        id: 'open-in-tab',
+        order: 100,
+        label: 'Abrir uma nota em nova aba, na barra lateral',
+        keys: ['CmdOrCtrl+Click', 'CmdOrCtrl+Enter']
+      },
+      { id: 'calendar-day', order: 190, label: 'Um dia antes ou depois, no Calendário', keys: ['Left', 'Right'] },
+      { id: 'calendar-week', order: 200, label: 'Uma semana antes ou depois, no Calendário', keys: ['Up', 'Down'] }
     ]
   },
   {
     id: 'pages',
-    title: 'Pages',
+    title: 'Notas',
     entries: [
-      { id: 'undo', order: 20, label: 'Undo', keys: ['CmdOrCtrl+Z'] },
-      { id: 'redo', order: 30, label: 'Redo', keys: ['CmdOrCtrl+Shift+Z', 'CmdOrCtrl+Y'] },
-      { id: 'rename-page', order: 50, label: 'Rename a page, in the sidebar', keys: ['F2'] },
+      { id: 'undo', order: 20, label: 'Desfazer', keys: ['CmdOrCtrl+Z'], keywords: ['undo'] },
+      { id: 'redo', order: 30, label: 'Refazer', keys: ['CmdOrCtrl+Shift+Z', 'CmdOrCtrl+Y'], keywords: ['redo'] },
+      { id: 'rename-page', order: 50, label: 'Renomear uma nota, na barra lateral', keys: ['F2'], keywords: ['rename'] },
       {
         id: 'move-page',
         order: 52,
-        label: 'Move a page up or down, in the sidebar',
+        label: 'Mover uma nota para cima ou para baixo, na barra lateral',
         keys: ['Alt+Shift+Up', 'Alt+Shift+Down'],
-        keywords: ['reorder']
+        keywords: ['reorder', 'reordenar']
       },
       {
         id: 'nest-page',
         order: 54,
-        label: 'Put a page inside the one above, or take it out of its parent',
+        label: 'Pôr uma nota dentro da de cima, ou tirá-la de onde está',
         keys: ['Alt+Shift+Right', 'Alt+Shift+Left'],
-        keywords: ['indent', 'parent', 'move']
+        keywords: ['indent', 'parent', 'move', 'subpágina']
       }
     ]
   },
@@ -103,138 +112,103 @@ const OWN_GROUPS: readonly ShortcutGroup[] = [
     id: 'editor',
     title: 'Editor',
     entries: [
-      { id: 'insert-block', label: 'Insert a block', typed: '/', keywords: ['slash', 'menu', 'turn into'] },
-      { id: 'new-block', label: 'New block', keys: ['Enter'] },
-      { id: 'line-break', label: 'Line break in the block', keys: ['Shift+Enter'], keywords: ['new line'] },
-      { id: 'bold', label: 'Bold', keys: ['CmdOrCtrl+B'] },
-      { id: 'italic', label: 'Italic', keys: ['CmdOrCtrl+I'] },
-      { id: 'underline', label: 'Underline', keys: ['CmdOrCtrl+U'] },
-      { id: 'strikethrough', label: 'Strikethrough', keys: ['CmdOrCtrl+Shift+S'] },
-      { id: 'inline-code', label: 'Inline code', keys: ['CmdOrCtrl+E'] },
-      { id: 'link', label: 'Link the selected text', keys: ['CmdOrCtrl+K'] },
-      { id: 'indent', label: 'Indent', keys: ['Tab'], keywords: ['nest'] },
-      { id: 'outdent', label: 'Outdent', keys: ['Shift+Tab'], keywords: ['unnest'] },
-      { id: 'move-block', label: 'Move the block up or down', keys: ['CmdOrCtrl+Shift+Up', 'CmdOrCtrl+Shift+Down'] },
-      { id: 'duplicate-block', label: 'Duplicate the block', keys: ['CmdOrCtrl+D'], keywords: ['copy'] },
-      { id: 'select-block', label: 'Select the block', keys: ['Escape'] },
-      { id: 'select-all', label: 'Select every block (press twice)', keys: ['CmdOrCtrl+A'] },
-      { id: 'leave-code', label: 'Leave a code block', keys: ['CmdOrCtrl+Enter', 'Shift+Enter'] },
-      { id: 'toolbar', label: 'Go to the formatting toolbar, with text selected', keys: ['Alt+F10'], keywords: ['format'] }
+      { id: 'insert-block', label: 'Inserir um bloco', typed: '/', keywords: ['slash', 'menu', 'turn into', 'transformar'] },
+      { id: 'new-block', label: 'Novo bloco', keys: ['Enter'] },
+      { id: 'line-break', label: 'Quebra de linha no bloco', keys: ['Shift+Enter'], keywords: ['new line', 'nova linha'] },
+      { id: 'bold', label: 'Negrito', keys: ['CmdOrCtrl+B'], keywords: ['bold'] },
+      { id: 'italic', label: 'Itálico', keys: ['CmdOrCtrl+I'], keywords: ['italic'] },
+      { id: 'underline', label: 'Sublinhado', keys: ['CmdOrCtrl+U'], keywords: ['underline'] },
+      { id: 'strikethrough', label: 'Tachado', keys: ['CmdOrCtrl+Shift+S'], keywords: ['strikethrough', 'riscado'] },
+      { id: 'inline-code', label: 'Código na linha', keys: ['CmdOrCtrl+E'], keywords: ['inline code'] },
+      { id: 'link', label: 'Pôr um link no texto selecionado', keys: ['CmdOrCtrl+K'], keywords: ['link'] },
+      { id: 'indent', label: 'Recuar', keys: ['Tab'], keywords: ['indent', 'nest'] },
+      { id: 'outdent', label: 'Desfazer o recuo', keys: ['Shift+Tab'], keywords: ['outdent', 'unnest'] },
+      { id: 'move-block', label: 'Mover o bloco para cima ou para baixo', keys: ['CmdOrCtrl+Shift+Up', 'CmdOrCtrl+Shift+Down'] },
+      { id: 'duplicate-block', label: 'Duplicar o bloco', keys: ['CmdOrCtrl+D'], keywords: ['duplicate', 'copy', 'copiar'] },
+      { id: 'select-block', label: 'Selecionar o bloco', keys: ['Escape'] },
+      { id: 'select-all', label: 'Selecionar todos os blocos (aperte duas vezes)', keys: ['CmdOrCtrl+A'], keywords: ['select all'] },
+      { id: 'leave-code', label: 'Sair de um bloco de código', keys: ['CmdOrCtrl+Enter', 'Shift+Enter'] },
+      { id: 'toolbar', label: 'Ir para a barra de formatação, com texto selecionado', keys: ['Alt+F10'], keywords: ['format', 'toolbar'] }
     ]
   },
   {
     id: 'blocks',
-    title: 'Selected blocks',
+    title: 'Blocos selecionados',
     entries: [
-      { id: 'blocks-move-selection', label: 'Select the block above or below', keys: ['Up', 'Down'] },
-      { id: 'blocks-extend', label: 'Select more blocks', keys: ['Shift+Up', 'Shift+Down'] },
-      { id: 'blocks-edit', label: 'Edit the block', keys: ['Enter'] },
-      { id: 'blocks-delete', label: 'Delete the blocks', keys: ['Backspace', 'Delete'], keywords: ['remove'] },
-      { id: 'blocks-indent', label: 'Indent or outdent', keys: ['Tab', 'Shift+Tab'] },
-      { id: 'blocks-move', label: 'Move the blocks up or down', keys: ['CmdOrCtrl+Shift+Up', 'CmdOrCtrl+Shift+Down'] },
-      { id: 'blocks-duplicate', label: 'Duplicate the blocks', keys: ['CmdOrCtrl+D'], keywords: ['copy'] },
-      { id: 'blocks-clear', label: 'Back to typing', keys: ['Escape'], keywords: ['deselect'] },
-      { id: 'blocks-menu', label: 'Open the menu of the selected blocks', keys: ['Shift+F10'], keywords: ['menu key', 'options'] }
+      { id: 'blocks-move-selection', label: 'Selecionar o bloco de cima ou de baixo', keys: ['Up', 'Down'] },
+      { id: 'blocks-extend', label: 'Selecionar mais blocos', keys: ['Shift+Up', 'Shift+Down'] },
+      { id: 'blocks-edit', label: 'Editar o bloco', keys: ['Enter'] },
+      { id: 'blocks-delete', label: 'Apagar os blocos', keys: ['Backspace', 'Delete'], keywords: ['delete', 'remove', 'excluir'] },
+      { id: 'blocks-indent', label: 'Recuar ou desfazer o recuo', keys: ['Tab', 'Shift+Tab'], keywords: ['indent'] },
+      { id: 'blocks-move', label: 'Mover os blocos para cima ou para baixo', keys: ['CmdOrCtrl+Shift+Up', 'CmdOrCtrl+Shift+Down'] },
+      { id: 'blocks-duplicate', label: 'Duplicar os blocos', keys: ['CmdOrCtrl+D'], keywords: ['duplicate', 'copy'] },
+      { id: 'blocks-clear', label: 'Voltar a digitar', keys: ['Escape'], keywords: ['deselect', 'desmarcar'] },
+      { id: 'blocks-menu', label: 'Abrir o menu dos blocos selecionados', keys: ['Shift+F10'], keywords: ['menu key', 'options', 'opções'] }
     ]
   },
   {
     id: 'markdown',
-    title: 'Markdown',
+    title: 'Atalhos ao digitar',
     entries: [
-      { id: 'md-heading-1', label: 'Título (heading)', typed: '# ', keywords: ['heading', 'titulo'] },
-      { id: 'md-heading-3', label: 'Heading 3', typed: '### ' },
-      { id: 'md-bulleted', label: 'Bulleted list', typed: '- ' },
-      { id: 'md-numbered', label: 'Numbered list', typed: '1. ' },
-      { id: 'md-todo', label: 'Lista de tarefas (task list)', typed: '[] ', keywords: ['checkbox', 'task', 'to-do', 'tarefas'] },
-      { id: 'md-code', label: 'Code block', typed: '```' },
-      { id: 'md-divider', label: 'Divider', typed: '---', keywords: ['line', 'rule'] },
-      { id: 'md-bold', label: 'Bold', typed: '**bold**' },
-      { id: 'md-italic', label: 'Italic', typed: '*italic*' },
-      { id: 'md-code-inline', label: 'Inline code', typed: '`code`' },
-      { id: 'md-strike', label: 'Strikethrough', typed: '~~strike~~' }
+      { id: 'md-heading-1', label: 'Título', typed: '# ', keywords: ['heading', 'titulo', 'markdown'] },
+      { id: 'md-heading-3', label: 'Subtítulo', typed: '### ', keywords: ['heading 3'] },
+      { id: 'md-bulleted', label: 'Lista com marcadores', typed: '- ', keywords: ['bulleted list'] },
+      { id: 'md-numbered', label: 'Lista numerada', typed: '1. ', keywords: ['numbered list'] },
+      { id: 'md-todo', label: 'Lista de tarefas', typed: '[] ', keywords: ['checkbox', 'task', 'to-do', 'tarefas'] },
+      { id: 'md-code', label: 'Bloco de código', typed: '```', keywords: ['code block'] },
+      { id: 'md-divider', label: 'Divisor', typed: '---', keywords: ['divider', 'line', 'rule', 'linha'] },
+      { id: 'md-bold', label: 'Negrito', typed: '**negrito**', keywords: ['bold'] },
+      { id: 'md-italic', label: 'Itálico', typed: '*itálico*', keywords: ['italic'] },
+      { id: 'md-code-inline', label: 'Código na linha', typed: '`código`', keywords: ['inline code'] },
+      { id: 'md-strike', label: 'Tachado', typed: '~~tachado~~', keywords: ['strikethrough'] }
     ]
   },
   {
     id: 'databases',
-    title: 'Databases',
+    title: 'Tabelas e listas',
     entries: [
-      { id: 'db-move', label: 'Move between cells', keys: ['Up', 'Down', 'Left', 'Right'], keywords: ['table'] },
-      { id: 'db-next-cell', label: 'Next or previous cell', keys: ['Tab', 'Shift+Tab'] },
-      { id: 'db-edge', label: 'First or last row', keys: ['CmdOrCtrl+Up', 'CmdOrCtrl+Down'] },
-      { id: 'db-row-edge', label: 'First or last cell in the row', keys: ['Home', 'End'] },
-      { id: 'db-page', label: 'A screen up or down', keys: ['PageUp', 'PageDown'] },
-      { id: 'db-edit', label: 'Edit the cell', keys: ['Enter', 'F2'] },
+      { id: 'db-move', label: 'Andar entre as células', keys: ['Up', 'Down', 'Left', 'Right'], keywords: ['table', 'tabela'] },
+      { id: 'db-next-cell', label: 'Próxima célula ou a anterior', keys: ['Tab', 'Shift+Tab'] },
+      { id: 'db-edge', label: 'Primeira ou última linha', keys: ['CmdOrCtrl+Up', 'CmdOrCtrl+Down'] },
+      { id: 'db-row-edge', label: 'Primeira ou última célula da linha', keys: ['Home', 'End'] },
+      { id: 'db-page', label: 'Uma tela acima ou abaixo', keys: ['PageUp', 'PageDown'] },
+      { id: 'db-edit', label: 'Editar a célula', keys: ['Enter', 'F2'] },
       {
         id: 'db-header',
-        label: 'From the first row up to the column headers; Left, Right, Home and End move along them',
+        label: 'Da primeira linha até os cabeçalhos das colunas; Esquerda, Direita, Home e End andam por eles',
         keys: ['Up'],
-        keywords: ['column', 'property']
+        keywords: ['column', 'property', 'coluna', 'propriedade']
       },
       {
         id: 'db-header-menu',
-        label: "Open a column header's menu: rename, insert left or right",
+        label: 'Abrir o menu do cabeçalho de uma coluna: renomear, inserir à esquerda ou à direita',
         keys: ['Enter', 'Space', 'F2', 'Shift+F10'],
-        keywords: ['column', 'property', 'rename']
+        keywords: ['column', 'property', 'rename', 'coluna', 'renomear']
       },
-      { id: 'db-open', label: 'Open the row as a page', keys: ['CmdOrCtrl+Enter'] },
-      { id: 'db-check', label: 'Tick or untick a checkbox', keys: ['Space'] },
-      { id: 'db-clear', label: 'Clear the cell', keys: ['Delete', 'Backspace'] },
-      { id: 'db-deselect', label: 'Clear the selection', keys: ['Escape'] },
+      { id: 'db-open', label: 'Abrir a linha como nota', keys: ['CmdOrCtrl+Enter'] },
+      { id: 'db-check', label: 'Marcar ou desmarcar uma caixa', keys: ['Space'], keywords: ['checkbox'] },
+      { id: 'db-clear', label: 'Limpar a célula', keys: ['Delete', 'Backspace'] },
+      { id: 'db-deselect', label: 'Limpar a seleção', keys: ['Escape'] },
       {
         id: 'db-card-move',
-        label: 'Move a card to the group beside, on a board',
+        label: 'Mover um cartão para o grupo ao lado, num quadro',
         keys: ['Control+Alt+Left', 'Control+Alt+Right'],
-        keywords: ['kanban']
-      },
-      { id: 'db-card-order', label: 'Move a card up or down its group, on a board', keys: ['Control+Alt+Up', 'Control+Alt+Down'] },
-      { id: 'db-event-day', label: 'Move an event a day earlier or later, in a calendar', keys: ['Control+Alt+Left', 'Control+Alt+Right'] },
-      { id: 'db-event-week', label: 'Move an event a week earlier or later, in a calendar', keys: ['Control+Alt+Up', 'Control+Alt+Down'] }
-    ]
-  },
-  {
-    id: 'tasks',
-    title: 'Tasks',
-    entries: [
-      { id: 'task-move-focus', label: 'Previous or next task, in a list of tasks', keys: ['Up', 'Down'], keywords: ['todo'] },
-      { id: 'task-panel', label: 'Open the task panel, on a focused task', keys: ['Enter'], keywords: ['details', 'todo'] },
-      { id: 'task-page-tab', label: "Open the task's page in a new tab", keys: ['CmdOrCtrl+Enter', 'CmdOrCtrl+Click'] },
-      {
-        id: 'task-rename',
-        label: 'Rename the task; dates, p1–p4, #project and @label in the name are read',
-        keys: ['F2'],
-        keywords: ['title', 'edit']
-      },
-      { id: 'task-date', label: 'Change the date of the task', keys: ['D'], keywords: ['due', 'schedule'] },
-      { id: 'task-repeat', label: 'Change how the task repeats', keys: ['R'], keywords: ['recurrence', 'recurring'] },
-      {
-        id: 'task-skip',
-        label: 'Skip a repeating task to its next time, without completing it',
-        keys: ['Shift+R'],
-        keywords: ['recurrence', 'recurring', 'next', 'pular']
-      },
-      { id: 'task-priority', label: 'Priority 1 to 4; the same again takes it away', keys: ['1…4'], keywords: ['p1', 'urgent'] },
-      { id: 'task-project', label: 'Change the project of the task', keys: ['#'] },
-      { id: 'task-labels', label: 'Change the labels of the task', keys: ['@'], keywords: ['tags'] },
-      { id: 'task-complete', label: 'Complete the task', keys: ['Space'], keywords: ['done', 'check'] },
-      { id: 'task-delete', label: 'Delete the task (Undo on the message)', keys: ['Delete'], keywords: ['remove', 'trash'] },
-      {
-        id: 'task-nest',
-        label: 'Make the task a subtask of the one above, or take it out',
-        keys: ['CmdOrCtrl+]', 'CmdOrCtrl+['],
-        keywords: ['indent', 'outdent', 'subtask']
+        keywords: ['kanban', 'board']
       },
       {
-        id: 'refine-next',
-        label: 'Refine mode: the next task, or skip this one for now',
-        keys: ['Enter', 'S'],
-        keywords: ['refinar', 'inbox', 'triage']
+        id: 'db-card-order',
+        label: 'Mover um cartão para cima ou para baixo no grupo, num quadro',
+        keys: ['Control+Alt+Up', 'Control+Alt+Down']
       },
-      { id: 'refine-back', label: 'Refine mode: the task before, or the one after', keys: ['Left', 'Right'], keywords: ['refinar'] },
       {
-        id: 'refine-fields',
-        label: 'Refine mode: name, date, repeat, priority, project, labels; Delete deletes, Escape leaves',
-        keys: ['F2', 'D', 'R', '1…4', '#', '@'],
-        keywords: ['refinar', 'triage']
+        id: 'db-event-day',
+        label: 'Mover um item um dia antes ou depois, num calendário',
+        keys: ['Control+Alt+Left', 'Control+Alt+Right']
+      },
+      {
+        id: 'db-event-week',
+        label: 'Mover um item uma semana antes ou depois, num calendário',
+        keys: ['Control+Alt+Up', 'Control+Alt+Down']
       }
     ]
   }

@@ -133,7 +133,7 @@ export function createDefaultView(type: ViewType, schema: Schema, id: string = m
   const title = getTitleProperty(schema)
   const view: DatabaseView = {
     id,
-    name: name ?? VIEW_LABELS[type] ?? 'View',
+    name: name ?? VIEW_LABELS[type] ?? 'Visualização',
     type,
     visibleProperties: type === 'table' ? props.map((p) => p.id) : title ? [title.id] : [],
     filters: [],
@@ -165,7 +165,7 @@ export function duplicateView(views: DatabaseView[], viewId: string): { views: D
     id: makeId(),
     name: uniqueName(
       views.map((v) => v.name),
-      cleanName(`${source.name.slice(0, 90)} copy`)
+      cleanName(`${source.name.slice(0, 90)} (cópia)`)
     )
   }
   const next = views.slice()

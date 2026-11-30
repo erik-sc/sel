@@ -279,28 +279,28 @@ function OpenFindBar() {
   const none = result.total === 0
 
   return (
-    <div ref={barRef} className="find-bar" role="search" aria-label="Find" onKeyDown={onKeyDown}>
+    <div ref={barRef} className="find-bar" role="search" aria-label="Buscar" onKeyDown={onKeyDown}>
       <Search size={14} className="find-bar-icon" />
       <input
         ref={inputRef}
         className="find-bar-input"
         value={query}
         onChange={(event) => setFindQuery(event.target.value)}
-        placeholder="Find in page"
-        aria-label="Find in page"
+        placeholder="Buscar na nota"
+        aria-label="Buscar na nota"
         spellCheck={false}
         autoComplete="off"
       />
       <span className={`find-bar-count${none && count ? ' is-empty' : ''}`} aria-live="polite">
         {count}
       </span>
-      <IconButton size="small" label="Previous match" shortcut="Shift+Enter" disabled={none} onClick={() => step(-1)}>
+      <IconButton size="small" label="Resultado anterior" shortcut="Shift+Enter" disabled={none} onClick={() => step(-1)}>
         <ChevronUp size={14} />
       </IconButton>
-      <IconButton size="small" label="Next match" shortcut="Enter" disabled={none} onClick={() => step(1)}>
+      <IconButton size="small" label="Próximo resultado" shortcut="Enter" disabled={none} onClick={() => step(1)}>
         <ChevronDown size={14} />
       </IconButton>
-      <IconButton size="small" label="Close" shortcut="Esc" onClick={closeFind}>
+      <IconButton size="small" label="Fechar" shortcut="Esc" onClick={closeFind}>
         <Close size={14} />
       </IconButton>
     </div>

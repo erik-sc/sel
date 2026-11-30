@@ -35,7 +35,7 @@ export interface SidebarItemDef {
   Render: ComponentType
 }
 
-const newRootPage = (): void => void createPage(null).catch(reportError('create the page'))
+const newRootPage = (): void => void createPage(null).catch(reportError('criar a nota'))
 
 /** A row of the sidebar that does one thing. */
 function Action({

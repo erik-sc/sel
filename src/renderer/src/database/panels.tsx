@@ -93,10 +93,10 @@ function FilterValueEditor({
       <select
         className="db-select db-rule-value"
         value={L.isRelativeDate(value) ? value : ''}
-        aria-label="Span of days"
+        aria-label="Período"
         onChange={(event) => onChange(L.isRelativeDate(event.target.value) ? event.target.value : undefined)}
       >
-        {!L.isRelativeDate(value) && <option value="">Choose…</option>}
+        {!L.isRelativeDate(value) && <option value="">Escolher…</option>}
         {RELATIVE_DATES.map((name) => (
           <option key={name} value={name}>
             {L.relativeDateLabel(name)}
@@ -113,14 +113,14 @@ function FilterValueEditor({
         <select
           className="db-select db-rule-value"
           value={current}
-          aria-label="Page"
+          aria-label="Nota"
           onChange={(event) => onChange(event.target.value ? [event.target.value] : undefined)}
         >
-          <option value="">Select a page…</option>
-          {current && !rows.some((row) => row.id === current) && <option value={current}>A page that is gone</option>}
+          <option value="">Escolha uma nota…</option>
+          {current && !rows.some((row) => row.id === current) && <option value={current}>Uma nota que não existe mais</option>}
           {rows.map((row) => (
             <option key={row.id} value={row.id}>
-              {L.titleOf(row) || 'Untitled'}
+              {L.titleOf(row) || 'Sem título'}
             </option>
           ))}
         </select>
@@ -131,7 +131,7 @@ function FilterValueEditor({
       const current = Array.isArray(value) ? (value[0] ?? '') : typeof value === 'string' ? value : ''
       return (
         <select className="db-select db-rule-value" value={current} onChange={(event) => onChange(event.target.value || undefined)}>
-          <option value="">Select an option…</option>
+          <option value="">Escolha uma opção…</option>
           {L.optionsOf(prop).map((option) => (
             <option key={option.id} value={option.id}>
               {option.name}
@@ -144,7 +144,7 @@ function FilterValueEditor({
       return (
         <DebouncedInput
           type="number"
-          placeholder="Number"
+          placeholder="Número"
           value={typeof value === 'number' ? String(value) : typeof value === 'string' ? value : ''}
           onCommit={(text) => {
             const n = Number(text)
@@ -159,7 +159,7 @@ function FilterValueEditor({
     default:
       return (
         <DebouncedInput
-          placeholder="Value"
+          placeholder="Valor"
           value={typeof value === 'string' ? value : value === undefined || value === null ? '' : String(value)}
           onCommit={(text) => onChange(text === '' ? undefined : text)}
         />
@@ -177,7 +177,7 @@ function PropertySelect({
   onChange: (propertyId: string) => void
 }): JSX.Element {
   return (
-    <select className="db-select" value={value} aria-label="Property" onChange={(event) => onChange(event.target.value)}>
+    <select className="db-select" value={value} aria-label="Propriedade" onChange={(event) => onChange(event.target.value)}>
       {L.orderedProperties(schema).map((p) => (
         <option key={p.id} value={p.id}>
           {p.name}
@@ -209,8 +209,10 @@ export function FilterPanel({ databaseId, schema, view }: PanelProps): JSX.Eleme
 
   return (
     <div className="db-panel">
-      <div className="db-panel-title">Filters</div>
-      {filters.length === 0 && <div className="db-panel-empty">No filters. Rows must match every rule you add.</div>}
+      <div className="db-panel-title">Filtros</div>
+      {filters.length === 0 && (
+        <div className="db-panel-empty">Sem filtros. As linhas precisam atender a todas as regras que você puser.</div>
+      )}
       {filters.map((filter, index) => {
         const prop = L.propOf(schema, filter.propertyId)
         if (!prop) return null
@@ -220,7 +222,7 @@ export function FilterPanel({ databaseId, schema, view }: PanelProps): JSX.Eleme
         const operators = fitting.includes(filter.operator) ? fitting : [filter.operator, ...fitting]
         return (
           <div className="db-rule" key={index}>
-            <span className="db-rule-prefix">{index === 0 ? 'Where' : 'And'}</span>
+            <span className="db-rule-prefix">{index === 0 ? 'Onde' : 'E'}</span>
             <PropertySelect
               schema={schema}
               value={prop.id}
@@ -234,7 +236,7 @@ export function FilterPanel({ databaseId, schema, view }: PanelProps): JSX.Eleme
             <select
               className="db-select"
               value={filter.operator}
-              aria-label="Condition"
+              aria-label="Condição"
               onChange={(event) => {
                 const operator = event.target.value as FilterOperator
                 replace(index, prop.id, (rule) => {
@@ -269,7 +271,7 @@ export function FilterPanel({ databaseId, schema, view }: PanelProps): JSX.Eleme
             <button
               type="button"
               className="db-mini-button"
-              aria-label="Remove filter"
+              aria-label="Remover filtro"
               onClick={() => edit((current) => (current[index]?.propertyId === prop.id ? current.filter((_, i) => i !== index) : current))}
             >
               <Close size={12} />
@@ -289,11 +291,11 @@ export function FilterPanel({ databaseId, schema, view }: PanelProps): JSX.Eleme
             })
           }
         >
-          <Plus size={14} /> Add filter
+          <Plus size={14} /> Adicionar filtro
         </button>
         {filters.length > 0 && (
           <button type="button" className="db-link-button is-muted" onClick={() => edit((current) => (current.length ? [] : current))}>
-            Clear all
+            Limpar tudo
           </button>
         )}
       </div>
@@ -320,8 +322,8 @@ export function SortPanel({ databaseId, schema, view }: PanelProps): JSX.Element
 
   return (
     <div className="db-panel">
-      <div className="db-panel-title">Sorts</div>
-      {sorts.length === 0 && <div className="db-panel-empty">No sorts. Rows keep their manual order.</div>}
+      <div className="db-panel-title">Ordenação</div>
+      {sorts.length === 0 && <div className="db-panel-empty">Sem ordenação. As linhas ficam na ordem que você deu.</div>}
       {sorts.map((sort) => {
         const prop = L.propOf(schema, sort.propertyId)
         if (!prop) return null
@@ -351,7 +353,7 @@ export function SortPanel({ databaseId, schema, view }: PanelProps): JSX.Element
             <span
               className="db-drag-handle"
               draggable
-              title="Drag to reorder"
+              title="Arraste para reordenar"
               onDragStart={(event) => beginDrag(event, { kind: 'sort', id: sort.propertyId, databaseId })}
               onDragEnd={() => {
                 endDrag()
@@ -363,7 +365,7 @@ export function SortPanel({ databaseId, schema, view }: PanelProps): JSX.Element
             <select
               className="db-select"
               value={sort.propertyId}
-              aria-label="Property"
+              aria-label="Propriedade"
               onChange={(event) => patch(sort.propertyId, { propertyId: event.target.value })}
             >
               {[prop, ...unused].map((p) => (
@@ -375,16 +377,16 @@ export function SortPanel({ databaseId, schema, view }: PanelProps): JSX.Element
             <select
               className="db-select"
               value={sort.direction}
-              aria-label="Direction"
+              aria-label="Direção"
               onChange={(event) => patch(sort.propertyId, { direction: event.target.value === 'desc' ? 'desc' : 'asc' })}
             >
-              <option value="asc">Ascending</option>
-              <option value="desc">Descending</option>
+              <option value="asc">Crescente</option>
+              <option value="desc">Decrescente</option>
             </select>
             <button
               type="button"
               className="db-mini-button"
-              aria-label="Remove sort"
+              aria-label="Remover ordenação"
               onClick={() => edit((current) => current.filter((s) => s.propertyId !== sort.propertyId))}
             >
               <Close size={12} />
@@ -404,11 +406,11 @@ export function SortPanel({ databaseId, schema, view }: PanelProps): JSX.Element
             })
           }
         >
-          <Plus size={14} /> Add sort
+          <Plus size={14} /> Adicionar ordenação
         </button>
         {sorts.length > 0 && (
           <button type="button" className="db-link-button is-muted" onClick={() => edit((current) => (current.length ? [] : current))}>
-            Clear all
+            Limpar tudo
           </button>
         )}
       </div>
@@ -462,7 +464,7 @@ export function PropertiesPanel({ databaseId, schema, view }: PanelProps): JSX.E
       <input
         type="checkbox"
         className="db-toggle"
-        aria-label={`Show ${prop.name}`}
+        aria-label={`Mostrar ${prop.name}`}
         checked={isVisible}
         disabled={prop.type === 'title'}
         onChange={(event) => setVisible(prop.id, event.target.checked)}
@@ -474,7 +476,7 @@ export function PropertiesPanel({ databaseId, schema, view }: PanelProps): JSX.E
     <div className="db-panel is-narrow">
       {groupType && (
         <>
-          <div className="db-panel-title">{view.type === 'board' ? 'Group by' : 'Show on calendar by'}</div>
+          <div className="db-panel-title">{view.type === 'board' ? 'Agrupar por' : 'Mostrar no calendário por'}</div>
           <div className="db-rule">
             {groupCandidates.length ? (
               <select
@@ -493,29 +495,29 @@ export function PropertiesPanel({ databaseId, schema, view }: PanelProps): JSX.E
                 type="button"
                 className="db-link-button"
                 onClick={() =>
-                  actions.addProperty(databaseId, groupType, view.id, groupType === 'select' ? 'Status' : 'Date', {
+                  actions.addProperty(databaseId, groupType, view.id, groupType === 'select' ? 'Status' : 'Data', {
                     groupView: true
                   })
                 }
               >
-                <Plus size={14} /> Add a {groupType === 'select' ? 'select' : 'date'} property
+                <Plus size={14} /> Adicionar uma propriedade de {groupType === 'select' ? 'seleção' : 'data'}
               </button>
             )}
           </div>
         </>
       )}
-      <div className="db-panel-title">Shown in view</div>
+      <div className="db-panel-title">Visíveis</div>
       {visible.map((p) => row(p, true))}
       {hidden.length > 0 && (
         <>
           <div className="db-panel-title">
-            Hidden
+            Ocultas
             <button
               type="button"
               className="db-link-button is-inline"
               onClick={() => actions.patchView(databaseId, view.id, (v, s) => L.showAllProperties(v, s))}
             >
-              Show all
+              Mostrar todas
             </button>
           </div>
           {hidden.map((p) => row(p, false))}
@@ -523,7 +525,7 @@ export function PropertiesPanel({ databaseId, schema, view }: PanelProps): JSX.E
       )}
       <div className="db-panel-actions">
         <button type="button" className="db-link-button" onClick={(event) => setAddAnchor(event.currentTarget)}>
-          <Plus size={14} /> New property
+          <Plus size={14} /> Nova propriedade
         </button>
       </div>
       {addAnchor && (

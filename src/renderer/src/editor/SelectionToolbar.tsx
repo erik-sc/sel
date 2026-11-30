@@ -8,6 +8,7 @@ import { Code as CodeIcon, Link as LinkIcon, ChevronDown } from '@/ui/icons'
 import { useEditor } from './context'
 import { LinkPanel } from './LinkPanel'
 import { TURN_INTO } from './blockTypes'
+import { COLOR_LABELS } from '@shared/database/values'
 import { COLOR_NAMES, markValueAt, rangeHasMark, selectionRect } from './richtext-dom'
 import { useA11yCopy } from '@/a11y/announce'
 import { moveFocusAmong } from '@/a11y/keys'
@@ -228,14 +229,14 @@ export function SelectionToolbar(): JSX.Element | null {
     >
       <div className="pe-tb-row">
         <button type="button" className="pe-tb-btn pe-tb-wide" onClick={() => setPanel(panel === 'turn' ? null : 'turn')}>
-          Turn into <ChevronDown size={12} />
+          Transformar em <ChevronDown size={12} />
         </button>
         <span className="pe-tb-sep" />
-        {markButton('b', ['b'], 'Bold (Ctrl+B)', 'B', 'pe-tb-b')}
-        {markButton('i', ['i'], 'Italic (Ctrl+I)', 'I', 'pe-tb-i')}
-        {markButton('u', ['u'], 'Underline (Ctrl+U)', 'U', 'pe-tb-u')}
-        {markButton('s', ['s'], 'Strikethrough (Ctrl+Shift+S)', 'S', 'pe-tb-s')}
-        {markButton('c', ['c'], 'Code (Ctrl+E)', <CodeIcon size={14} />)}
+        {markButton('b', ['b'], 'Negrito (Ctrl+B)', 'B', 'pe-tb-b')}
+        {markButton('i', ['i'], 'Itálico (Ctrl+I)', 'I', 'pe-tb-i')}
+        {markButton('u', ['u'], 'Sublinhado (Ctrl+U)', 'U', 'pe-tb-u')}
+        {markButton('s', ['s'], 'Tachado (Ctrl+Shift+S)', 'S', 'pe-tb-s')}
+        {markButton('c', ['c'], 'Código (Ctrl+E)', <CodeIcon size={14} />)}
         <button
           type="button"
           title="Link (Ctrl+K)"
@@ -245,7 +246,7 @@ export function SelectionToolbar(): JSX.Element | null {
           <LinkIcon size={14} />
         </button>
         <span className="pe-tb-sep" />
-        <button type="button" title="Colour" className="pe-tb-btn pe-tb-wide" onClick={() => setPanel(panel === 'color' ? null : 'color')}>
+        <button type="button" title="Cor" className="pe-tb-btn pe-tb-wide" onClick={() => setPanel(panel === 'color' ? null : 'color')}>
           A <ChevronDown size={12} />
         </button>
       </div>
@@ -268,16 +269,16 @@ export function SelectionToolbar(): JSX.Element | null {
       )}
       {panel === 'color' && (
         <div className="pe-tb-panel pe-tb-colors">
-          <div className="pe-tb-heading">Text</div>
+          <div className="pe-tb-heading">Texto</div>
           <div className="pe-tb-swatches">
-            <button type="button" className="pe-swatch" title="Default" onClick={() => ctrl.setMark(range, 'h', null)}>
+            <button type="button" className="pe-swatch" title="Padrão" onClick={() => ctrl.setMark(range, 'h', null)}>
               A
             </button>
             {COLOR_NAMES.map((name) => (
               <button
                 key={name}
                 type="button"
-                title={name}
+                title={COLOR_LABELS[name]}
                 className={`pe-swatch rt-fg-${name}`}
                 onClick={() => ctrl.setMark(range, 'h', ['h', name])}
               >
@@ -285,16 +286,16 @@ export function SelectionToolbar(): JSX.Element | null {
               </button>
             ))}
           </div>
-          <div className="pe-tb-heading">Background</div>
+          <div className="pe-tb-heading">Fundo</div>
           <div className="pe-tb-swatches">
-            <button type="button" className="pe-swatch" title="Default" onClick={() => ctrl.setMark(range, 'hb', null)}>
+            <button type="button" className="pe-swatch" title="Padrão" onClick={() => ctrl.setMark(range, 'hb', null)}>
               A
             </button>
             {COLOR_NAMES.map((name) => (
               <button
                 key={name}
                 type="button"
-                title={`${name} background`}
+                title={`Fundo ${COLOR_LABELS[name].toLowerCase()}`}
                 className={`pe-swatch rt-bg-${name}`}
                 onClick={() => ctrl.setMark(range, 'hb', ['h', `${name}_background`])}
               >

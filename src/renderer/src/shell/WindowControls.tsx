@@ -41,14 +41,14 @@ export function WindowControls() {
 
   return (
     <div className="window-controls">
-      <button type="button" aria-label="Minimize" tabIndex={-1} onClick={() => window.api.app.window.minimize()}>
+      <button type="button" aria-label="Minimizar" tabIndex={-1} onClick={() => window.api.app.window.minimize()}>
         <svg {...icon} aria-hidden="true">
           <path d="M0 5.5h10" />
         </svg>
       </button>
       <button
         type="button"
-        aria-label={maximized ? 'Restore' : 'Maximize'}
+        aria-label={maximized ? 'Restaurar' : 'Maximizar'}
         tabIndex={-1}
         onClick={() => window.api.app.window.toggleMaximize()}
       >
@@ -56,7 +56,7 @@ export function WindowControls() {
           {maximized ? <path d="M2.5 2.5v-2h7v7h-2M.5 2.5h7v7h-7z" /> : <path d="M.5.5h9v9h-9z" />}
         </svg>
       </button>
-      <button type="button" className="is-close" aria-label="Close" tabIndex={-1} onClick={() => window.api.app.window.close()}>
+      <button type="button" className="is-close" aria-label="Fechar" tabIndex={-1} onClick={() => window.api.app.window.close()}>
         <svg {...icon} aria-hidden="true">
           <path d="M0 0l10 10M10 0L0 10" />
         </svg>

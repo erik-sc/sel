@@ -33,7 +33,7 @@ export function TrashList({ onClose }: { onClose: () => void }) {
     window.api.pages
       .listTrash()
       .then((list) => setPages([...list].sort((a, b) => (b.trashedAt ?? 0) - (a.trashedAt ?? 0))))
-      .catch(reportError('load the Trash'))
+      .catch(reportError('carregar a lixeira'))
   }, [])
 
   useEffect(() => {
@@ -54,14 +54,14 @@ export function TrashList({ onClose }: { onClose: () => void }) {
         <input
           ref={inputRef}
           className="ui-input"
-          placeholder="Search pages in Trash"
-          aria-label="Search pages in Trash"
+          placeholder="Buscar notas na lixeira"
+          aria-label="Buscar notas na lixeira"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
       </div>
       <div className="trash-list">
-        {pages && visible.length === 0 && <div className="trash-empty">{pages.length ? 'No matches' : 'Trash is empty'}</div>}
+        {pages && visible.length === 0 && <div className="trash-empty">{pages.length ? 'Nada encontrado' : 'A lixeira está vazia'}</div>}
         {visible.map((page) => (
           <div
             key={page.id}
@@ -91,21 +91,21 @@ export function TrashList({ onClose }: { onClose: () => void }) {
                   autoFocus
                   onClick={() => {
                     setConfirmId(null)
-                    void deletePageForever(page.id).then(reload).catch(reportError('delete the page'))
+                    void deletePageForever(page.id).then(reload).catch(reportError('apagar a nota'))
                   }}
                 >
-                  Delete forever?
+                  Apagar para sempre?
                 </button>
               ) : (
                 <>
                   <IconButton
                     size="small"
-                    label="Restore"
-                    onClick={() => void restorePage(page.id).then(reload).catch(reportError('restore the page'))}
+                    label="Restaurar"
+                    onClick={() => void restorePage(page.id).then(reload).catch(reportError('restaurar a nota'))}
                   >
                     <Undo />
                   </IconButton>
-                  <IconButton size="small" label="Delete forever" onClick={() => setConfirmId(page.id)}>
+                  <IconButton size="small" label="Apagar para sempre" onClick={() => setConfirmId(page.id)}>
                     <Trash />
                   </IconButton>
                 </>
@@ -114,7 +114,7 @@ export function TrashList({ onClose }: { onClose: () => void }) {
           </div>
         ))}
       </div>
-      <div className="trash-footer">Pages stay in Trash until you delete them forever.</div>
+      <div className="trash-footer">As notas ficam na lixeira até você apagá-las para sempre.</div>
     </div>
   )
 }

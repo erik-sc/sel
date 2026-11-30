@@ -244,7 +244,10 @@ export class SyncBridge {
     if (input.passphrase !== undefined && !safeStorage.isEncryptionAvailable()) {
       return {
         ...this.engine.status(),
-        lastError: { code: 'failed', message: 'This computer has no secure place to keep the key, so encryption cannot be used on it.' }
+        lastError: {
+          code: 'failed',
+          message: 'Este computador não tem um lugar seguro para guardar a chave, então a criptografia não pode ser usada nele.'
+        }
       }
     }
     const status = await this.engine.setup(input)
@@ -300,8 +303,8 @@ export class SyncBridge {
   async pickGit(win: BrowserWindow | null): Promise<SyncStatus | null> {
     const windows = process.platform === 'win32'
     const options: Electron.OpenDialogOptions = {
-      title: 'Choose the git program',
-      buttonLabel: 'Choose',
+      title: 'Escolha o programa do git',
+      buttonLabel: 'Escolher',
       properties: ['openFile'],
       filters: windows ? [{ name: 'git', extensions: ['exe'] }] : undefined
     }
@@ -309,7 +312,7 @@ export class SyncBridge {
     const file = result.filePaths[0]
     if (result.canceled || !file) return null
     const found = inspectGit(file)
-    if (!found) return { ...this.engine.status(), lastError: { code: 'git-not-found', message: 'That file is not the git program.' } }
+    if (!found) return { ...this.engine.status(), lastError: { code: 'git-not-found', message: 'Esse arquivo não é o programa do git.' } }
     this.engine.setGitPath(found)
     this.reset()
     return this.engine.status()

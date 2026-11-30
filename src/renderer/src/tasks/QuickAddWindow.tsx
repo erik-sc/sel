@@ -57,7 +57,7 @@ function QuickAddWindow(): JSX.Element {
         />
       ) : (
         <p className="qa-window-note">
-          {resolved?.status === 'loading' || !resolved ? 'Opening Tasks…' : 'The Tasks database could not be opened.'}
+          {resolved?.status === 'loading' || !resolved ? 'Abrindo as Tarefas…' : 'Não foi possível abrir o banco de dados das Tarefas.'}
         </p>
       )}
     </div>
@@ -65,7 +65,7 @@ function QuickAddWindow(): JSX.Element {
 }
 
 export function mountQuickAddWindow(): void {
-  document.title = 'Add a task'
+  document.title = 'Nova tarefa'
   document.body.classList.add('is-quick-add')
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !event.defaultPrevented) close()

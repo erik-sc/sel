@@ -15,9 +15,9 @@ export function newPageItems(parentId: string | null): MenuItem[] {
   return [
     {
       id: 'new-page-blank',
-      label: 'Page',
+      label: 'Nota',
       icon: <Page />,
-      onSelect: () => void createPage(parentId).catch(reportError('create the page'))
+      onSelect: () => void createPage(parentId).catch(reportError('criar a nota'))
     }
   ]
 }
@@ -31,7 +31,7 @@ export function NewPageButton(): JSX.Element {
       <button
         type="button"
         className="new-page-main"
-        onClick={() => void createPage(null).catch(reportError('create the page'))}
+        onClick={() => void createPage(null).catch(reportError('criar a nota'))}
         onContextMenu={(e) => {
           e.preventDefault()
           setAnchor({ x: e.clientX, y: e.clientY })
@@ -43,7 +43,7 @@ export function NewPageButton(): JSX.Element {
       <button
         type="button"
         className="new-page-more"
-        aria-label="New page of another kind"
+        aria-label="Nova nota de outro tipo"
         aria-haspopup="menu"
         aria-expanded={!!anchor}
         onClick={(e) => setAnchor(e.currentTarget)}

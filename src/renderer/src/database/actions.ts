@@ -913,7 +913,7 @@ export function deleteRows(ids: string[]): void {
 }
 
 /**
- * Moves rows to the trash, with an "Undo" that puts them back where they were. The
+ * Moves rows to the trash, with an "Desfazer" that puts them back where they were. The
  * database order is taken before the rows leave it, so that undoing can place them again.
  */
 export function trashRows(databaseId: string, ids: string[]): void {
@@ -923,8 +923,8 @@ export function trashRows(databaseId: string, ids: string[]): void {
   if (!gone.length) return
   playSound('delete')
   deleteRows(gone)
-  toast(gone.length === 1 ? 'Row moved to the trash' : `${gone.length} rows moved to the trash`, {
-    action: { label: 'Undo', run: () => void restoreRows(ownerId, gone, order) }
+  toast(gone.length === 1 ? 'Linha movida para a lixeira' : `${gone.length} linhas movidas para a lixeira`, {
+    action: { label: 'Desfazer', run: () => void restoreRows(ownerId, gone, order) }
   })
 }
 
@@ -937,7 +937,7 @@ export async function restoreRows(ownerId: string, ids: string[], order: readonl
     const moves = L.restoreMoves(order, ids, L.contentOf(getBlock(ownerId)))
     run(moves.map(({ id, afterId }) => ({ op: 'move', id, parentId: ownerId, afterId })))
   } catch (error) {
-    notifyError('Could not restore the rows.', error)
+    notifyError('Não foi possível restaurar as linhas.', error)
   }
 }
 

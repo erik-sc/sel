@@ -5,8 +5,8 @@ import { lazyPanel } from '@/ui/lazyPanel'
 // Most people open Settings for something else.
 export const SYNC_SECTION = settingsSection({
   id: 'sync',
-  label: 'Sync',
-  keywords: ['git', 'devices', 'backup'],
+  label: 'Sincronização',
+  keywords: ['sync', 'git', 'devices', 'dispositivos', 'backup'],
   order: 80,
   Section: lazyPanel(() => import('./SyncSettings').then((module) => module.SyncSection))
 })

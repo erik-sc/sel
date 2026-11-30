@@ -91,7 +91,7 @@ function FormulaValue({ row, prop }: { row: Block; prop: PropertySchema }): JSX.
       <span
         className={outcome.value === true ? 'db-checkbox is-checked' : 'db-checkbox'}
         role="img"
-        aria-label={outcome.value === true ? 'Yes' : 'No'}
+        aria-label={outcome.value === true ? 'Sim' : 'Não'}
       >
         {outcome.value === true && <Check size={12} />}
       </span>
@@ -106,7 +106,7 @@ function FormulaValue({ row, prop }: { row: Block; prop: PropertySchema }): JSX.
 function UrlValue({ url }: { url: string }): JSX.Element {
   if (!L.safeExternalUrl(url)) {
     return (
-      <span className="db-text" title="This link cannot be opened (only http, https and mailto are allowed)">
+      <span className="db-text" title="Este link não pode ser aberto (só http, https e mailto)">
         {url}
       </span>
     )
@@ -177,7 +177,7 @@ export function CellDisplay({ row, prop }: { row: Block; prop: PropertySchema })
   switch (prop.type) {
     case 'title': {
       const text = typeof value === 'string' ? value : ''
-      return text ? <span className="db-text">{text}</span> : <span className="db-text is-muted">Untitled</span>
+      return text ? <span className="db-text">{text}</span> : <span className="db-text is-muted">Sem título</span>
     }
     case 'checkbox':
       return (

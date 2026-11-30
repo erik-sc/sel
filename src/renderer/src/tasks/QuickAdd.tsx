@@ -17,19 +17,20 @@ import { findOption, fragmentAt, listDefaults, localeDayFirst, shiftIgnored, sug
 const DAY_FIRST = localeDayFirst()
 
 const KIND_LABEL: Record<ParsedToken['kind'], string> = {
-  date: 'date',
-  time: 'time',
-  recurrence: 'repeat',
-  priority: 'priority',
-  project: 'project',
-  label: 'label'
+  date: 'data',
+  time: 'hora',
+  recurrence: 'repetição',
+  priority: 'prioridade',
+  project: 'projeto',
+  label: 'rótulo'
 }
 
 /** The fields a line will set, in words, under the input. */
 function summary(parsed: ParsedTask, today: string): string[] {
   const parts: string[] = []
   if (parsed.due) parts.push(dueLabel(parsed.due, today).text)
-  if (parsed.recurrence) parts.push(`↻ ${parsed.recurrence.text}${parsed.recurrence.from === 'completion' ? ' (from completion)' : ''}`)
+  if (parsed.recurrence)
+    parts.push(`↻ ${parsed.recurrence.text}${parsed.recurrence.from === 'completion' ? ' (a partir da conclusão)' : ''}`)
   if (parsed.priority) parts.push(`P${parsed.priority}`)
   if (parsed.project) parts.push(`#${parsed.project}`)
   for (const label of parsed.labels) parts.push(`@${label}`)
@@ -197,7 +198,7 @@ export function QuickAdd(props: QuickAddProps): JSX.Element {
       <mark
         key={`m${token.start}`}
         className={`qa-token is-${token.kind}`}
-        title={`Recognised as a ${KIND_LABEL[token.kind]}. Click to keep it as text.`}
+        title={`Lido como ${KIND_LABEL[token.kind]}. Clique para manter como texto.`}
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => ignore(token)}
       >
@@ -221,8 +222,8 @@ export function QuickAdd(props: QuickAddProps): JSX.Element {
             ref={input}
             className="qa-input"
             value={value}
-            placeholder={placeholder ?? 'Add a task: Pay rent tomorrow 9am p1 #Home'}
-            aria-label="Add a task"
+            placeholder={placeholder ?? 'Nova tarefa: Pagar o aluguel amanhã 9h p1 #Casa'}
+            aria-label="Nova tarefa"
             role="combobox"
             aria-expanded={open}
             aria-controls="qa-suggestions"

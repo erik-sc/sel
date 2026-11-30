@@ -79,7 +79,6 @@ export class StayRunning {
   private async showTray(): Promise<void> {
     this.icon ??= await app.getFileIcon(process.execPath, { size: 'small' })
     if (this.tray || !this.on()) return
-    const portuguese = /^pt\b/i.test(app.getLocale())
     const tray = new Tray(this.icon)
     tray.setToolTip('sel')
     const open = (): void => {
@@ -91,11 +90,7 @@ export class StayRunning {
     }
     tray.on('click', open)
     tray.setContextMenu(
-      Menu.buildFromTemplate([
-        { label: portuguese ? 'Abrir o sel' : 'Open sel', click: open },
-        { type: 'separator' },
-        { label: portuguese ? 'Sair' : 'Quit', click: () => app.quit() }
-      ])
+      Menu.buildFromTemplate([{ label: 'Abrir o sel', click: open }, { type: 'separator' }, { label: 'Sair', click: () => app.quit() }])
     )
     this.tray = tray
   }

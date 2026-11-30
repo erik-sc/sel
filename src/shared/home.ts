@@ -80,8 +80,8 @@ export const HOME_COMMANDS = [
   {
     id: 'go-home',
     shortcut: { accelerator: 'CmdOrCtrl+Alt+H', key: 'h', ctrl: true, alt: true },
-    menu: { submenu: 'view', label: 'Home', order: 200 },
-    palette: { title: 'Home', keywords: ['start', 'home page', 'início', 'página inicial'], order: 50 },
-    catalog: { group: 'navigation', label: 'Home', keywords: ['start', 'início'], order: 110 }
+    menu: { submenu: 'view', label: 'Início', order: 200 },
+    palette: { title: 'Início', keywords: ['home', 'start', 'home page', 'início', 'página inicial'], order: 50 },
+    catalog: { group: 'navigation', label: 'Início', keywords: ['home', 'start', 'início'], order: 110 }
   }
 ] as const satisfies readonly CommandSpec[]

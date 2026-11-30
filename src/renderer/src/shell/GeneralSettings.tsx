@@ -12,14 +12,14 @@ import { notifyError } from '@/ui/toast'
 import { HAS_SOUNDS, setSoundsEnabled, useSound } from '@/sound/player'
 
 const THEMES: { value: Theme; label: string }[] = [
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
-  { value: 'system', label: 'System' }
+  { value: 'light', label: 'Claro' },
+  { value: 'dark', label: 'Escuro' },
+  { value: 'system', label: 'Sistema' }
 ]
 
 const ON_OFF: { value: 'on' | 'off'; label: string }[] = [
-  { value: 'on', label: 'On' },
-  { value: 'off', label: 'Off' }
+  { value: 'on', label: 'Ligado' },
+  { value: 'off', label: 'Desligado' }
 ]
 
 const LIGADO: { value: 'on' | 'off'; label: string }[] = [
@@ -76,16 +76,16 @@ export function GeneralSection() {
     <div className="settings2-scroll">
       <section className="ap-group">
         <div className="ap-group-head">
-          <h3 className="ap-group-title">Theme</h3>
+          <h3 className="ap-group-title">Tema</h3>
         </div>
         <div className="ap-list">
           <div className="ap-row">
             <div className="ap-row-text">
-              <span className="ap-row-label">Theme</span>
-              <span className="ap-row-help">System follows your operating system setting.</span>
+              <span className="ap-row-label">Tema</span>
+              <span className="ap-row-help">"Sistema" segue o ajuste do seu sistema operacional.</span>
             </div>
             <div className="ap-row-control">
-              <Segmented label="Theme" value={theme} options={THEMES} onChange={(value) => setTheme(value)} />
+              <Segmented label="Tema" value={theme} options={THEMES} onChange={(value) => setTheme(value)} />
             </div>
           </div>
         </div>
@@ -104,15 +104,13 @@ export function GeneralSection() {
 
       <section className="ap-group">
         <div className="ap-group-head">
-          <h3 className="ap-group-title">About</h3>
+          <h3 className="ap-group-title">Sobre</h3>
         </div>
         <div className="ap-list">
           <div className="ap-row">
             <div className="ap-row-text">
               <span className="ap-row-label">sel</span>
-              <span className="ap-row-help">
-                A local-first workspace for notes and databases. Everything you write is stored on this device.
-              </span>
+              <span className="ap-row-help">Um bloco de notas local. Tudo o que você escreve fica guardado neste dispositivo.</span>
             </div>
           </div>
         </div>
@@ -121,17 +119,17 @@ export function GeneralSection() {
       <Advanced>
         <section className="ap-group">
           <div className="ap-group-head">
-            <h3 className="ap-group-title">Pages</h3>
+            <h3 className="ap-group-title">Notas</h3>
           </div>
           <div className="ap-list">
             <div className="ap-row">
               <div className="ap-row-text">
-                <span className="ap-row-label">Word count</span>
-                <span className="ap-row-help">Words and reading time of the page, in the top bar.</span>
+                <span className="ap-row-label">Contagem de palavras</span>
+                <span className="ap-row-help">Palavras e tempo de leitura da nota, na barra de cima.</span>
               </div>
               <div className="ap-row-control">
                 <Segmented
-                  label="Word count"
+                  label="Contagem de palavras"
                   value={wordCount ? 'on' : 'off'}
                   options={ON_OFF}
                   onChange={(value) => setWordCount(value === 'on')}
@@ -144,19 +142,19 @@ export function GeneralSection() {
 
         <section className="ap-group">
           <div className="ap-group-head">
-            <h3 className="ap-group-title">Data</h3>
+            <h3 className="ap-group-title">Dados</h3>
           </div>
           <div className="ap-list">
             <div className="ap-row">
               <div className="ap-row-text">
-                <span className="ap-row-label">Import Markdown</span>
+                <span className="ap-row-label">Importar Markdown</span>
                 <span className={importState === 'failed' ? 'ap-row-help is-error' : 'ap-row-help'}>
-                  {importState === 'failed' ? 'The file could not be imported.' : 'Create a new page from a .md file.'}
+                  {importState === 'failed' ? 'Não foi possível importar o arquivo.' : 'Cria uma nota nova a partir de um arquivo .md.'}
                 </span>
               </div>
               <div className="ap-row-control">
                 <Button disabled={importState === 'busy'} onClick={runImport}>
-                  {importState === 'busy' ? 'Importing…' : 'Choose file…'}
+                  {importState === 'busy' ? 'Importando…' : 'Escolher arquivo…'}
                 </Button>
               </div>
             </div>

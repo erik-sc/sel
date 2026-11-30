@@ -15,7 +15,7 @@ import { TEXT_DEBOUNCE_MS, type Sel } from './types'
 import { NoteIcon } from '@/ui/NoteIcon'
 import { pageLinkSubtitle } from './pageLinkSubtitle'
 
-/** How long the "Copied" confirmation stays on the copy button. */
+/** How long the "Copiado" confirmation stays on the copy button. */
 const COPIED_FEEDBACK_MS = 1200
 /** A caret requested right before the value changed (undo/redo) is re-applied within this window. */
 const WANTED_CARET_MS = 300
@@ -186,7 +186,7 @@ export function CodeBlock({ block }: { block: Block }): JSX.Element {
         <select
           className="blk-code-lang"
           value={language}
-          aria-label="Language"
+          aria-label="Linguagem"
           onChange={(e) => ctrl.update(id, { language: e.target.value === PLAIN_TEXT ? null : e.target.value }, { silent: true })}
         >
           {languages.map((l) => (
@@ -195,9 +195,9 @@ export function CodeBlock({ block }: { block: Block }): JSX.Element {
             </option>
           ))}
         </select>
-        <button type="button" className="blk-code-copy" title="Copy code" onClick={copy}>
+        <button type="button" className="blk-code-copy" title="Copiar o código" onClick={copy}>
           {copied ? <Check size={14} /> : <Copy size={14} />}
-          <span>{copied ? 'Copied' : 'Copy'}</span>
+          <span>{copied ? 'Copiado' : 'Copiar'}</span>
         </button>
       </div>
       <textarea
@@ -240,7 +240,7 @@ export function ImageBlock({ block }: { block: Block }): JSX.Element {
     return (
       <button type="button" className="blk-placeholder" onClick={() => void ctrl.pickImage(id)}>
         <ImageIcon size={16} />
-        <span>Add an image</span>
+        <span>Adicionar uma imagem</span>
       </button>
     )
   }
@@ -252,8 +252,8 @@ export function ImageBlock({ block }: { block: Block }): JSX.Element {
         field="caption"
         mode="caption"
         value={block.props.caption}
-        placeholder="Add a caption"
-        label="Caption"
+        placeholder="Adicionar uma legenda"
+        label="Legenda"
         className="blk-caption"
         onKeyDown={captionKeyDown(ctrl, id)}
       />
@@ -300,8 +300,8 @@ export function BookmarkBlock({ block }: { block: Block }): JSX.Element {
         <LinkIcon size={16} />
         <input
           value={draft}
-          placeholder="Paste a link and press Enter"
-          aria-label="Bookmark link"
+          placeholder="Cole um link e aperte Enter"
+          aria-label="Link do marcador"
           onChange={(e) => {
             setDraft(e.target.value)
             setInvalid(false)
@@ -397,14 +397,14 @@ export function CalloutIcon({ block }: { block: Block }): JSX.Element {
         type="button"
         className="blk-callout-icon"
         contentEditable={false}
-        title="Change icon"
+        title="Trocar o ícone"
         onPointerEnter={preloadEmojiPicker}
         onFocus={preloadEmojiPicker}
         onClick={() => setOpen((v) => !v)}
       >
         {block.props.icon ?? DEFAULT_CALLOUT_ICON}
       </button>
-      <Popover open={open} anchor={ref.current} label="Callout icon" onClose={() => setOpen(false)}>
+      <Popover open={open} anchor={ref.current} label="Ícone do destaque" onClose={() => setOpen(false)}>
         <LazyEmojiPicker
           onPick={(emoji) => {
             setOpen(false)

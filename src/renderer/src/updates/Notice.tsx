@@ -10,7 +10,7 @@ export function UpdateNotice() {
   if (!notice) return null
   const notesUrl = notice.notesUrl
   return (
-    <div className="updates-notice glass-thick" role="status" aria-label="Update">
+    <div className="updates-notice glass-thick" role="status" aria-label="Atualização">
       <div className="updates-notice-body">
         <span className="updates-notice-message">{notice.message}</span>
         {notesUrl && (
@@ -21,7 +21,7 @@ export function UpdateNotice() {
               void window.api.app.openExternal(notesUrl).catch((error) => console.error('could not open the release notes', error))
             }
           >
-            Release notes
+            Notas da versão
           </button>
         )}
         {notice.percent !== null && (

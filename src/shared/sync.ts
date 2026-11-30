@@ -100,23 +100,23 @@ export const SYNC_LIMITS = {
 } as const
 
 export const SYNC_MESSAGES: Record<SyncErrorCode, string> = {
-  'git-not-found': 'Git was not found on this computer. Install Git, or choose the git program.',
+  'git-not-found': 'O git não foi encontrado neste computador. Instale o Git ou escolha o programa do git.',
   'auth-failed':
-    'Git is not signed in to this repository. Sign in to GitHub with git on this computer (for example with Git Credential Manager or "gh auth login"), then try again. sel stores no token.',
+    'O git não está conectado a este repositório. Entre no GitHub com o git neste computador (por exemplo com o Git Credential Manager ou "gh auth login") e tente de novo. O sel não guarda token.',
   'repo-not-found':
-    'The repository was not found. Check the address, and that git on this computer is signed in to an account that can open it.',
-  offline: 'The repository could not be reached. sel will try again when the connection is back.',
-  'not-sel-repo': 'This repository has other files in it and no sel data.',
-  rejected: 'The repository refused the upload. Check that this account can write to it and that the branch is not protected.',
-  'conflict-retry-exhausted': 'Another device kept uploading at the same moment. sel will try again shortly.',
-  'disk-full': 'There is not enough free disk space to sync.',
-  failed: 'Sync could not be completed.',
-  'invalid-url': 'Enter the HTTPS or SSH address of a git repository, without a user name or token in it.',
-  'needs-choice': 'This device already has pages, and so does the repository. Choose what to do with the pages of this device.',
-  'passphrase-required': 'This repository is encrypted. Enter its passphrase.',
-  'wrong-passphrase': 'The passphrase is not the one this repository was encrypted with.',
-  'unsupported-format': 'This repository was written by a newer version of sel. Update sel on this device.',
-  cancelled: 'Sync was stopped.'
+    'O repositório não foi encontrado. Confira o endereço e se o git neste computador está conectado a uma conta que consegue abri-lo.',
+  offline: 'Não foi possível acessar o repositório. O sel tenta de novo quando a conexão voltar.',
+  'not-sel-repo': 'Este repositório tem outros arquivos e nenhum dado do sel.',
+  rejected: 'O repositório recusou o envio. Confira se esta conta pode escrever nele e se o branch não está protegido.',
+  'conflict-retry-exhausted': 'Outro dispositivo estava enviando no mesmo momento. O sel tenta de novo daqui a pouco.',
+  'disk-full': 'Não há espaço livre em disco para sincronizar.',
+  failed: 'Não foi possível concluir a sincronização.',
+  'invalid-url': 'Digite o endereço HTTPS ou SSH de um repositório git, sem usuário nem token.',
+  'needs-choice': 'Este dispositivo já tem notas, e o repositório também. Escolha o que fazer com as notas deste dispositivo.',
+  'passphrase-required': 'Este repositório é criptografado. Digite a frase secreta dele.',
+  'wrong-passphrase': 'Esta não é a frase secreta com que o repositório foi criptografado.',
+  'unsupported-format': 'Este repositório foi escrito por uma versão mais nova do sel. Atualize o sel neste dispositivo.',
+  cancelled: 'A sincronização foi interrompida.'
 }
 
 // ---- validation (shared so that the field in Settings says the same as the main process) ----
@@ -134,13 +134,13 @@ export type RemoteUrlProblem = 'empty' | 'too-long' | 'characters' | 'scheme' | 
 export type RemoteUrlResult = { ok: true; url: string; kind: 'https' | 'ssh' | 'local' } | { ok: false; problem: RemoteUrlProblem }
 
 export const REMOTE_URL_PROBLEMS: Record<RemoteUrlProblem, string> = {
-  empty: 'Enter the address of your repository.',
-  'too-long': 'The address is too long.',
-  characters: 'The address contains spaces or characters a repository address cannot have.',
-  scheme: 'Use the HTTPS address (https://…) or the SSH address (git@…) of the repository.',
-  credentials: 'Remove the user name, password or token from the address. Git signs in by itself.',
-  host: 'The address has no valid server name.',
-  path: 'The address has no repository path.'
+  empty: 'Digite o endereço do seu repositório.',
+  'too-long': 'O endereço é longo demais.',
+  characters: 'O endereço tem espaços ou caracteres que um endereço de repositório não pode ter.',
+  scheme: 'Use o endereço HTTPS (https://…) ou o SSH (git@…) do repositório.',
+  credentials: 'Tire do endereço o usuário, a senha ou o token. O git entra sozinho.',
+  host: 'O endereço não tem um nome de servidor válido.',
+  path: 'O endereço não tem o caminho do repositório.'
 }
 
 function validHost(host: string): boolean {
@@ -239,7 +239,7 @@ export function cleanBranch(value: unknown): string | null {
  * The name this device signs its uploads with: letters, digits, spaces and a little
  * punctuation, never starting with a dash. It ends up in a commit, so it is kept dull.
  */
-export function cleanDeviceName(value: unknown, fallback = 'This device'): string {
+export function cleanDeviceName(value: unknown, fallback = 'Este dispositivo'): string {
   const text = typeof value === 'string' ? value.normalize('NFKC') : ''
   const clean = text
     .replace(/\s+/g, ' ')

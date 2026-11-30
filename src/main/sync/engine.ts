@@ -318,7 +318,7 @@ function toFailure(err: unknown): SyncFailure {
   if (err instanceof FormatError)
     return err.newer
       ? new SyncFailure('unsupported-format')
-      : new SyncFailure('failed', 'The repository holds data sel cannot read. Nothing was changed on this device.')
+      : new SyncFailure('failed', 'O repositório tem dados que o sel não consegue ler. Nada mudou neste dispositivo.')
   if (err instanceof WrongKeyError) return new SyncFailure('wrong-passphrase')
   const code = (err as { code?: unknown } | null)?.code
   if (code === 'ENOSPC' || code === 'EDQUOT') return new SyncFailure('disk-full')
@@ -941,7 +941,7 @@ export class SyncEngine {
     }
     const merged = mergeWorkspace(baseWs, local, remote.ws)
     if (checkWorkspace(merged.result).length)
-      throw new SyncFailure('failed', 'The merge did not produce a consistent workspace. Nothing was changed on this device.')
+      throw new SyncFailure('failed', 'A mescla não deu um espaço consistente. Nada mudou neste dispositivo.')
     const result = merged.result
     const diff = diffWorkspace(local, result)
 
@@ -1372,12 +1372,13 @@ export class SyncEngine {
     return this.exclusive(async () => {
       const url = checkRemoteUrl(input.remoteUrl, this.options.allowLocal)
       if (!url.ok) return this.fail('invalid-url')
-      if (input.branch !== undefined && cleanBranch(input.branch) === null) return this.fail('failed', 'That is not a valid branch name.')
+      if (input.branch !== undefined && cleanBranch(input.branch) === null)
+        return this.fail('failed', 'Esse não é um nome de branch válido.')
       if (input.passphrase !== undefined && !isPassphrase(input.passphrase))
-        return this.fail('failed', `A passphrase has between ${SYNC_LIMITS.passphraseMin} and ${SYNC_LIMITS.passphraseMax} characters.`)
+        return this.fail('failed', `Uma frase secreta tem entre ${SYNC_LIMITS.passphraseMin} e ${SYNC_LIMITS.passphraseMax} caracteres.`)
       const current = this.config()
       if (current && current.url !== url.url)
-        return this.fail('failed', 'This device already syncs with another repository. Disconnect it first.')
+        return this.fail('failed', 'Este dispositivo já sincroniza com outro repositório. Desconecte-o antes.')
       const device = cleanDeviceName(input.deviceName, this.deviceName())
       // A device that is already connected stays on its branch: the commit it last merged is on that one.
       const config: Config = {
@@ -1421,7 +1422,7 @@ export class SyncEngine {
           if (meta) {
             throw new SyncFailure(
               'failed',
-              'This repository already holds a workspace that is not encrypted. Start without a passphrase; encryption can be turned on afterwards in the Sync settings.'
+              'Este repositório já guarda um espaço sem criptografia. Comece sem frase secreta; a criptografia pode ser ligada depois em Ajustes → Sincronização.'
             )
           }
           const made = await createEncryption(input.passphrase, this.options.kdfCost)
@@ -1506,7 +1507,7 @@ export class SyncEngine {
         const git = await this.openGit(config.device)
         await this.ensureClone(git, config)
         const head = await this.fetch(git, config.branch)
-        if (!head) throw new SyncFailure('failed', 'The repository is empty.')
+        if (!head) throw new SyncFailure('failed', 'O repositório está vazio.')
         let blob = await git.run(['cat-file', 'blob', `${head}:${PATHS.meta}`], { allowFailure: true })
         if (blob.code !== 0) blob = await git.run(['cat-file', 'blob', `${head}:${LEGACY.meta}`], { allowFailure: true })
         const meta = blob.code === 0 ? parseMeta(blob.stdout.toString('utf8')) : null
@@ -1540,7 +1541,7 @@ export class SyncEngine {
       const config = this.config()
       if (!config) return this.status()
       if (passphrase !== null && !isPassphrase(passphrase))
-        return this.fail('failed', `A passphrase has between ${SYNC_LIMITS.passphraseMin} and ${SYNC_LIMITS.passphraseMax} characters.`)
+        return this.fail('failed', `Uma frase secreta tem entre ${SYNC_LIMITS.passphraseMin} e ${SYNC_LIMITS.passphraseMax} caracteres.`)
       // Up to date first: the re-upload must not undo what another device sent.
       const before = await this.runCycle(config)
       if (before) return this.status()
@@ -1644,7 +1645,7 @@ export class SyncEngine {
         if (push.code !== 0) {
           const said = `${push.stdout.toString('utf8')}\n${push.stderr}`
           if (isNonFastForward(said))
-            throw new SyncFailure('conflict-retry-exhausted', 'Another device synced at the same moment. Nothing was changed; try again.')
+            throw new SyncFailure('conflict-retry-exhausted', 'Outro dispositivo sincronizou no mesmo momento. Nada mudou; tente de novo.')
           throw classifyGitFailure(said, push.code)
         }
         const states = new Map<string, string>(prints)

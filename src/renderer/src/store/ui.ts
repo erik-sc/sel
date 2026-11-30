@@ -56,7 +56,7 @@ export function setNarrowView(view: 'list' | 'note'): void {
 }
 
 function save(key: string, value: unknown): void {
-  window.api.app.setSetting(key, value).catch((error) => notifyError('Your layout could not be saved.', error))
+  window.api.app.setSetting(key, value).catch((error) => notifyError('Não foi possível salvar a disposição da janela.', error))
 }
 
 function clampWidth(width: number): number {
@@ -132,7 +132,7 @@ export function setTheme(theme: Theme, persist = true): void {
   paintTheme()
   if (persist) {
     mirror()
-    window.api.app.setTheme(theme).catch((error) => notifyError('The theme could not be saved.', error))
+    window.api.app.setTheme(theme).catch((error) => notifyError('Não foi possível salvar o tema.', error))
   }
 }
 

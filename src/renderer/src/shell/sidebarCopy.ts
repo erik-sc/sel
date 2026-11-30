@@ -156,7 +156,7 @@ export const SIDEBAR_KEYWORDS = [
   'menu'
 ]
 
-export function sidebarLocale(aiLanguage: unknown, systemLocale: string | undefined): SidebarLocale {
-  if (aiLanguage === 'pt-BR' || aiLanguage === 'en') return aiLanguage
-  return typeof systemLocale === 'string' && /^pt\b/i.test(systemLocale) ? 'pt-BR' : 'en'
+/** sel speaks Brazilian Portuguese since 1.0.0, whatever the system's language; the arguments are kept for the callers. */
+export function sidebarLocale(_aiLanguage: unknown, _systemLocale: string | undefined): SidebarLocale {
+  return 'pt-BR'
 }

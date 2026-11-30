@@ -13,7 +13,7 @@ export function preloadQuickFind(): void {
 export function QuickFind() {
   const open = useUi((state) => state.quickFindOpen)
   return (
-    <Modal open={open} onClose={() => setQuickFindOpen(false)} label="Quick find" align="top" className="quickfind">
+    <Modal open={open} onClose={() => setQuickFindOpen(false)} label="Buscar" align="top" className="quickfind">
       <Suspense fallback={<div className="quickfind-input" aria-busy="true" />}>
         <QuickFindBody />
       </Suspense>

@@ -90,9 +90,9 @@ function archiveCommand(id: string, archived: boolean, title: () => string): Com
 }
 
 const THEMES: [Theme, string][] = [
-  ['light', 'Use the light theme'],
-  ['dark', 'Use the dark theme'],
-  ['system', 'Follow the system theme']
+  ['light', 'Usar o tema claro'],
+  ['dark', 'Usar o tema escuro'],
+  ['system', 'Seguir o tema do sistema']
 ]
 
 /** Commands numbered from `from`, ten apart: where they sit among the commands' own entries (`palette.order`). */
@@ -136,7 +136,7 @@ const OWN: [number, Command][] = [
       ([theme, title]): Command => ({
         id: `theme-${theme}`,
         title,
-        keywords: ['theme', 'appearance', 'mode'],
+        keywords: ['theme', 'tema', 'appearance', 'mode', 'light', 'dark', 'claro', 'escuro'],
         run: () => setTheme(theme)
       })
     )
@@ -144,56 +144,57 @@ const OWN: [number, Command][] = [
   ...numbered(350, [
     onPage({
       id: 'page-export-markdown',
-      title: 'Export this page as Markdown…',
-      keywords: ['save', 'download', 'md', 'file'],
-      run: (page) => void exportMarkdown(page.id).catch(reportError('export the page'))
+      title: 'Exportar esta nota como Markdown…',
+      keywords: ['export this page as markdown', 'save', 'download', 'md', 'file'],
+      run: (page) => void exportMarkdown(page.id).catch(reportError('exportar a nota'))
     }),
     {
       id: 'import-markdown',
-      title: 'Import a Markdown file…',
-      keywords: ['open', 'md', 'file'],
-      run: () => void importMarkdown(null).catch(reportError('import the file'))
+      title: 'Importar um arquivo Markdown…',
+      keywords: ['import a markdown file', 'open', 'md', 'file'],
+      run: () => void importMarkdown(null).catch(reportError('importar o arquivo'))
     },
     onPage({
       id: 'page-duplicate',
-      title: 'Duplicate this page',
-      keywords: ['copy'],
-      run: (page) => void duplicatePage(page.id, { open: true }).catch(reportError('duplicate the page'))
+      title: 'Duplicar esta nota',
+      keywords: ['duplicate this page', 'copy', 'copiar'],
+      run: (page) => void duplicatePage(page.id, { open: true }).catch(reportError('duplicar a nota'))
     }),
     onPage({
       id: 'page-favorite',
-      title: 'Add this page to Favorites',
-      keywords: ['star', 'pin'],
+      title: 'Adicionar esta nota aos favoritos',
+      keywords: ['add this page to favorites', 'star', 'pin'],
       when: (page) => !page.props.favorite,
-      run: (page) => void toggleFavorite(page.id).catch(reportError('update Favorites'))
+      run: (page) => void toggleFavorite(page.id).catch(reportError('atualizar os favoritos'))
     }),
     onPage({
       id: 'page-unfavorite',
-      title: 'Remove this page from Favorites',
-      keywords: ['star', 'unpin'],
+      title: 'Tirar esta nota dos favoritos',
+      keywords: ['remove this page from favorites', 'star', 'unpin'],
       when: (page) => !!page.props.favorite,
-      run: (page) => void toggleFavorite(page.id).catch(reportError('update Favorites'))
+      run: (page) => void toggleFavorite(page.id).catch(reportError('atualizar os favoritos'))
     }),
     archiveCommand('page-archive', false, () => archiveCopy().archiveThisPage),
     archiveCommand('page-unarchive', true, () => archiveCopy().unarchiveThisPage),
     onPage({
       id: 'page-full-width',
-      title: 'Full width',
-      keywords: ['wide', 'layout'],
+      title: 'Largura total',
+      keywords: ['full width', 'wide', 'layout'],
       when: (page) => page.type === 'page' && !page.props.fullWidth,
-      run: (page) => void toggleFullWidth(page.id).catch(reportError('change the page width'))
+      run: (page) => void toggleFullWidth(page.id).catch(reportError('mudar a largura da nota'))
     }),
     onPage({
       id: 'page-normal-width',
-      title: 'Normal width',
-      keywords: ['narrow', 'layout', 'full width'],
+      title: 'Largura normal',
+      keywords: ['normal width', 'narrow', 'layout', 'full width'],
       when: (page) => page.type === 'page' && !!page.props.fullWidth,
-      run: (page) => void toggleFullWidth(page.id).catch(reportError('change the page width'))
+      run: (page) => void toggleFullWidth(page.id).catch(reportError('mudar a largura da nota'))
     }),
     onPage({
       id: 'page-new-window',
-      title: 'Open this page in a new window',
-      run: (page) => void window.api.app.newWindow(page.id).catch(reportError('open a new window'))
+      title: 'Abrir esta nota numa nova janela',
+      keywords: ['open this page in a new window'],
+      run: (page) => void window.api.app.newWindow(page.id).catch(reportError('abrir uma nova janela'))
     })
   ]),
   // 480: open-settings, then each section of Settings, where its `order` puts it in their list
@@ -201,8 +202,8 @@ const OWN: [number, Command][] = [
     490 + order,
     {
       id: `settings-${id}`,
-      title: `Settings: ${label}`,
-      keywords: ['preferences', 'options', ...keywords],
+      title: `Ajustes: ${label}`,
+      keywords: ['settings', 'preferences', 'options', ...keywords],
       run: () => openSettings(id)
     }
   ])

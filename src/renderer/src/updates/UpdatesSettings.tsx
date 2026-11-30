@@ -8,8 +8,8 @@ import { nextAction, statusLine } from './labels'
 import { runUpdateAction, useUpdates } from './store'
 
 const ON_OFF: { value: 'on' | 'off'; label: string }[] = [
-  { value: 'on', label: 'On' },
-  { value: 'off', label: 'Off' }
+  { value: 'on', label: 'Ligado' },
+  { value: 'off', label: 'Desligado' }
 ]
 
 export function UpdatesGroup() {
@@ -37,7 +37,7 @@ export function UpdatesGroup() {
     set(next)
     window.api.app.setSetting(key, next).catch((error) => {
       set(!next)
-      notifyError('The setting could not be saved.', error)
+      notifyError('Não foi possível salvar o ajuste.', error)
     })
   }
 
@@ -49,19 +49,19 @@ export function UpdatesGroup() {
   return (
     <section className="ap-group">
       <div className="ap-group-head">
-        <h3 className="ap-group-title">Updates</h3>
+        <h3 className="ap-group-title">Atualizações</h3>
       </div>
       <div className="ap-list">
         <div className="ap-row">
           <div className="ap-row-text">
-            <span className="ap-row-label">Check for updates</span>
+            <span className="ap-row-label">Procurar atualizações</span>
             <span className="ap-row-help">
-              Once a day, sel asks GitHub whether there is a new version. Nothing is downloaded until you say so.
+              Uma vez por dia, o sel pergunta ao GitHub se há versão nova. Nada é baixado até você mandar.
             </span>
           </div>
           <div className="ap-row-control">
             <Segmented
-              label="Check for updates"
+              label="Procurar atualizações"
               value={enabled ? 'on' : 'off'}
               options={ON_OFF}
               onChange={(value) => save(UPDATES_CHECK_KEY, setEnabled, value === 'on')}
@@ -70,7 +70,7 @@ export function UpdatesGroup() {
         </div>
         <div className="ap-row">
           <div className="ap-row-text">
-            <span className="ap-row-label">Test builds on this computer</span>
+            <span className="ap-row-label">Versões de teste neste computador</span>
             <span className="ap-row-help">
               Every push to a release being prepared makes a build, before its pull request is merged. On, this computer looks for one every
               half hour, downloads it by itself and installs it at the next restart. They are not final, and they work on your real data.
@@ -78,7 +78,7 @@ export function UpdatesGroup() {
           </div>
           <div className="ap-row-control">
             <Segmented
-              label="Test builds on this computer"
+              label="Versões de teste neste computador"
               value={preview ? 'on' : 'off'}
               options={ON_OFF}
               onChange={(value) => save(UPDATES_PREVIEW_KEY, setPreview, value === 'on')}
@@ -100,7 +100,7 @@ export function UpdatesGroup() {
                       void window.api.app.openExternal(notesUrl).catch((error) => console.error('could not open the release notes', error))
                     }}
                   >
-                    Release notes
+                    Notas da versão
                   </a>
                 </>
               ) : null}
@@ -113,7 +113,7 @@ export function UpdatesGroup() {
           </div>
         </div>
       </div>
-      <p className="ap-note">Check now asks GitHub once, whether or not the daily check is on.</p>
+      <p className="ap-note">"Procurar agora" pergunta ao GitHub uma vez, esteja a busca diária ligada ou não.</p>
     </section>
   )
 }

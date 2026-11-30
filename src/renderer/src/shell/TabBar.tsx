@@ -24,7 +24,7 @@ function useTabTitle(tab: Tab) {
   const screen = routeTitle(pageId)
   const block = useBlock(screen ? null : pageId)
   const pageName = usePageTitle(block)
-  return { pageId, screen, block, title: screen ?? (pageId ? pageName : 'New tab') }
+  return { pageId, screen, block, title: screen ?? (pageId ? pageName : 'Nova aba') }
 }
 
 interface TabItemProps {
@@ -45,15 +45,15 @@ const TabItem = memo(function TabItem({ tab, active, last, dragging, onDragStart
 
   // No "Duplicate tab": one page, one tab (see openPage).
   const menuItems = (): MenuItem[] => [
-    { id: 'close', label: 'Close tab', onSelect: () => closeTab(tab.id) },
-    { id: 'close-others', label: 'Close other tabs', onSelect: () => closeOtherTabs(tab.id) },
-    { id: 'close-right', label: 'Close tabs to the right', disabled: last, onSelect: () => closeTabsToRight(tab.id) },
+    { id: 'close', label: 'Fechar aba', onSelect: () => closeTab(tab.id) },
+    { id: 'close-others', label: 'Fechar as outras abas', onSelect: () => closeOtherTabs(tab.id) },
+    { id: 'close-right', label: 'Fechar as abas à direita', disabled: last, onSelect: () => closeTabsToRight(tab.id) },
     { separator: true },
     {
       id: 'window',
-      label: 'Open in new window',
+      label: 'Abrir em nova janela',
       disabled: !pageId,
-      onSelect: () => void window.api.app.newWindow(pageId ?? undefined).catch(reportError('open a new window'))
+      onSelect: () => void window.api.app.newWindow(pageId ?? undefined).catch(reportError('abrir uma nova janela'))
     }
   ]
 
@@ -121,7 +121,7 @@ const TabItem = memo(function TabItem({ tab, active, last, dragging, onDragStart
         <button
           type="button"
           className="tab-close"
-          aria-label="Close tab"
+          aria-label="Fechar aba"
           tabIndex={-1}
           onMouseDown={(event) => event.stopPropagation()}
           onClick={(event) => {
@@ -169,7 +169,7 @@ function TabListRow({ tab, active, current, onHover, onGo }: TabListRowProps) {
       <button
         type="button"
         className="tab-close"
-        aria-label="Close tab"
+        aria-label="Fechar aba"
         tabIndex={-1}
         onClick={(event) => {
           event.stopPropagation()
@@ -243,7 +243,7 @@ function TabList({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div ref={rootRef} className="ui-menu tab-list" role="listbox" aria-label="Open tabs" tabIndex={-1} onKeyDown={onKeyDown}>
+    <div ref={rootRef} className="ui-menu tab-list" role="listbox" aria-label="Abas abertas" tabIndex={-1} onKeyDown={onKeyDown}>
       {tabs.map((tab, index) => (
         <TabListRow
           key={tab.id}
@@ -360,11 +360,11 @@ export const TabBar = memo(function TabBar() {
   return (
     <div className="tabbar">
       {sidebarCollapsed && (
-        <IconButton label="Open sidebar" className="tabbar-button" onClick={showOrHideSidebar}>
+        <IconButton label="Abrir a barra lateral" className="tabbar-button" onClick={showOrHideSidebar}>
           <SidebarIcon />
         </IconButton>
       )}
-      <div className="tabs" role="tablist" aria-label="Open pages" ref={strip.ref}>
+      <div className="tabs" role="tablist" aria-label="Notas abertas" ref={strip.ref}>
         {tabs.map((tab, index) => (
           <TabItem
             key={tab.id}
@@ -380,7 +380,7 @@ export const TabBar = memo(function TabBar() {
       </div>
       {(strip.overflowing || listOpen) && (
         <IconButton
-          label="All tabs"
+          label="Todas as abas"
           className="tabbar-button"
           ref={listButton}
           active={listOpen}
@@ -396,7 +396,7 @@ export const TabBar = memo(function TabBar() {
           <TabList onClose={closeList} />
         </Popover>
       )}
-      <IconButton label="New tab" className="tabbar-button" onClick={() => newTab()}>
+      <IconButton label="Nova aba" className="tabbar-button" onClick={() => newTab()}>
         <Plus />
       </IconButton>
       <div className="tabbar-drag" aria-hidden="true" onDoubleClick={() => window.api.app.window.toggleMaximize()} />

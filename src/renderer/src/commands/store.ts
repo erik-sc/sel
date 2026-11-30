@@ -58,7 +58,7 @@ export function runPaletteCommand(id: string): void {
     try {
       command.run()
     } catch (error) {
-      notifyError(`“${command.title}” did not work.`, error)
+      notifyError(`“${command.title}” não funcionou.`, error)
     }
   }, 0)
 }

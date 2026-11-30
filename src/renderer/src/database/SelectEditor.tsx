@@ -25,7 +25,7 @@ export function OptionEditPane({
   onDeleted?: () => void
   /** The Back button's name, for a pane in a menu whose words are translated. */
   backLabel?: string
-  /** False for an option the app relies on (the Tasks priorities): no "Delete option" at all. */
+  /** False for an option the app relies on (the Tasks priorities): no "Apagar opção" at all. */
   canDelete?: boolean
 }): JSX.Element {
   const [name, setName] = useState(option.name)
@@ -55,7 +55,7 @@ export function OptionEditPane({
           value={name}
           autoFocus
           maxLength={L.MAX_NAME_LENGTH}
-          aria-label="Option name"
+          aria-label="Nome da opção"
           onChange={(event) => {
             dirty.current = true
             setName(event.target.value)
@@ -84,10 +84,10 @@ export function OptionEditPane({
           }}
         >
           <Trash size={14} />
-          <span>Delete option</span>
+          <span>Apagar opção</span>
         </button>
       )}
-      <div className="db-menu-heading">Colour</div>
+      <div className="db-menu-heading">Cor</div>
       {L.OPTION_COLORS.map((color) => (
         <button
           type="button"
@@ -96,7 +96,7 @@ export function OptionEditPane({
           onClick={() => actions.updateOption(databaseId, prop.id, option.id, { color })}
         >
           <span className="db-swatch" style={tagStyle(color)} />
-          <span className="db-menu-row-label">{color[0].toUpperCase() + color.slice(1)}</span>
+          <span className="db-menu-row-label">{L.COLOR_LABELS[color]}</span>
           {colorName(option.color) === color && <Check size={14} />}
         </button>
       ))}
@@ -193,8 +193,8 @@ export function SelectEditor({
           ref={inputRef}
           value={query}
           maxLength={L.MAX_NAME_LENGTH}
-          placeholder={value.length ? '' : 'Search or create an option…'}
-          aria-label="Search options"
+          placeholder={value.length ? '' : 'Buscar ou criar uma opção…'}
+          aria-label="Buscar opções"
           role="combobox"
           aria-expanded={count > 0}
           aria-controls={listId}
@@ -227,7 +227,7 @@ export function SelectEditor({
           }}
         />
       </div>
-      <div className="db-menu-heading">{options.length ? 'Select an option or create one' : 'Type a name to create an option'}</div>
+      <div className="db-menu-heading">{options.length ? 'Escolha uma opção ou crie uma' : 'Digite um nome para criar uma opção'}</div>
       <div
         className="db-select-list"
         id={listId}
@@ -253,7 +253,7 @@ export function SelectEditor({
             <span
               className="db-mini-button"
               aria-hidden="true"
-              title={`Edit ${option.name}`}
+              title={`Editar ${option.name}`}
               onClick={(event) => {
                 event.stopPropagation()
                 setEditingId(option.id)
@@ -273,7 +273,7 @@ export function SelectEditor({
             onMouseDown={(event) => event.preventDefault()}
             onClick={create}
           >
-            <span className="db-select-create">Create</span>
+            <span className="db-select-create">Criar</span>
             <span className="db-tag" style={tagStyle(L.nextOptionColor(options))}>
               <span className="db-tag-label">{L.cleanName(query)}</span>
             </span>

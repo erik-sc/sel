@@ -9,18 +9,18 @@ import { linkedRows, relatedDatabaseState, type CellContext, type RelatedDatabas
 import { findOption, formatValue, getCellValue, isEmptyValue, isPlainObject, isSafeKey, propOf, type Schema } from './values'
 
 export const ROLLUP_LABELS: Record<RollupFunction, string> = {
-  show_original: 'Show original',
-  count: 'Count all',
-  count_values: 'Count values',
-  count_unique: 'Count unique values',
-  sum: 'Sum',
-  average: 'Average',
-  min: 'Min',
-  max: 'Max',
-  range: 'Range',
-  earliest: 'Earliest date',
-  latest: 'Latest date',
-  percent_checked: 'Percent checked'
+  show_original: 'Mostrar original',
+  count: 'Contar todos',
+  count_values: 'Contar valores',
+  count_unique: 'Contar valores únicos',
+  sum: 'Soma',
+  average: 'Média',
+  min: 'Mínimo',
+  max: 'Máximo',
+  range: 'Intervalo',
+  earliest: 'Data mais antiga',
+  latest: 'Data mais recente',
+  percent_checked: 'Porcentagem marcada'
 }
 
 /** What a new rollup computes: the number of related rows, which needs no property. */

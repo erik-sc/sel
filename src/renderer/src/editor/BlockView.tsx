@@ -132,7 +132,7 @@ const BlockView = memo(function BlockView({ block, number }: { block: Block; num
     )
   } else {
     // A type this version does not know (written by a newer one): show it inert rather than guess.
-    body = <div className="blk-placeholder">Unsupported block</div>
+    body = <div className="blk-placeholder">Bloco não suportado</div>
   }
 
   return (
@@ -142,7 +142,7 @@ const BlockView = memo(function BlockView({ block, number }: { block: Block; num
           <button
             type="button"
             className="blk-handle"
-            title="Add a block below"
+            title="Adicionar um bloco abaixo"
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => ctrl.insertBelowWithSlash(id)}
           >
@@ -151,7 +151,7 @@ const BlockView = memo(function BlockView({ block, number }: { block: Block; num
           <button
             type="button"
             className="blk-handle blk-drag"
-            title="Drag to move, click for options"
+            title="Arraste para mover, clique para opções"
             draggable
             onDragStart={(e) => {
               ctrl.flushAll()
@@ -192,7 +192,7 @@ const BlockView = memo(function BlockView({ block, number }: { block: Block; num
             })
           }}
         >
-          Empty toggle. Click to add a block inside.
+          Lista recolhível vazia. Clique para pôr um bloco dentro.
         </button>
       )}
     </div>

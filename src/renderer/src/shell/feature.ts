@@ -24,7 +24,7 @@ import { showOrHideSidebar } from './panels'
 export const shellFeature = defineFeature({
   id: 'shell',
   menu: {
-    'new-page': { run: () => void createPage(null).catch(reportError('create the page')) },
+    'new-page': { run: () => void createPage(null).catch(reportError('criar a nota')) },
     'new-tab': { run: () => newTab() },
     'close-tab': { run: () => closeTab() },
     'next-tab': { run: () => cycleTab(1) },
@@ -41,7 +41,9 @@ export const shellFeature = defineFeature({
     'go-forward': { run: () => goForward() },
     'open-settings': { run: () => setSettingsOpen(true) },
     'reopen-tab': { run: () => reopenTab() },
-    'new-window': { run: () => void window.api.app.newWindow(tabPage(activeTab()) ?? undefined).catch(reportError('open a new window')) },
+    'new-window': {
+      run: () => void window.api.app.newWindow(tabPage(activeTab()) ?? undefined).catch(reportError('abrir uma nova janela'))
+    },
     'open-page': {
       run: (arg) => {
         if (isBlockId(arg)) openPage(arg)

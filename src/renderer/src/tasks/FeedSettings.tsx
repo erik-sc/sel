@@ -11,8 +11,8 @@ import { Button } from '@/ui/Button'
 import { notifyError, toast } from '@/ui/toast'
 
 const ON_OFF: { value: 'on' | 'off'; label: string }[] = [
-  { value: 'on', label: 'On' },
-  { value: 'off', label: 'Off' }
+  { value: 'on', label: 'Ligado' },
+  { value: 'off', label: 'Desligado' }
 ]
 
 /** A secret for the address: 32 bytes, as text an address takes. */
@@ -48,7 +48,7 @@ export function FeedSettings(): JSX.Element {
     setFeed(next)
     window.api.app.setSetting(TASKS_FEED_KEY, next).catch((error) => {
       setFeed(before)
-      notifyError('The setting could not be saved.', error)
+      notifyError('Não foi possível salvar o ajuste.', error)
     })
   }
 
@@ -59,20 +59,20 @@ export function FeedSettings(): JSX.Element {
   return (
     <section className="ap-group">
       <div className="ap-group-head">
-        <h3 className="ap-group-title">Tasks in other calendars</h3>
+        <h3 className="ap-group-title">Tarefas em outros calendários</h3>
       </div>
       <div className="ap-list">
         <div className="ap-row">
           <div className="ap-row-text">
-            <span className="ap-row-label">Publish my tasks as a calendar</span>
+            <span className="ap-row-label">Publicar minhas tarefas como calendário</span>
             <span className="ap-row-help">
-              The open tasks that have a date, for Google Calendar and the iPhone to subscribe to. One way: what you change there does not
-              come back. What is private from the AI stays out.
+              As tarefas abertas com data, para o Google Agenda e o iPhone assinarem. Só de ida: o que você muda lá não volta. O que é
+              privado para o assistente fica de fora.
             </span>
           </div>
           <div className="ap-row-control">
             <Segmented
-              label="Publish my tasks as a calendar"
+              label="Publicar minhas tarefas como calendário"
               value={feed.enabled ? 'on' : 'off'}
               options={ON_OFF}
               // The first time it is turned on it gets its address; turned off and on again, it keeps it.
@@ -83,18 +83,18 @@ export function FeedSettings(): JSX.Element {
         {feed.enabled && address && (
           <div className="ap-row">
             <div className="ap-row-text">
-              <span className="ap-row-label">Its address</span>
-              <span className="ap-row-help">Whoever has it reads your tasks: give it to your calendars only.</span>
-              <Snippet text={address} label="Copy address" />
+              <span className="ap-row-label">Endereço</span>
+              <span className="ap-row-help">Quem tiver o endereço lê suas tarefas: dê só aos seus calendários.</span>
+              <Snippet text={address} label="Copiar o endereço" />
             </div>
             <div className="ap-row-control">
               <Button
                 onClick={() => {
                   save({ enabled: true, token: newToken() })
-                  toast('The calendar has a new address. The old one no longer answers: subscribe again with the new one.')
+                  toast('O calendário tem um endereço novo. O antigo não responde mais: assine de novo com o novo.')
                 }}
               >
-                New address
+                Endereço novo
               </Button>
             </div>
           </div>
@@ -102,23 +102,23 @@ export function FeedSettings(): JSX.Element {
         {feed.enabled && !address && (
           <div className="ap-row">
             <div className="ap-row-text">
-              <span className="ap-row-label">It has no address yet</span>
+              <span className="ap-row-label">Ainda sem endereço</span>
               <span className="ap-row-help is-error">
-                A calendar reads it from outside this computer, at the address Claude reaches sel by. Turn on “Claude on your phone” in
-                Settings → MCP.
+                Um calendário lê de fora deste computador, no endereço pelo qual o Claude alcança o sel. Ligue “Claude no celular” em
+                Ajustes → MCP.
               </span>
             </div>
             <div className="ap-row-control">
-              <Button onClick={() => useUi.setState({ settingsSection: 'mcp' })}>Open MCP</Button>
+              <Button onClick={() => useUi.setState({ settingsSection: 'mcp' })}>Abrir MCP</Button>
             </div>
           </div>
         )}
       </div>
       {feed.enabled && address && (
         <p className="ap-note">
-          Google Calendar, on the web: Other calendars → + → From URL; it reads the address again a few times a day, so a change can take
-          hours to show. iPhone: Settings → Apps → Calendar → Calendar Accounts → Add Account → Other → Add Subscribed Calendar; it reads it
-          as often as you choose there. Both only reach it while this computer is on with sel open.
+          Google Agenda, na web: Outras agendas → + → Do URL; ele lê o endereço de novo algumas vezes por dia, então uma mudança pode levar
+          horas para aparecer. iPhone: Ajustes → Apps → Calendário → Contas de Calendário → Adicionar Conta → Outra → Adicionar Calendário
+          Assinado; ele lê com a frequência que você escolher lá. Os dois só alcançam enquanto este computador está ligado com o sel aberto.
         </p>
       )}
     </section>

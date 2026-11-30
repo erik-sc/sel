@@ -14,10 +14,10 @@ export function pageTitle(block: Block | undefined | null): string {
 
 /**
  * Handler for a failure the user should hear about: logs the detail and shows
- * "Could not <action>." as a notification.
+ * "Não foi possível <ação>." as a notification.
  */
 export function reportError(action: string) {
-  return (error: unknown): void => notifyError(`Could not ${action}.`, error)
+  return (error: unknown): void => notifyError(`Não foi possível ${action}.`, error)
 }
 
 /** Handler for a failed background refresh: the next change event retries, so the console is enough. */
@@ -94,7 +94,7 @@ export async function duplicatePage(id: string, opts: { open?: boolean } = {}): 
 
 export async function exportMarkdown(id: string): Promise<void> {
   const result = await window.api.pages.exportMarkdown(id)
-  if (result.saved) toast(result.path ? `Exported to ${result.path}` : 'Page exported.', { kind: 'success' })
+  if (result.saved) toast(result.path ? `Exportada para ${result.path}` : 'Nota exportada.', { kind: 'success' })
 }
 
 export async function importMarkdown(parentId: string | null): Promise<Block | null> {

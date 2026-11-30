@@ -25,7 +25,7 @@ interface PickItem {
   kind: 'database' | 'linked' | 'page'
   /** Titles of the pages above the item, root first. */
   path: string
-  /** Short note shown at the end of the row ("Source", "This view"). */
+  /** Short note shown at the end of the row ("Origem", "Esta visualização"). */
   tag?: string
 }
 
@@ -33,7 +33,7 @@ function fold(text: string): string {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 }
 
-function titleOr(block: Block | undefined | null, fallback = 'Untitled'): string {
+function titleOr(block: Block | undefined | null, fallback = 'Sem título'): string {
   return L.titleOf(block) || fallback
 }
 
@@ -171,7 +171,7 @@ function PickList(props: {
             {item.tag && <span className="db-pick-tag">{item.tag}</span>}
           </div>
         ))}
-        {shown.length === 0 && <div className="db-pick-empty">{loading ? 'Loading…' : empty(trimmed)}</div>}
+        {shown.length === 0 && <div className="db-pick-empty">{loading ? 'Carregando…' : empty(trimmed)}</div>}
       </div>
     </div>
   )
@@ -227,17 +227,17 @@ export function SourcePicker({ onPick, onCreateNew, view = 'table' }: SourcePick
   return (
     <PickList
       items={items}
-      label="Search databases"
-      placeholder="Search databases…"
+      label="Buscar bancos de dados"
+      placeholder="Buscar bancos de dados…"
       loading={loading}
-      heading="Link to a database"
+      heading="Vincular a um banco de dados"
       onPick={pick}
       empty={(query) => (
         <>
-          <span>{query ? 'No databases match your search' : 'There are no databases to link to yet'}</span>
+          <span>{query ? 'Nenhum banco de dados encontrado' : 'Ainda não há bancos de dados para vincular'}</span>
           {onCreateNew && (
             <button type="button" className="db-pick-action" onClick={onCreateNew}>
-              Create a new database instead
+              Criar um banco de dados novo
             </button>
           )}
         </>
@@ -270,7 +270,7 @@ export function RelationTargetPicker({ databaseId, onPick }: { databaseId: strin
             icon: L.iconOf(b),
             kind: 'database',
             path: paths?.get(b.id) ?? '',
-            tag: b.id === ownId ? 'This database' : undefined
+            tag: b.id === ownId ? 'Este banco de dados' : undefined
           }))
         setItems(base())
         setLoading(false)
@@ -289,12 +289,12 @@ export function RelationTargetPicker({ databaseId, onPick }: { databaseId: strin
   return (
     <PickList
       items={items}
-      label="Search databases"
-      placeholder="Search databases…"
+      label="Buscar bancos de dados"
+      placeholder="Buscar bancos de dados…"
       loading={loading}
-      heading="Relate to a database"
+      heading="Relacionar a um banco de dados"
       onPick={(item) => onPick(item.id)}
-      empty={(query) => <span>{query ? 'No databases match your search' : 'There are no databases yet'}</span>}
+      empty={(query) => <span>{query ? 'Nenhum banco de dados encontrado' : 'Ainda não há bancos de dados'}</span>}
     />
   )
 }
@@ -351,7 +351,7 @@ export function PagePicker({ onPick }: { onPick: (pageId: string, title: string)
           const titleHits = hits.filter((hit) => hit.id === hit.pageId)
           const blocks = await window.api.blocks.getMany(titleHits.map((hit) => hit.id))
           if (current !== request.current) return
-          const paths = new Map(titleHits.map((hit) => [hit.id, hit.path.map((part) => part || 'Untitled').join(' / ')]))
+          const paths = new Map(titleHits.map((hit) => [hit.id, hit.path.map((part) => part || 'Sem título').join(' / ')]))
           setFound(blocks.filter((b) => b.type === 'page' && !b.trashedAt).map((b) => pageItem(b, paths.get(b.id))))
         })
         .catch((error) => console.error('database: searching pages failed', error))
@@ -366,13 +366,13 @@ export function PagePicker({ onPick }: { onPick: (pageId: string, title: string)
   return (
     <PickList
       items={items}
-      label="Search pages"
-      placeholder="Search pages…"
+      label="Buscar notas"
+      placeholder="Buscar notas…"
       loading={loading}
-      heading="Add a linked view to"
+      heading="Adicionar uma visualização vinculada a"
       onPick={(item) => onPick(item.id, item.title)}
       onQuery={onQuery}
-      empty={(query) => <span>{query ? 'No pages match your search' : 'There are no pages yet'}</span>}
+      empty={(query) => <span>{query ? 'Nenhuma nota encontrada' : 'Ainda não há notas'}</span>}
     />
   )
 }
@@ -413,7 +413,7 @@ export function LocationsPanel(props: {
         icon: L.iconOf(source),
         kind: 'database' as const,
         path: above.map((a) => titleOr(a)).join(' / '),
-        tag: databaseId === sourceId ? 'Source · this one' : 'Source',
+        tag: databaseId === sourceId ? 'Origem · esta' : 'Origem',
         target: above.length ? above[above.length - 1].id : sourceId
       }
       const views = locations.map((l) => ({
@@ -422,7 +422,7 @@ export function LocationsPanel(props: {
         icon: L.iconOf(l.block) ?? L.iconOf(source),
         kind: 'linked' as const,
         path: paths.get(l.block.id) ?? titleOr(l.page, ''),
-        tag: l.block.id === databaseId ? 'This view' : 'Linked view',
+        tag: l.block.id === databaseId ? 'Esta visualização' : 'Visualização vinculada',
         target: l.page?.id ?? l.block.id
       }))
       setItems(source ? [sourceItem, ...views] : views)
@@ -440,15 +440,15 @@ export function LocationsPanel(props: {
   return (
     <PickList
       items={items}
-      label="Search locations"
-      placeholder="Search locations…"
+      label="Buscar lugares"
+      placeholder="Buscar lugares…"
       loading={loading}
-      heading={items.length === 1 ? 'Appears in 1 place' : `Appears in ${items.length} places`}
+      heading={items.length === 1 ? 'Aparece em 1 lugar' : `Aparece em ${items.length} lugares`}
       onPick={(item) => {
         const hit = items.find((candidate) => candidate.id === item.id)
         if (hit) onOpen(hit.target)
       }}
-      empty={(query) => <span>{query ? 'No locations match your search' : 'This database does not appear anywhere'}</span>}
+      empty={(query) => <span>{query ? 'Nenhum lugar encontrado' : 'Este banco de dados não aparece em nenhum lugar'}</span>}
     />
   )
 }

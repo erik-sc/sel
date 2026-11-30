@@ -81,7 +81,7 @@ export function OptionTag({ option, onRemove }: { option: SelectOption; onRemove
         <button
           type="button"
           className="db-tag-remove"
-          aria-label={`Remove ${option.name}`}
+          aria-label={`Remover ${option.name}`}
           onMouseDown={(event) => event.preventDefault()}
           onClick={(event) => {
             event.stopPropagation()
@@ -204,8 +204,8 @@ export function RowTitleInput({ row, onDone }: { row: Block; onDone: () => void 
       className="db-inline-title"
       autoFocus
       value={text}
-      placeholder="Untitled"
-      aria-label="Row title"
+      placeholder="Sem título"
+      aria-label="Título da linha"
       maxLength={L.MAX_TEXT_LENGTH}
       onChange={(event) => setText(event.target.value)}
       onClick={(event) => event.stopPropagation()}

@@ -62,7 +62,7 @@ export function nextOptionColor(options: SelectOption[] | undefined): string {
 }
 
 export function createDefaultSchema(): Schema {
-  return { [DEFAULT_TITLE_ID]: { id: DEFAULT_TITLE_ID, name: 'Name', type: 'title' } }
+  return { [DEFAULT_TITLE_ID]: { id: DEFAULT_TITLE_ID, name: 'Nome', type: 'title' } }
 }
 
 // ---------------------------------------------------------------------------
@@ -497,14 +497,14 @@ export function addView(
       name: 'Status',
       type: 'select',
       options: [
-        { id: makeId(), name: 'To do', color: 'gray' },
-        { id: makeId(), name: 'In progress', color: 'blue' },
-        { id: makeId(), name: 'Done', color: 'green' }
+        { id: makeId(), name: 'A fazer', color: 'gray' },
+        { id: makeId(), name: 'Fazendo', color: 'blue' },
+        { id: makeId(), name: 'Feito', color: 'green' }
       ]
     }).schema
   }
   if (type === 'calendar' && !firstPropertyOfType(schema, 'date')) {
-    nextSchema = addProperty(schema, { name: 'Date', type: 'date' }).schema
+    nextSchema = addProperty(schema, { name: 'Data', type: 'date' }).schema
   }
   const viewName = uniqueName(
     views.map((v) => v.name),

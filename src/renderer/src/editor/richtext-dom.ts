@@ -264,7 +264,7 @@ function spanToNode(doc: Document, span: Span): Node {
   if (href) {
     el.setAttribute('href', href)
     el.setAttribute('rel', 'noreferrer noopener')
-    el.setAttribute('title', parsePageLink(href) ? 'Page link (Ctrl+click)' : `${href} (Ctrl+click)`)
+    el.setAttribute('title', parsePageLink(href) ? 'Link para nota (Ctrl+clique)' : `${href} (Ctrl+click)`)
   }
   el.className = classesForMarks(marks).join(' ')
   el.setAttribute('data-m', JSON.stringify(marks))

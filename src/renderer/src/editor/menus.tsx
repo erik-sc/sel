@@ -26,6 +26,7 @@ import {
 import { useEditor } from './context'
 import { TURN_INTO, filterSlashItems, isPlainTextType, isTextType, slashListId, slashOptionId } from './blockTypes'
 import { useA11yCopy } from '@/a11y/announce'
+import { COLOR_LABELS } from '@shared/database/values'
 import { COLOR_NAMES } from './richtext-dom'
 import { MAX_ALT_LENGTH } from './blocks'
 
@@ -136,7 +137,7 @@ export function SourcePickerPopover(): JSX.Element | null {
     }, 0)
   }
   return (
-    <Popover open anchor={picker.rect} label="Linked database view" onClose={close} className="pe-source-picker">
+    <Popover open anchor={picker.rect} label="Visualização vinculada" onClose={close} className="pe-source-picker">
       <div
         className="pe-source-picker-body"
         onClick={stop}
@@ -161,10 +162,6 @@ export function SourcePickerPopover(): JSX.Element | null {
       </div>
     </Popover>
   )
-}
-
-function capitalize(s: string): string {
-  return s.charAt(0).toUpperCase() + s.slice(1)
 }
 
 /** The block menu's field for an image's alternative text, in place of the menu. */
@@ -202,7 +199,7 @@ function AltTextField({ block, onDone }: { block: Block; onDone: () => void }): 
         }}
       />
       <p className="pe-alt-help" id={`${id}-help`}>
-        Read aloud in place of the image. The caption stays as it is.
+        Lido em voz alta no lugar da imagem. A legenda fica como está.
       </p>
     </div>
   )
@@ -235,11 +232,11 @@ export function BlockMenu(): JSX.Element | null {
   const only = ids.length === 1 ? getBlock(ids[0]) : undefined
 
   const items: MenuItem[] = [
-    { id: 'delete', label: 'Delete', icon: <Trash size={14} />, hint: 'Del', danger: true, onSelect: () => ctrl.deleteBlocks(ids) },
-    { id: 'duplicate', label: 'Duplicate', icon: <Copy size={14} />, hint: 'Ctrl+D', onSelect: () => ctrl.duplicate(ids) },
+    { id: 'delete', label: 'Apagar', icon: <Trash size={14} />, hint: 'Del', danger: true, onSelect: () => ctrl.deleteBlocks(ids) },
+    { id: 'duplicate', label: 'Duplicar', icon: <Copy size={14} />, hint: 'Ctrl+D', onSelect: () => ctrl.duplicate(ids) },
     {
       id: 'turn',
-      label: 'Turn into',
+      label: 'Transformar em',
       disabled: !convertible,
       submenu: TURN_INTO.map((t) => ({
         id: t.id,
@@ -250,20 +247,20 @@ export function BlockMenu(): JSX.Element | null {
     },
     {
       id: 'color',
-      label: 'Colour',
+      label: 'Cor',
       submenu: [
-        { header: 'Text' },
-        { id: 'fg-default', label: 'Default', icon: <span className="pe-swatch">A</span>, onSelect: () => ctrl.setColor(ids, null) },
+        { header: 'Texto' },
+        { id: 'fg-default', label: 'Padrão', icon: <span className="pe-swatch">A</span>, onSelect: () => ctrl.setColor(ids, null) },
         ...COLOR_NAMES.map((name) => ({
           id: `fg-${name}`,
-          label: capitalize(name),
+          label: COLOR_LABELS[name],
           icon: <span className={`pe-swatch rt-fg-${name}`}>A</span>,
           onSelect: () => ctrl.setColor(ids, name)
         })),
-        { header: 'Background' },
+        { header: 'Fundo' },
         ...COLOR_NAMES.map((name) => ({
           id: `bg-${name}`,
-          label: `${capitalize(name)} background`,
+          label: `Fundo ${COLOR_LABELS[name].toLowerCase()}`,
           icon: <span className={`pe-swatch rt-bg-${name}`}>A</span>,
           onSelect: () => ctrl.setColor(ids, `${name}_background`)
         }))
@@ -273,7 +270,7 @@ export function BlockMenu(): JSX.Element | null {
       ? [
           {
             id: 'alt',
-            label: 'Alternative text…',
+            label: 'Texto alternativo…',
             onSelect: () => {
               altRef.current = only.id
               setAltFor(only.id)
@@ -284,14 +281,14 @@ export function BlockMenu(): JSX.Element | null {
     { separator: true },
     {
       id: 'link',
-      label: 'Copy link to block',
+      label: 'Copiar link do bloco',
       icon: <LinkIcon size={14} />,
       // Pasted over text, or into the link field, it links to this block's page.
       onSelect: () => void navigator.clipboard.writeText(pageLink(ctrl.pageId, menu.id))
     }
   ]
   return (
-    <Popover open anchor={menu.rect} role={altFor ? 'dialog' : 'none'} label="Alternative text" onClose={close}>
+    <Popover open anchor={menu.rect} role={altFor ? 'dialog' : 'none'} label="Texto alternativo" onClose={close}>
       {altFor && only ? (
         <AltTextField block={only} onDone={close} />
       ) : (

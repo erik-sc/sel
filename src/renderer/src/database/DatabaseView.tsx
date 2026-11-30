@@ -49,7 +49,7 @@ export function chooseView(databaseId: string, viewId: string): void {
 
 type Panel = 'filter' | 'sort' | 'properties'
 
-const PANEL_LABEL: Record<Panel, string> = { filter: 'Filters', sort: 'Sorts', properties: 'Properties' }
+const PANEL_LABEL: Record<Panel, string> = { filter: 'Filters', sort: 'Sorts', properties: 'Propriedades' }
 
 /** Popovers opened from the database menu ("⋯" in the header). */
 type LinkPanel = 'menu' | 'locations' | 'link'
@@ -67,23 +67,25 @@ function SourceUnavailable(props: { databaseId: string; inline: boolean; trashed
     // The change event that follows refreshes the source, and this view with it.
     window.api.pages
       .restore(trashedId)
-      .catch((error: unknown) => notifyError('Could not restore the source database.', error))
+      .catch((error: unknown) => notifyError('Não foi possível restaurar o banco de dados de origem.', error))
       .finally(() => setBusy(false))
   }
   return (
     <div className={inline ? 'db-root is-inline is-unavailable' : 'db-root is-unavailable'}>
       <div className="db-unavailable" role="status">
         <span className="db-unavailable-text">
-          {trashedId ? "This view's source database is in the trash" : "This view's source database was deleted"}
+          {trashedId
+            ? 'O banco de dados de origem desta visualização está na lixeira'
+            : 'O banco de dados de origem desta visualização foi apagado'}
         </span>
         <span className="db-unavailable-actions">
           {trashedId && (
             <button type="button" className="db-link-button" disabled={busy} onClick={restore}>
-              <Undo size={14} /> Restore
+              <Undo size={14} /> Restaurar
             </button>
           )}
           <button type="button" className="db-link-button is-danger" onClick={() => actions.removeLinkedView(databaseId)}>
-            <Trash size={14} /> Remove view
+            <Trash size={14} /> Remover visualização
           </button>
         </span>
       </div>
@@ -248,7 +250,7 @@ export function DatabaseView(props: {
 
   if (!db || !resolved) return <div className={inline ? 'db-root is-inline is-loading' : 'db-root is-loading'} />
   if (!isDatabase) {
-    return <div className={inline ? 'db-root is-inline' : 'db-root'}>This block is not a database.</div>
+    return <div className={inline ? 'db-root is-inline' : 'db-root'}>Este bloco não é um banco de dados.</div>
   }
   if (resolved.status === 'loading') return <div className={inline ? 'db-root is-inline is-loading' : 'db-root is-loading'} />
   if (resolved.status !== 'ok') {
@@ -259,7 +261,7 @@ export function DatabaseView(props: {
 
   // A linked view shows its source's title unless it was given its own, and its source's identicon.
   const title = L.displayTitle(resolved)
-  const sourceTitle = L.titleOf(source) || 'Untitled'
+  const sourceTitle = L.titleOf(source) || 'Sem título'
   const hasOwnTitle = linked && L.titleOf(db) !== ''
   const commitTitle = (text: string): void => actions.setTitle(databaseId, text)
 
@@ -268,7 +270,7 @@ export function DatabaseView(props: {
       ? [
           {
             id: 'open-source',
-            label: 'Open source database',
+            label: 'Abrir o banco de dados de origem',
             icon: <ArrowUpRight size={14} />,
             onSelect: () => onOpenPage(rowsOwnerId)
           }
@@ -276,7 +278,7 @@ export function DatabaseView(props: {
       : []),
     {
       id: 'locations',
-      label: 'Show all locations',
+      label: 'Mostrar onde aparece',
       icon: <Search size={14} />,
       onSelect: () => setLinkPanel('locations')
     },
@@ -284,7 +286,7 @@ export function DatabaseView(props: {
       ? [
           {
             id: 'reset-title',
-            label: 'Reset title',
+            label: 'Voltar ao título original',
             icon: <Undo size={14} />,
             disabled: !hasOwnTitle,
             onSelect: () => actions.resetTitle(databaseId)
@@ -292,7 +294,7 @@ export function DatabaseView(props: {
           { separator: true as const },
           {
             id: 'remove',
-            label: 'Remove linked view',
+            label: 'Remover visualização vinculada',
             icon: <Trash size={14} />,
             danger: true,
             onSelect: () => actions.removeLinkedView(databaseId)
@@ -301,7 +303,7 @@ export function DatabaseView(props: {
       : [
           {
             id: 'link',
-            label: 'Create linked view…',
+            label: 'Criar visualização vinculada…',
             icon: <Plus size={14} />,
             onSelect: () => setLinkPanel('link')
           }
@@ -313,9 +315,9 @@ export function DatabaseView(props: {
     actions
       .insertLinkedView(pageId, databaseId)
       .then((id) => {
-        if (id) toast(`Linked view added to ${pageName}.`, { kind: 'success' })
+        if (id) toast(`Visualização vinculada adicionada a ${pageName}.`, { kind: 'success' })
       })
-      .catch((error: unknown) => notifyError('Could not create the linked view.', error))
+      .catch((error: unknown) => notifyError('Não foi possível criar a visualização vinculada.', error))
   }
 
   const viewProps: ViewProps = {
@@ -335,7 +337,7 @@ export function DatabaseView(props: {
   }
 
   const addViewItems: MenuItem[] = [
-    { header: 'New view' },
+    { header: 'Nova visualização' },
     ...L.VIEW_TYPES.map<MenuItem>((type: ViewType) => ({
       id: type,
       label: L.VIEW_LABELS[type],
@@ -352,12 +354,12 @@ export function DatabaseView(props: {
     ? [
         {
           id: 'rename',
-          label: 'Rename',
+          label: 'Renomear',
           onSelect: () => setViewMenu((prev) => (prev ? { ...prev, renaming: true } : prev))
         },
         {
           id: 'duplicate',
-          label: 'Duplicate',
+          label: 'Duplicar',
           icon: <Copy size={14} />,
           onSelect: () => {
             const id = actions.duplicateView(databaseId, menuView.id)
@@ -368,7 +370,7 @@ export function DatabaseView(props: {
         { separator: true },
         {
           id: 'delete',
-          label: 'Delete view',
+          label: 'Apagar visualização',
           icon: <Trash size={14} />,
           danger: true,
           disabled: views.length <= 1,
@@ -386,23 +388,23 @@ export function DatabaseView(props: {
 
   const rowMenuItems: MenuItem[] = rowMenu
     ? [
-        { id: 'open', label: 'Open', icon: <ArrowUpRight size={14} />, onSelect: () => onOpenPage(rowMenu.rowId) },
+        { id: 'open', label: 'Abrir', icon: <ArrowUpRight size={14} />, onSelect: () => onOpenPage(rowMenu.rowId) },
         {
           id: 'open-tab',
-          label: 'Open in new tab',
+          label: 'Abrir em nova aba',
           icon: <Plus size={14} />,
           onSelect: () => onOpenPage(rowMenu.rowId, { newTab: true })
         },
         {
           id: 'duplicate',
-          label: 'Duplicate',
+          label: 'Duplicar',
           icon: <Copy size={14} />,
           onSelect: () => void actions.duplicateRow(databaseId, rowMenu.rowId)
         },
         { separator: true },
         {
           id: 'delete',
-          label: 'Delete',
+          label: 'Apagar',
           icon: <Trash size={14} />,
           danger: true,
           onSelect: () => actions.trashRows(databaseId, [rowMenu.rowId])
@@ -446,11 +448,11 @@ export function DatabaseView(props: {
           </span>
         )}
         {linked && (
-          <Tooltip label={`Linked view of ${sourceTitle}`}>
+          <Tooltip label={`Visualização vinculada de ${sourceTitle}`}>
             <button
               type="button"
               className="db-linked-badge"
-              aria-label={`Linked view of ${sourceTitle}. Open the source database`}
+              aria-label={`Visualização vinculada de ${sourceTitle}. Abrir o banco de dados de origem`}
               onClick={(event) => onOpen(rowsOwnerId, event)}
               onAuxClick={(event) => {
                 if (event.button === 1) onOpenPage(rowsOwnerId, { newTab: true })
@@ -463,16 +465,16 @@ export function DatabaseView(props: {
         <TitleInput
           className="db-title"
           value={title}
-          placeholder="Untitled"
-          label={linked ? 'Linked view title' : 'Database title'}
+          placeholder="Sem título"
+          label={linked ? 'Título da visualização vinculada' : 'Título do banco de dados'}
           onCommit={commitTitle}
         />
         <button
           type="button"
           ref={menuRef}
           className="db-mini-button"
-          title="Database options"
-          aria-label="Database options"
+          title="Opções do banco de dados"
+          aria-label="Opções do banco de dados"
           aria-haspopup="menu"
           aria-expanded={linkPanel === 'menu'}
           onPointerEnter={preloadLinkedPanels}
@@ -485,8 +487,8 @@ export function DatabaseView(props: {
           <button
             type="button"
             className="db-mini-button"
-            title="Open as page"
-            aria-label="Open as page"
+            title="Abrir como nota"
+            aria-label="Abrir como nota"
             onClick={(event) => onOpen(databaseId, event)}
           >
             <ArrowUpRight size={14} />
@@ -529,8 +531,8 @@ export function DatabaseView(props: {
             type="button"
             ref={addViewRef}
             className="db-mini-button is-add-view"
-            aria-label="Add a view"
-            title="Add a view"
+            aria-label="Adicionar visualização"
+            title="Adicionar visualização"
             onClick={() => setAddViewOpen((open) => !open)}
           >
             <Plus size={14} />
@@ -547,7 +549,7 @@ export function DatabaseView(props: {
             onClick={() => togglePanel('filter')}
           >
             <Filter size={14} />
-            <span>Filter</span>
+            <span>Filtrar</span>
             {view.filters.length > 0 && <span className="db-tool-count">{view.filters.length}</span>}
           </button>
           {
@@ -560,7 +562,7 @@ export function DatabaseView(props: {
               onClick={() => togglePanel('sort')}
             >
               <Sort size={14} />
-              <span>Sort</span>
+              <span>Ordenar</span>
               {view.sorts.length > 0 && <span className="db-tool-count">{view.sorts.length}</span>}
             </button>
           }
@@ -571,8 +573,8 @@ export function DatabaseView(props: {
                 ref={searchRef}
                 autoFocus
                 value={search}
-                placeholder="Search…"
-                aria-label="Search rows"
+                placeholder="Buscar…"
+                aria-label="Buscar linhas"
                 onChange={(event) => setSearch(event.target.value)}
                 onBlur={() => {
                   if (!search) setSearchOpen(false)
@@ -589,7 +591,7 @@ export function DatabaseView(props: {
                 <button
                   type="button"
                   className="db-mini-button"
-                  aria-label="Clear search"
+                  aria-label="Limpar a busca"
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => {
                     setSearch('')
@@ -601,7 +603,7 @@ export function DatabaseView(props: {
               )}
             </span>
           ) : (
-            <button type="button" className="db-tool" aria-label="Search" title="Search" onClick={() => setSearchOpen(true)}>
+            <button type="button" className="db-tool" aria-label="Buscar" title="Buscar" onClick={() => setSearchOpen(true)}>
               <Search size={14} />
             </button>
           )}
@@ -610,8 +612,8 @@ export function DatabaseView(props: {
               type="button"
               ref={propsRef}
               className="db-tool"
-              aria-label="Properties"
-              title="Properties"
+              aria-label="Propriedades"
+              title="Propriedades"
               onPointerEnter={preloadPanels}
               onFocus={preloadPanels}
               onClick={() => togglePanel('properties')}
@@ -638,7 +640,7 @@ export function DatabaseView(props: {
         open={linkPanel === 'locations' || linkPanel === 'link'}
         anchor={menuRef.current}
         placement="bottom-end"
-        label={linkPanel === 'link' ? 'Link to a database' : 'Where this database appears'}
+        label={linkPanel === 'link' ? 'Vincular a um banco de dados' : 'Onde este banco de dados aparece'}
         onClose={() => setLinkPanel(null)}
       >
         <Suspense fallback={<PartFallback kind="popover" />}>
@@ -665,13 +667,13 @@ export function DatabaseView(props: {
           open
           anchor={viewMenu.anchor}
           role={viewMenu.renaming ? 'dialog' : 'none'}
-          label="View name"
+          label="Nome da visualização"
           onClose={() => setViewMenu(null)}
         >
           {viewMenu.renaming ? (
             <RenameInput
               value={menuView.name}
-              label="View name"
+              label="Nome da visualização"
               onCommit={(name) => actions.renameView(databaseId, menuView.id, name)}
               onDone={() => setViewMenu(null)}
             />

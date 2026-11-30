@@ -27,11 +27,11 @@ function removeItem(block: Block): MenuItem {
   const linked = sourceIdOf(block) !== null
   return {
     id: 'trash',
-    label: linked ? 'Remove linked view' : 'Move to Trash',
+    label: linked ? 'Remover visualização vinculada' : 'Mover para a lixeira',
     icon: <Trash />,
     danger: true,
     disabled: !!block.trashedAt,
-    onSelect: () => void trashPage(block.id).catch(reportError(linked ? 'remove the linked view' : 'move the page to the Trash'))
+    onSelect: () => void trashPage(block.id).catch(reportError(linked ? 'remover a visualização vinculada' : 'mover a nota para a lixeira'))
   }
 }
 
@@ -89,7 +89,7 @@ function privateItem(block: Block): MenuItem {
 function openSourceItems(block: Block): MenuItem[] {
   const sourceId = sourceIdOf(block)
   if (sourceId === null) return []
-  return [{ id: 'open-source', label: 'Open source database', icon: <ArrowUpRight />, onSelect: () => openPage(sourceId) }]
+  return [{ id: 'open-source', label: 'Abrir o banco de dados de origem', icon: <ArrowUpRight />, onSelect: () => openPage(sourceId) }]
 }
 
 /** Menu shown for a page in the sidebar ("⋯" and right-click). */
@@ -97,26 +97,26 @@ export function sidebarPageMenu(block: Block): MenuItem[] {
   const id = block.id
   const items: MenuItem[] = [
     ...openSourceItems(block),
-    { id: 'open-tab', label: 'Open in new tab', icon: <Plus />, onSelect: () => openPage(id, { newTab: true }) },
+    { id: 'open-tab', label: 'Abrir em nova aba', icon: <Plus />, onSelect: () => openPage(id, { newTab: true }) },
     {
       id: 'open-window',
-      label: 'Open in new window',
+      label: 'Abrir em nova janela',
       icon: <ArrowUpRight />,
-      onSelect: () => void window.api.app.newWindow(id).catch(reportError('open a new window'))
+      onSelect: () => void window.api.app.newWindow(id).catch(reportError('abrir uma nova janela'))
     },
     { separator: true },
-    { id: 'rename', label: 'Rename', icon: <Type />, onSelect: () => setRenaming(id) },
+    { id: 'rename', label: 'Renomear', icon: <Type />, onSelect: () => setRenaming(id) },
     {
       id: 'duplicate',
-      label: 'Duplicate',
+      label: 'Duplicar',
       icon: <Copy />,
-      onSelect: () => void duplicatePage(id).catch(reportError('duplicate the page'))
+      onSelect: () => void duplicatePage(id).catch(reportError('duplicar a nota'))
     },
     {
       id: 'favorite',
-      label: block.props.favorite ? 'Remove from Favorites' : 'Add to Favorites',
+      label: block.props.favorite ? 'Tirar dos favoritos' : 'Adicionar aos favoritos',
       icon: block.props.favorite ? <StarFilled /> : <Star />,
-      onSelect: () => void toggleFavorite(id).catch(reportError('update Favorites'))
+      onSelect: () => void toggleFavorite(id).catch(reportError('atualizar os favoritos'))
     },
     homeItem(block),
     privateItem(block)
@@ -124,9 +124,9 @@ export function sidebarPageMenu(block: Block): MenuItem[] {
   if (block.type === 'page') {
     items.push({
       id: 'add-subpage',
-      label: 'Add a page inside',
+      label: 'Adicionar uma subpágina',
       icon: <Page />,
-      onSelect: () => void createPage(id).catch(reportError('create the page'))
+      onSelect: () => void createPage(id).catch(reportError('criar a nota'))
     })
   }
   items.push(...archiveItems(block), ...removeItems(block))
@@ -141,9 +141,9 @@ export function topBarPageMenu(block: Block): MenuItem[] {
     items.push(
       {
         id: 'full-width',
-        label: 'Full width',
+        label: 'Largura total',
         icon: block.props.fullWidth ? <Check /> : <span />,
-        onSelect: () => void toggleFullWidth(id).catch(reportError('change the page width'))
+        onSelect: () => void toggleFullWidth(id).catch(reportError('mudar a largura da nota'))
       },
       { separator: true }
     )
@@ -155,28 +155,28 @@ export function topBarPageMenu(block: Block): MenuItem[] {
   items.push(
     {
       id: 'favorite',
-      label: block.props.favorite ? 'Remove from Favorites' : 'Add to Favorites',
+      label: block.props.favorite ? 'Tirar dos favoritos' : 'Adicionar aos favoritos',
       icon: block.props.favorite ? <StarFilled /> : <Star />,
-      onSelect: () => void toggleFavorite(id).catch(reportError('update Favorites'))
+      onSelect: () => void toggleFavorite(id).catch(reportError('atualizar os favoritos'))
     },
     homeItem(block),
     {
       id: 'duplicate',
-      label: 'Duplicate',
+      label: 'Duplicar',
       icon: <Copy />,
-      onSelect: () => void duplicatePage(id, { open: true }).catch(reportError('duplicate the page'))
+      onSelect: () => void duplicatePage(id, { open: true }).catch(reportError('duplicar a nota'))
     },
     {
       id: 'export',
-      label: 'Export as Markdown…',
+      label: 'Exportar como Markdown…',
       icon: <Text />,
-      onSelect: () => void exportMarkdown(id).catch(reportError('export the page'))
+      onSelect: () => void exportMarkdown(id).catch(reportError('exportar a nota'))
     },
     {
       id: 'open-window',
-      label: 'Open in new window',
+      label: 'Abrir em nova janela',
       icon: <ArrowUpRight />,
-      onSelect: () => void window.api.app.newWindow(id).catch(reportError('open a new window'))
+      onSelect: () => void window.api.app.newWindow(id).catch(reportError('abrir uma nova janela'))
     },
     ...archiveItems(block),
     ...removeItems(block)

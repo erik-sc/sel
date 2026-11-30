@@ -7,6 +7,8 @@
 // zone ("9:00 wherever I am"), the way a to-do app means it. Everything that works on days
 // reads such a value as its day; only formatting, sorting and the picker look at the time.
 
+import { localeOr } from '../locale'
+
 export type DateValue = { start: string; end?: string }
 
 const MS_PER_DAY = 86_400_000
@@ -130,7 +132,7 @@ export function parseLooseDay(text: string, locale?: string): string | null {
   const numeric = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(trimmed)
   if (numeric) {
     const [first, second] = [Number(numeric[1]), Number(numeric[2])]
-    const [day, month] = dayComesFirst(locale) ? [first, second] : [second, first]
+    const [day, month] = dayComesFirst(localeOr(locale)) ? [first, second] : [second, first]
     return normalizeDay(`${numeric[3]}-${month}-${day}`)
   }
   // Month names ("1 Apr 2026"): a day, a year and a word are required, which rules
@@ -343,7 +345,10 @@ export function monthRangeLabel(fromIso: string, toIso: string, locale?: string)
   const to = parseDayMs(toIso)
   if (from === null || to === null) return ''
   try {
-    return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).formatRange(new Date(from), new Date(to))
+    return new Intl.DateTimeFormat(localeOr(locale), { month: 'long', year: 'numeric', timeZone: 'UTC' }).formatRange(
+      new Date(from),
+      new Date(to)
+    )
   } catch {
     return formatCivil(from, locale, 'month')
   }
@@ -370,7 +375,8 @@ const civilFormatters = new Map<string, Intl.DateTimeFormat>()
 const MAX_CIVIL_FORMATTERS = 64
 
 /** Formats a civil day. The formatter runs in UTC on a UTC date, so the day never shifts. */
-function formatCivil(ms: number, locale: string | undefined, kind: keyof typeof CIVIL_FORMATS): string {
+function formatCivil(ms: number, named: string | undefined, kind: keyof typeof CIVIL_FORMATS): string {
+  const locale = localeOr(named)
   try {
     const key = `${kind}|${locale ?? ''}`
     let formatter = civilFormatters.get(key)
@@ -422,7 +428,7 @@ export function formatDate(v: DateValue, opts: FormatOptions = {}): string {
 export function formatTimestamp(ms: number, opts: FormatOptions = {}): string {
   if (typeof ms !== 'number' || !isFinite(ms) || isNaN(new Date(ms).getTime())) return ''
   try {
-    return new Intl.DateTimeFormat(opts.locale, {
+    return new Intl.DateTimeFormat(localeOr(opts.locale), {
       year: 'numeric',
       month: 'short',
       day: 'numeric',

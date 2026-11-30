@@ -21,11 +21,11 @@ export type FormulaType = 'number' | 'text' | 'checkbox' | 'date' | 'list'
 export type FormulaValue = number | string | boolean | DateValue | string[] | null
 
 export const FORMULA_TYPE_LABELS: Record<FormulaType, string> = {
-  number: 'number',
-  text: 'text',
-  checkbox: 'checkbox',
-  date: 'date',
-  list: 'list'
+  number: 'número',
+  text: 'texto',
+  checkbox: 'caixa',
+  date: 'data',
+  list: 'lista'
 }
 
 /** What `prop("…")` reads: its type and the id of the property, or why it cannot be read. */

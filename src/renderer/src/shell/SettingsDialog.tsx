@@ -34,9 +34,9 @@ function SettingsBody() {
 
   return (
     <>
-      <nav className="settings2-nav" aria-label="Settings sections">
+      <nav className="settings2-nav" aria-label="Seções dos ajustes">
         <h2 className="settings2-nav-title" id={SETTINGS_TITLE}>
-          Settings
+          Ajustes
         </h2>
         {SETTINGS_SECTIONS.map((entry) => (
           <button
@@ -53,7 +53,7 @@ function SettingsBody() {
       <div className="settings2-main">
         <header className="settings2-header">
           <h2>{shown.label}</h2>
-          <IconButton label="Close" tooltip={false} onClick={() => setSettingsOpen(false)}>
+          <IconButton label="Fechar" tooltip={false} onClick={() => setSettingsOpen(false)}>
             <Close />
           </IconButton>
         </header>

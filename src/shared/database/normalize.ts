@@ -76,7 +76,7 @@ function normalizeOptions(raw: unknown): SelectOption[] {
       continue
     }
     seen.add(item.id)
-    const name = boundedName(item.name, 'Untitled')
+    const name = boundedName(item.name, 'Sem título')
     const color = typeof item.color === 'string' ? item.color : 'gray'
     if (name === item.name && color === item.color) out.push(item as unknown as SelectOption)
     else {
@@ -144,7 +144,7 @@ function normalizeSchema(raw: unknown): { schema: Schema; changed: boolean } {
   }
   if (!hasTitle) {
     const id = Object.hasOwn(schema, DEFAULT_TITLE_ID) ? makeId() : DEFAULT_TITLE_ID
-    schema = { [id]: { id, name: 'Name', type: 'title' }, ...schema }
+    schema = { [id]: { id, name: 'Nome', type: 'title' }, ...schema }
     changed = true
   }
   return changed ? { schema, changed } : { schema: raw as Schema, changed }

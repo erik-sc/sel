@@ -11,8 +11,8 @@ import { SIDEBAR_KEYWORDS } from './sidebarCopy'
 
 const GENERAL_SECTION = settingsSection({
   id: 'general',
-  label: 'General',
-  keywords: ['import', 'theme', 'home', 'startup'],
+  label: 'Geral',
+  keywords: ['general', 'import', 'theme', 'tema', 'home', 'início', 'startup', 'sons', 'sounds', 'atualizações', 'updates'],
   order: 10,
   Section: lazyPanel(() => import('./GeneralSettings').then((module) => module.GeneralSection)),
   withDialog: true
@@ -21,7 +21,7 @@ const GENERAL_SECTION = settingsSection({
 // The sidebar's layout brings its list editor with it.
 const SIDEBAR_SECTION = settingsSection({
   id: 'sidebar',
-  label: 'Sidebar',
+  label: 'Barra lateral',
   keywords: SIDEBAR_KEYWORDS,
   order: 30,
   Section: lazyPanel(() => import('./SidebarSettings').then((module) => module.SidebarSection))

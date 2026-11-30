@@ -10,10 +10,10 @@ function Keys({ entry }: { entry: ShownEntry }) {
   return (
     <>
       {entry.typed !== undefined && <code className="sc-typed">{entry.typed}</code>}
-      {entry.thenSpace && <kbd className="sc-key">Space</kbd>}
+      {entry.thenSpace && <kbd className="sc-key">Espaço</kbd>}
       {entry.keys.map((key, index) => (
         <Fragment key={index}>
-          {index > 0 && <span className="sc-hidden"> or </span>}
+          {index > 0 && <span className="sc-hidden"> ou </span>}
           <kbd className="sc-key">{key}</kbd>
         </Fragment>
       ))}
@@ -37,22 +37,22 @@ export function ShortcutsBody() {
   return (
     <>
       <header className="sc-head">
-        <h2 id={`${baseId}-title`}>Keyboard shortcuts</h2>
+        <h2 id={`${baseId}-title`}>Atalhos de teclado</h2>
         <label className="sc-filter">
           <Search />
           <input
             ref={inputRef}
             type="text"
             value={query}
-            placeholder="Filter"
-            aria-label="Filter shortcuts"
+            placeholder="Filtrar"
+            aria-label="Filtrar atalhos"
             aria-controls={`${baseId}-list`}
             spellCheck={false}
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
       </header>
-      <div className="sc-body" id={`${baseId}-list`} role="region" aria-label="Shortcuts" tabIndex={0}>
+      <div className="sc-body" id={`${baseId}-list`} role="region" aria-label="Atalhos" tabIndex={0}>
         {groups.map((group) => {
           const headingId = `${baseId}-${group.id}`
           return (
@@ -61,8 +61,8 @@ export function ShortcutsBody() {
               <table aria-labelledby={headingId}>
                 <thead className="sc-hidden">
                   <tr>
-                    <th scope="col">Action</th>
-                    <th scope="col">Keys</th>
+                    <th scope="col">Ação</th>
+                    <th scope="col">Teclas</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -81,7 +81,7 @@ export function ShortcutsBody() {
         })}
         {groups.length === 0 && (
           <p className="sc-empty" role="status">
-            No matching shortcuts
+            Nenhum atalho encontrado
           </p>
         )}
       </div>

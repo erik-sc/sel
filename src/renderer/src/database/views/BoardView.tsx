@@ -38,7 +38,7 @@ function AddGroup({ onAdd }: { onAdd: (name: string) => void }): JSX.Element {
         className="ui-input"
         autoFocus
         value={name}
-        placeholder="Group name"
+        placeholder="Nome do grupo"
         onChange={(event) => setName(event.target.value)}
         onBlur={() => finish(true)}
         onKeyDown={(event) => {
@@ -92,7 +92,7 @@ export function BoardView(p: ViewProps): JSX.Element {
   if (!groupProp) {
     return (
       <div className="db-empty-state">
-        <p>A board groups rows by a select property.</p>
+        <p>Um quadro agrupa as linhas por uma propriedade de seleção.</p>
         <button
           type="button"
           className="ui-button"
@@ -276,7 +276,7 @@ export function BoardView(p: ViewProps): JSX.Element {
                 <button
                   type="button"
                   className="db-mini-button"
-                  aria-label={`Edit group ${group.label}`}
+                  aria-label={`Editar o grupo ${group.label}`}
                   onClick={(event) => {
                     const anchor = event.currentTarget
                     setOptionMenu((prev) => (prev?.optionId === group.key ? null : { optionId: group.key as string, anchor }))
@@ -288,7 +288,7 @@ export function BoardView(p: ViewProps): JSX.Element {
               <button
                 type="button"
                 className="db-mini-button"
-                aria-label={`New row in ${group.label}`}
+                aria-label={`Nova linha em ${group.label}`}
                 onClick={() => p.onNewRow({ values: group.key ? { [groupProp.id]: group.key } : {}, afterId: null })}
               >
                 <Plus size={14} />
@@ -322,7 +322,7 @@ export function BoardView(p: ViewProps): JSX.Element {
       <AddGroup onAdd={(name) => actions.addOption(databaseId, groupProp.id, name)} />
 
       {optionMenu && editingOption && (
-        <Floating open anchor={optionMenu.anchor} label={`Edit group ${editingOption.name}`} onClose={() => setOptionMenu(null)}>
+        <Floating open anchor={optionMenu.anchor} label={`Editar o grupo ${editingOption.name}`} onClose={() => setOptionMenu(null)}>
           <div className="db-select-editor">
             <OptionEditPane
               key={editingOption.id}

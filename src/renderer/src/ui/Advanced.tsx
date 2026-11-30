@@ -11,7 +11,7 @@ export interface AdvancedProps {
   children: ReactNode
 }
 
-export function Advanced({ label = 'Advanced', open = false, children }: AdvancedProps): JSX.Element {
+export function Advanced({ label = 'Avançado', open = false, children }: AdvancedProps): JSX.Element {
   return (
     <details className="ui-advanced" open={open || undefined}>
       <summary>{label}</summary>
@@ -20,7 +20,7 @@ export function Advanced({ label = 'Advanced', open = false, children }: Advance
   )
 }
 
-/** A group of rows inside `Advanced` (or anywhere in Settings), with its title. */
+/** A group of rows inside `Avançado` (or anywhere in Settings), with its title. */
 export function SettingsGroup({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }): JSX.Element {
   return (
     <section className="ap-group">

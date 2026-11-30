@@ -184,7 +184,7 @@ export function FormulaEditor({
         autoFocus
         rows={3}
         spellCheck={false}
-        aria-label="Formula"
+        aria-label="Fórmula"
         maxLength={L.FORMULA_LIMITS.length}
         placeholder='prop("Price") * prop("Quantity")'
         onChange={(event) => {
@@ -199,7 +199,7 @@ export function FormulaEditor({
         onFocus={() => setDismissed(false)}
       />
       {completions && (
-        <div className="db-formula-suggestions" role="listbox" aria-label="Suggestions">
+        <div className="db-formula-suggestions" role="listbox" aria-label="Sugestões">
           {completions.items.map((item, index) => (
             <button
               key={`${item.kind}:${item.label}`}
@@ -218,8 +218,8 @@ export function FormulaEditor({
       )}
       <PreviewLine preview={preview} text={text} rowTitle={row ? L.titleOf(row) || 'Untitled' : null} onShow={showProblem} />
       <div className="db-formula-lists">
-        <div className="db-formula-list" aria-label="Properties">
-          <div className="db-formula-list-title">Properties</div>
+        <div className="db-formula-list" aria-label="Propriedades">
+          <div className="db-formula-list-title">Propriedades</div>
           {properties.map((p) => (
             <button
               key={p.id}
@@ -233,8 +233,8 @@ export function FormulaEditor({
             </button>
           ))}
         </div>
-        <div className="db-formula-list" aria-label="Functions">
-          <div className="db-formula-list-title">Functions</div>
+        <div className="db-formula-list" aria-label="Funções">
+          <div className="db-formula-list-title">Funções</div>
           {L.FORMULA_FUNCTIONS.map((fn) => (
             <button
               key={fn.name}
@@ -257,7 +257,7 @@ export function FormulaEditor({
         </div>
       </div>
       <div className="db-formula-actions">
-        <span className="db-formula-hint">Ctrl+Enter to save · Esc to cancel</span>
+        <span className="db-formula-hint">Ctrl+Enter salva · Esc cancela</span>
         <Button
           variant="primary"
           onClick={() => {
@@ -265,7 +265,7 @@ export function FormulaEditor({
             onClose()
           }}
         >
-          Done
+          Pronto
         </Button>
       </div>
     </div>

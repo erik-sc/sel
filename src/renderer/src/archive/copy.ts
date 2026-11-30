@@ -87,8 +87,7 @@ export const ARCHIVE_KEYWORDS: readonly string[] = [
   'guardar'
 ]
 
-/** The language of the archive's words: the AI answer language when it is one of the two, else the system's. */
-export function archiveLocale(aiLanguage: unknown, systemLocale: string | undefined): ArchiveLocale {
-  if (aiLanguage === 'pt-BR' || aiLanguage === 'en') return aiLanguage
-  return typeof systemLocale === 'string' && /^pt\b/i.test(systemLocale) ? 'pt-BR' : 'en'
+/** sel speaks Brazilian Portuguese since 1.0.0, whatever the system's language; the arguments are kept for the callers. */
+export function archiveLocale(_aiLanguage: unknown, _systemLocale: string | undefined): ArchiveLocale {
+  return 'pt-BR'
 }

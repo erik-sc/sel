@@ -1,5 +1,5 @@
 // Settings → MCP: the remote connector (src/main/remote). The page opens with the one thing
-// most people want, "Claude on your phone": one switch that starts the server and opens the
+// most people want, "Claude no celular": one switch that starts the server and opens the
 // tunnel by itself, the address to give Claude, and who is connected. Everything about how it is
 // done (the address typed by hand, the port, Claude Code on other machines, the calls) is under
 // Advanced.
@@ -17,8 +17,8 @@ import { callTime, remoteLine, scopeWords, TOOL_LABELS } from './labels'
 import { Snippet } from './Snippet'
 
 const ON_OFF: { value: 'on' | 'off'; label: string }[] = [
-  { value: 'on', label: 'On' },
-  { value: 'off', label: 'Off' }
+  { value: 'on', label: 'Ligado' },
+  { value: 'off', label: 'Desligado' }
 ]
 
 const REFRESH_MS = 3000
@@ -65,9 +65,9 @@ export function PhoneSection({ remote }: { remote: Remote }): JSX.Element {
       .then(() => window.api.mcp.phone(on))
       .then((next) => {
         remote.set(next)
-        if (on && next.tunnelStatus.state === 'on') toast('On. Now add sel to Claude, below.', { kind: 'success' })
+        if (on && next.tunnelStatus.state === 'on') toast('Ligado. Agora adicione o sel ao Claude, abaixo.', { kind: 'success' })
       })
-      .catch((error) => notifyError('It could not be changed.', error))
+      .catch((error) => notifyError('Não foi possível mudar.', error))
       .finally(() => setBusy(false))
   }
 
@@ -76,9 +76,9 @@ export function PhoneSection({ remote }: { remote: Remote }): JSX.Element {
       .pairRemote()
       .then((next) => {
         remote.set(next)
-        toast('For the next 10 minutes, a new app can connect.', { kind: 'success' })
+        toast('Nos próximos 10 minutos, um app novo pode se conectar.', { kind: 'success' })
       })
-      .catch((error) => notifyError('It could not be opened.', error))
+      .catch((error) => notifyError('Não foi possível abrir.', error))
   }
 
   const revoke = (id: string): void => {
@@ -86,42 +86,42 @@ export function PhoneSection({ remote }: { remote: Remote }): JSX.Element {
       .revokeRemote(id)
       .then((next) => {
         remote.set(next)
-        toast('That connection was ended.', { kind: 'success' })
+        toast('Essa conexão foi encerrada.', { kind: 'success' })
       })
-      .catch((error) => notifyError('It could not be ended.', error))
+      .catch((error) => notifyError('Não foi possível encerrar.', error))
   }
 
   if (!status) return <section className="ap-group" />
   const line = phoneLine(status)
   const reachable = status.enabled && status.running && !!status.publicUrl && !line.error
   const open = (url: string): void =>
-    void window.api.app.openExternal(url).catch((error) => notifyError('The page could not be opened.', error))
+    void window.api.app.openExternal(url).catch((error) => notifyError('Não foi possível abrir a página.', error))
 
   return (
     <section className="ap-group">
       <div className="ap-group-head">
-        <h3 className="ap-group-title">Claude on your phone</h3>
+        <h3 className="ap-group-title">Claude no celular</h3>
       </div>
       <div className="ap-list">
         <div className="ap-row">
           <div className="ap-row-text">
-            <span className="ap-row-label">Use sel from Claude, anywhere</span>
+            <span className="ap-row-label">Usar o sel pelo Claude, de qualquer lugar</span>
             <span className={line.error ? 'ap-row-help is-error' : 'ap-row-help'} role="status">
-              {busy ? 'One moment…' : line.text}
+              {busy ? 'Um momento…' : line.text}
             </span>
           </div>
           <div className="ap-row-control">
-            {line.action === 'install' ? <Button onClick={() => open(TAILSCALE_DOWNLOAD)}>Get Tailscale</Button> : null}
+            {line.action === 'install' ? <Button onClick={() => open(TAILSCALE_DOWNLOAD)}>Baixar o Tailscale</Button> : null}
             {line.action === 'approve' && status.tunnelStatus.approveUrl ? (
-              <Button onClick={() => open(status.tunnelStatus.approveUrl as string)}>Allow in Tailscale</Button>
+              <Button onClick={() => open(status.tunnelStatus.approveUrl as string)}>Permitir no Tailscale</Button>
             ) : null}
             {line.action ? (
               <Button disabled={busy} onClick={() => turn(true)}>
-                Try again
+                Tentar de novo
               </Button>
             ) : null}
             <Segmented
-              label="Use sel from Claude, anywhere"
+              label="Usar o sel pelo Claude, de qualquer lugar"
               value={status.enabled ? 'on' : 'off'}
               options={ON_OFF}
               onChange={(value) => turn(value === 'on')}
@@ -132,27 +132,27 @@ export function PhoneSection({ remote }: { remote: Remote }): JSX.Element {
           <>
             <div className="ap-row is-stacked">
               <div className="ap-row-text">
-                <span className="ap-row-label">Add sel to Claude</span>
+                <span className="ap-row-label">Adicionar o sel ao Claude</span>
                 <span className="ap-row-help">
-                  In Claude: Settings → Connectors → Add custom connector, with this address. Claude then shows a code: enter it on GitHub
-                  to sign in.
+                  No Claude: Settings → Connectors → Add custom connector, com este endereço. O Claude mostra um código: digite-o no GitHub
+                  para entrar.
                 </span>
               </div>
               <div className="ap-row-control">
-                <Snippet text={status.mcpUrl} label="Copy address" />
+                <Snippet text={status.mcpUrl} label="Copiar o endereço" />
               </div>
             </div>
             <div className="ap-row">
               <div className="ap-row-text">
-                <span className="ap-row-label">Let a new app in</span>
+                <span className="ap-row-label">Deixar um app novo entrar</span>
                 <span className="ap-row-help">
                   {status.pairingUntil
-                    ? `Open until ${new Date(status.pairingUntil).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}: add sel to Claude now.`
-                    : 'Closed, so nobody else can connect. Open it for 10 minutes before you add sel to Claude.'}
+                    ? `Aberto até ${new Date(status.pairingUntil).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}: adicione o sel ao Claude agora.`
+                    : 'Fechado, então ninguém mais se conecta. Abra por 10 minutos antes de adicionar o sel ao Claude.'}
                 </span>
               </div>
               <div className="ap-row-control">
-                <Button onClick={pair}>{status.pairingUntil ? 'Open' : 'Allow for 10 minutes'}</Button>
+                <Button onClick={pair}>{status.pairingUntil ? 'Aberto' : 'Permitir por 10 minutos'}</Button>
               </div>
             </div>
           </>
@@ -164,11 +164,12 @@ export function PhoneSection({ remote }: { remote: Remote }): JSX.Element {
                 {grant.client} · {grant.redirectHost}
               </span>
               <span className="ap-row-help">
-                {grant.login} · {scopeWords(grant.scopes)} · {grant.lastUsedAt ? `last used ${callTime(grant.lastUsedAt)}` : 'not used yet'}
+                {grant.login} · {scopeWords(grant.scopes)} ·{' '}
+                {grant.lastUsedAt ? `usado por último ${callTime(grant.lastUsedAt)}` : 'ainda não usado'}
               </span>
             </div>
             <div className="ap-row-control">
-              <Button onClick={() => revoke(grant.id)}>End</Button>
+              <Button onClick={() => revoke(grant.id)}>Encerrar</Button>
             </div>
           </div>
         ))}
@@ -206,9 +207,9 @@ export function RemoteAdvanced({ remote }: { remote: Remote }): JSX.Element {
         remote.set(next)
         setDraft(draftOf(next))
         if (next.error) notifyError(next.error)
-        else toast('Saved.', { kind: 'success' })
+        else toast('Salvo.', { kind: 'success' })
       })
-      .catch((error) => notifyError('The settings could not be saved.', error))
+      .catch((error) => notifyError('Não foi possível salvar os ajustes.', error))
       .finally(() => setBusy(false))
   }
 
@@ -217,9 +218,9 @@ export function RemoteAdvanced({ remote }: { remote: Remote }): JSX.Element {
       .revokeRemote()
       .then((next) => {
         remote.set(next)
-        toast('Every connection was ended.', { kind: 'success' })
+        toast('Todas as conexões foram encerradas.', { kind: 'success' })
       })
-      .catch((error) => notifyError('It could not be ended.', error))
+      .catch((error) => notifyError('Não foi possível encerrar.', error))
   }
 
   if (!status || !draft) return <section className="ap-group" />
@@ -251,50 +252,52 @@ export function RemoteAdvanced({ remote }: { remote: Remote }): JSX.Element {
     <>
       <section className="ap-group">
         <div className="ap-group-head">
-          <h3 className="ap-group-title">Remote connector</h3>
+          <h3 className="ap-group-title">Conector remoto</h3>
         </div>
         <div className="ap-list">
           <div className="ap-row">
             <div className="ap-row-text">
-              <span className="ap-row-label">State</span>
+              <span className="ap-row-label">Estado</span>
               <span className={line.error ? 'ap-row-help is-error' : 'ap-row-help'}>{line.text}</span>
             </div>
           </div>
           {field(
             'publicUrl',
-            'Public address',
+            'Endereço público',
             status.tunnel === 'tailscale'
-              ? 'Kept by sel, from Tailscale. Type another only to use a tunnel of your own (Cloudflare Tunnel, for one): sel then stops keeping its own.'
-              : 'The https address your own tunnel gives this computer.',
+              ? 'Mantido pelo sel, a partir do Tailscale. Digite outro só para usar um túnel seu (o Cloudflare Tunnel, por exemplo): aí o sel deixa de manter o dele.'
+              : 'O endereço https que o seu túnel dá a este computador.',
             { placeholder: 'https://my-pc.tail1234.ts.net', maxLength: 300 }
           )}
-          {field('port', 'Local port', 'Where sel listens, on this computer only.', { inputMode: 'numeric', maxLength: 5 })}
+          {field('port', 'Porta local', 'Onde o sel escuta, só neste computador.', { inputMode: 'numeric', maxLength: 5 })}
           {status.owner ? (
             <div className="ap-row">
               <div className="ap-row-text">
-                <span className="ap-row-label">Signed in as</span>
-                <span className="ap-row-help">GitHub account {status.owner}: the only one let in. To change it, end every connection.</span>
+                <span className="ap-row-label">Conectado como</span>
+                <span className="ap-row-help">
+                  Conta do GitHub {status.owner}: a única que entra. Para trocar, encerre todas as conexões.
+                </span>
               </div>
               <div className="ap-row-control">
                 <Button disabled={!status.grants.length} onClick={revokeAll}>
-                  End every connection
+                  Encerrar todas as conexões
                 </Button>
               </div>
             </div>
           ) : null}
           <div className="ap-row is-stacked">
             <div className="ap-row-text">
-              <span className="ap-row-label">Claude Code on any machine</span>
-              <span className="ap-row-help">Run this, then /mcp in Claude Code to sign in.</span>
+              <span className="ap-row-label">Claude Code em qualquer máquina</span>
+              <span className="ap-row-help">Rode isto e depois /mcp no Claude Code para entrar.</span>
             </div>
             <div className="ap-row-control">
-              <Snippet text={status.claudeCode} label="Copy command" />
+              <Snippet text={status.claudeCode} label="Copiar o comando" />
             </div>
           </div>
         </div>
         <div className="mcp-actions">
           <Button disabled={busy} onClick={save}>
-            {busy ? 'Saving…' : 'Save'}
+            {busy ? 'Salvando…' : 'Salvar'}
           </Button>
         </div>
       </section>
@@ -302,7 +305,7 @@ export function RemoteAdvanced({ remote }: { remote: Remote }): JSX.Element {
       {status.calls.length ? (
         <section className="ap-group">
           <div className="ap-group-head">
-            <h3 className="ap-group-title">Recent calls from outside</h3>
+            <h3 className="ap-group-title">Chamadas recentes de fora</h3>
           </div>
           <div className="ap-list">
             {status.calls.map((call, index) => (
@@ -312,7 +315,7 @@ export function RemoteAdvanced({ remote }: { remote: Remote }): JSX.Element {
                 </div>
                 <div className="ap-row-control">
                   <span className={call.ok ? 'mcp-call-time' : 'mcp-call-time is-error'}>
-                    {call.ok ? '' : 'Failed · '}
+                    {call.ok ? '' : 'Falhou · '}
                     {callTime(call.at)}
                   </span>
                 </div>

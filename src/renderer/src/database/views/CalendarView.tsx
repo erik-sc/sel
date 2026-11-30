@@ -43,7 +43,7 @@ export function CalendarView(p: ViewProps): JSX.Element {
   if (!dateProp) {
     return (
       <div className="db-empty-state">
-        <p>A calendar places rows by a date property.</p>
+        <p>Um calendário põe as linhas por uma propriedade de data.</p>
         <button
           type="button"
           className="ui-button"
@@ -147,13 +147,13 @@ export function CalendarView(p: ViewProps): JSX.Element {
           </span>
         )}
         <span className="db-spacer" />
-        <button type="button" className="db-mini-button" aria-label="Previous month" onClick={() => shift(-1)}>
+        <button type="button" className="db-mini-button" aria-label="Mês anterior" onClick={() => shift(-1)}>
           <ChevronLeft size={14} />
         </button>
         <button type="button" className="db-mini-button is-text" onClick={() => setCursor(L.monthOf(L.todayISO()))}>
-          Today
+          Hoje
         </button>
-        <button type="button" className="db-mini-button" aria-label="Next month" onClick={() => shift(1)}>
+        <button type="button" className="db-mini-button" aria-label="Próximo mês" onClick={() => shift(1)}>
           <ChevronRight size={14} />
         </button>
       </div>

@@ -86,7 +86,7 @@ export const TableRow = memo(function TableRow(p: TableRowProps): JSX.Element {
         <input
           type="checkbox"
           className="db-row-check"
-          aria-label="Select row"
+          aria-label="Selecionar a linha"
           checked={p.selected}
           onChange={() => undefined}
           onClick={(event) => p.onToggleSelect(row.id, event.shiftKey)}
@@ -125,7 +125,7 @@ export const TableRow = memo(function TableRow(p: TableRowProps): JSX.Element {
               <button
                 type="button"
                 className="db-open-button"
-                title="Open page (Ctrl+click: new tab)"
+                title="Abrir a nota (Ctrl+clique: nova aba)"
                 onMouseDown={(event) => event.stopPropagation()}
                 onClick={(event) => {
                   event.stopPropagation()
@@ -138,7 +138,7 @@ export const TableRow = memo(function TableRow(p: TableRowProps): JSX.Element {
                   p.onOpen(row.id, { button: 1 })
                 }}
               >
-                Open
+                Abrir
               </button>
             )}
           </div>

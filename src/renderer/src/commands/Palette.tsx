@@ -17,7 +17,7 @@ export function preloadPalette(): void {
 export function CommandPalette() {
   const open = usePalette((state) => state.open)
   return (
-    <Modal open={open} onClose={closePalette} label="Command palette" align="top" className="quickfind palette">
+    <Modal open={open} onClose={closePalette} label="Paleta de comandos" align="top" className="quickfind palette">
       <Suspense fallback={<div className="quickfind-input" aria-busy="true" />}>
         <PaletteBody />
       </Suspense>

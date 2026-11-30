@@ -66,7 +66,7 @@ export function RowProperties(props: {
                 row={page}
                 prop={prop}
                 editing={editingId === prop.id}
-                placeholder="Empty"
+                placeholder="Vazio"
                 onStartEdit={() => setEditingId(prop.id)}
                 onStopEdit={(move) => {
                   if (!move) {

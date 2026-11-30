@@ -12,8 +12,8 @@ import { Snippet } from './Snippet'
 import './mcp.css'
 
 const ON_OFF: { value: 'on' | 'off'; label: string }[] = [
-  { value: 'on', label: 'On' },
-  { value: 'off', label: 'Off' }
+  { value: 'on', label: 'Ligado' },
+  { value: 'off', label: 'Desligado' }
 ]
 
 /** How often the section asks again while it is open: the list of calls moves while apps work. */
@@ -43,7 +43,7 @@ export function McpSection(): JSX.Element {
       .then(() => window.setTimeout(refresh, 300))
       .catch((error) => {
         refresh()
-        notifyError('The setting could not be saved.', error)
+        notifyError('Não foi possível salvar o ajuste.', error)
       })
   }
 
@@ -53,9 +53,9 @@ export function McpSection(): JSX.Element {
       .rotateToken()
       .then((next) => {
         setStatus(next)
-        toast('New token made. The old one no longer works.', { kind: 'success' })
+        toast('Token novo criado. O antigo não funciona mais.', { kind: 'success' })
       })
-      .catch((error) => notifyError('A new token could not be made.', error))
+      .catch((error) => notifyError('Não foi possível criar um token novo.', error))
       .finally(() => setBusy(false))
   }
 
@@ -73,20 +73,20 @@ export function McpSection(): JSX.Element {
 
         <section className="ap-group">
           <div className="ap-group-head">
-            <h3 className="ap-group-title">Apps on this computer</h3>
+            <h3 className="ap-group-title">Apps neste computador</h3>
           </div>
           <div className="ap-list">
             <div className="ap-row">
               <div className="ap-row-text">
-                <span className="ap-row-label">Connect other apps (MCP)</span>
+                <span className="ap-row-label">Conectar outros apps (MCP)</span>
                 <span className="ap-row-help">
-                  Lets Claude Desktop, Claude Code and other MCP apps on this computer read and change your pages, databases and tasks. What
-                  they delete goes to the trash, never for good, and a page's history keeps what it said before. sel must be open.
+                  Deixa o Claude Desktop, o Claude Code e outros apps MCP deste computador lerem e mudarem suas notas, bancos de dados e
+                  tarefas. O que eles apagam vai para a lixeira, nunca para sempre. O sel precisa estar aberto.
                 </span>
               </div>
               <div className="ap-row-control">
                 <Segmented
-                  label="Connect other apps"
+                  label="Conectar outros apps"
                   value={enabled ? 'on' : 'off'}
                   options={ON_OFF}
                   onChange={(value) => setEnabled(value === 'on')}
@@ -95,21 +95,21 @@ export function McpSection(): JSX.Element {
             </div>
             <div className="ap-row">
               <div className="ap-row-text">
-                <span className="ap-row-label">Keep running in the notification area</span>
+                <span className="ap-row-label">Continuar rodando na área de notificação</span>
                 <span className="ap-row-help">
-                  sel stays running when its windows close and starts with the computer, so Claude on your phone can reach it.
+                  O sel continua rodando quando as janelas fecham e abre junto com o computador, para que o Claude no celular o alcance.
                 </span>
               </div>
               <div className="ap-row-control">
                 <Segmented
-                  label="Keep running in the notification area"
+                  label="Continuar rodando na área de notificação"
                   value={remote.status?.staysRunning ? 'on' : 'off'}
                   options={ON_OFF}
                   onChange={(value) =>
                     void window.api.app
                       .setSetting(MCP_STAY_KEY, value === 'on')
                       .then(() => remote.refresh())
-                      .catch((error: unknown) => notifyError('It could not be changed.', error))
+                      .catch((error: unknown) => notifyError('Não foi possível mudar.', error))
                   }
                 />
               </div>
@@ -121,56 +121,58 @@ export function McpSection(): JSX.Element {
               </div>
               <div className="ap-row-control">
                 <Button disabled={busy || !status} onClick={rotate}>
-                  {busy ? 'Making…' : 'Generate new token'}
+                  {busy ? 'Criando…' : 'Gerar token novo'}
                 </Button>
               </div>
             </div>
           </div>
           <p className="ap-note">
-            Apps set up as below read the token from sel’s folder by themselves, so they keep working after a new one. A new token shuts out
-            every copy of the old one.
-            {status && !status.persistent ? ' This computer cannot keep the token sealed, so sel makes a new one each time it starts.' : ''}
+            Os apps configurados como abaixo leem o token da pasta do sel sozinhos, então continuam funcionando depois de um novo. Um token
+            novo barra todas as cópias do antigo.
+            {status && !status.persistent
+              ? ' Este computador não consegue guardar o token lacrado, então o sel faz um novo a cada vez que abre.'
+              : ''}
           </p>
         </section>
 
         {status ? (
           <section className="ap-group">
             <div className="ap-group-head">
-              <h3 className="ap-group-title">Set up</h3>
+              <h3 className="ap-group-title">Configurar</h3>
             </div>
             <div className="ap-list">
               <div className="ap-row is-stacked">
                 <div className="ap-row-text">
                   <span className="ap-row-label">Claude Code</span>
-                  <span className="ap-row-help">Run this once in a terminal.</span>
+                  <span className="ap-row-help">Rode isto uma vez num terminal.</span>
                 </div>
                 <div className="ap-row-control">
-                  <Snippet text={status.claudeCode} label="Copy command" />
+                  <Snippet text={status.claudeCode} label="Copiar o comando" />
                 </div>
               </div>
               <div className="ap-row is-stacked">
                 <div className="ap-row-text">
                   <span className="ap-row-label">Claude Desktop</span>
                   <span className="ap-row-help">
-                    Add this to claude_desktop_config.json (Claude Desktop → Settings → Developer → Edit Config), then restart Claude
+                    Ponha isto no claude_desktop_config.json (Claude Desktop → Settings → Developer → Edit Config) e reinicie o Claude
                     Desktop.
                   </span>
                 </div>
                 <div className="ap-row-control">
-                  <Snippet text={status.claudeDesktop} label="Copy configuration" block />
+                  <Snippet text={status.claudeDesktop} label="Copiar a configuração" block />
                 </div>
               </div>
             </div>
             <p className="ap-note">
-              Both start sel’s own program as Node, with the paths of this installation: nothing else is installed, and nothing goes on the
-              network.
+              Os dois abrem o programa do próprio sel como Node, com os caminhos desta instalação: nada mais é instalado e nada vai para a
+              rede.
             </p>
           </section>
         ) : null}
 
         <section className="ap-group">
           <div className="ap-group-head">
-            <h3 className="ap-group-title">Recent calls</h3>
+            <h3 className="ap-group-title">Chamadas recentes</h3>
           </div>
           <div className="ap-list">
             {status?.calls.length ? (
@@ -181,7 +183,7 @@ export function McpSection(): JSX.Element {
                   </div>
                   <div className="ap-row-control">
                     <span className={call.ok ? 'mcp-call-time' : 'mcp-call-time is-error'}>
-                      {call.ok ? '' : 'Failed · '}
+                      {call.ok ? '' : 'Falhou · '}
                       {callTime(call.at)}
                     </span>
                   </div>
@@ -190,12 +192,12 @@ export function McpSection(): JSX.Element {
             ) : (
               <div className="ap-row">
                 <div className="ap-row-text">
-                  <span className="ap-row-help">No app has asked anything since sel started.</span>
+                  <span className="ap-row-help">Nenhum app pediu nada desde que o sel abriu.</span>
                 </div>
               </div>
             )}
           </div>
-          <p className="ap-note">Only which tool and when. What the apps ask and what they get is not kept.</p>
+          <p className="ap-note">Só qual ferramenta e quando. O que os apps pedem e recebem não fica guardado.</p>
         </section>
       </Advanced>
     </div>

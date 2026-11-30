@@ -6,7 +6,7 @@ import { dismissToast, useToasts } from './toast'
 export function Toaster() {
   const toasts = useToasts((state) => state.toasts)
   return createPortal(
-    <div className="ui-toasts" role="region" aria-label="Notifications">
+    <div className="ui-toasts" role="region" aria-label="Notificações">
       {toasts.map((item) => (
         <div key={item.id} className={`ui-toast glass-thick is-${item.kind}`} role={item.kind === 'error' ? 'alert' : 'status'}>
           <span className="ui-toast-message">{item.message}</span>
@@ -40,7 +40,7 @@ export function Toaster() {
               ))}
             </div>
           )}
-          <button type="button" className="ui-toast-close" aria-label="Dismiss notification" onClick={() => dismissToast(item.id)}>
+          <button type="button" className="ui-toast-close" aria-label="Dispensar notificação" onClick={() => dismissToast(item.id)}>
             <Close size={12} />
           </button>
         </div>

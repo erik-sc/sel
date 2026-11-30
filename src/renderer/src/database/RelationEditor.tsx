@@ -55,7 +55,7 @@ export function RelationChip({ row, onRemove }: { row: Block; onRemove?: () => v
         <button
           type="button"
           className="db-tag-remove"
-          aria-label={`Unlink ${title}`}
+          aria-label={`Desvincular ${title}`}
           onMouseDown={(event) => event.preventDefault()}
           onClick={(event) => {
             event.stopPropagation()
@@ -129,7 +129,7 @@ export function RelationEditor({ row, prop, onClose }: { row: Block; prop: Prope
   if (!config) {
     return (
       <div className="db-select-editor">
-        <div className="db-panel-empty">Choose the database this relation links to in its property menu.</div>
+        <div className="db-panel-empty">Escolha no menu da propriedade o banco de dados a que esta relação liga.</div>
       </div>
     )
   }
@@ -175,8 +175,8 @@ export function RelationEditor({ row, prop, onClose }: { row: Block; prop: Prope
           ref={inputRef}
           value={query}
           maxLength={L.MAX_NAME_LENGTH}
-          placeholder={linked.length ? '' : `Search ${targetTitle}…`}
-          aria-label={`Search ${targetTitle}`}
+          placeholder={linked.length ? '' : `Buscar em ${targetTitle}…`}
+          aria-label={`Buscar em ${targetTitle}`}
           onChange={(event) => {
             setQuery(event.target.value)
             setActive(0)
@@ -205,9 +205,9 @@ export function RelationEditor({ row, prop, onClose }: { row: Block; prop: Prope
         />
       </div>
       <div className="db-menu-heading">
-        {candidates.length ? `Link to a page of ${targetTitle}` : `${targetTitle} has no pages yet: type a title to add one`}
+        {candidates.length ? `Ligar a uma nota de ${targetTitle}` : `${targetTitle} ainda não tem notas: digite um título para criar uma`}
       </div>
-      <div className="db-select-list" ref={listRef} role="listbox" aria-label={`Pages of ${targetTitle}`}>
+      <div className="db-select-list" ref={listRef} role="listbox" aria-label={`Notas de ${targetTitle}`}>
         {matches.map((b, index) => (
           <div
             key={b.id}
@@ -234,11 +234,11 @@ export function RelationEditor({ row, prop, onClose }: { row: Block; prop: Prope
             onClick={create}
           >
             <Plus size={14} />
-            <span className="db-select-create">New page</span>
+            <span className="db-select-create">Nova nota</span>
             <span className="db-relation-option">{query.trim()}</span>
           </div>
         )}
-        {!matches.length && !canCreate && needle !== '' && <div className="db-panel-empty">No pages match your search</div>}
+        {!matches.length && !canCreate && needle !== '' && <div className="db-panel-empty">Nenhuma nota encontrada</div>}
       </div>
     </div>
   )

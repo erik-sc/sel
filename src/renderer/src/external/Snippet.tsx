@@ -12,7 +12,7 @@ export function Snippet({ text, label, block = false }: { text: string; label: s
     <div className={block ? 'mcp-snippet is-block' : 'mcp-snippet'}>
       {block ? <pre>{text}</pre> : <code>{text}</code>}
       <IconButton
-        label={copied ? 'Copied' : label}
+        label={copied ? 'Copiado' : label}
         size="small"
         onClick={() => {
           navigator.clipboard.writeText(text).then(
@@ -20,7 +20,7 @@ export function Snippet({ text, label, block = false }: { text: string; label: s
               setCopied(true)
               window.setTimeout(() => setCopied(false), 1600)
             },
-            (error: unknown) => notifyError('Could not copy.', error)
+            (error: unknown) => notifyError('Não foi possível copiar.', error)
           )
         }}
       >

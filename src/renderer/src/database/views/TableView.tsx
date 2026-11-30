@@ -557,7 +557,7 @@ export function TableView(p: ViewProps): JSX.Element {
           >
             <Trash size={14} /> Delete
           </button>
-          <button type="button" className="db-mini-button" aria-label="Clear selection" onClick={() => setSelected(NO_SELECTION)}>
+          <button type="button" className="db-mini-button" aria-label="Limpar a seleção" onClick={() => setSelected(NO_SELECTION)}>
             <Close size={12} />
           </button>
         </div>
@@ -586,13 +586,13 @@ export function TableView(p: ViewProps): JSX.Element {
               className={selected.size ? 'db-gutter is-visible' : 'db-gutter'}
               role="columnheader"
               aria-colindex={1}
-              aria-label="Selection"
+              aria-label="Seleção"
             >
               <span className="db-drag-handle is-placeholder" />
               <input
                 type="checkbox"
                 className="db-row-check"
-                aria-label="Select all rows"
+                aria-label="Selecionar todas as linhas"
                 checked={allSelected}
                 onChange={() => setSelected(allSelected ? NO_SELECTION : new Set(rows.map((r) => r.id)))}
               />
@@ -757,7 +757,7 @@ export function TableView(p: ViewProps): JSX.Element {
             {range.end < rows.length && <div style={{ height: (rows.length - range.end) * rowHeight }} />}
             {rows.length === 0 && (
               <div className="db-empty-row" role="row">
-                <span role="gridcell">No rows{view.filters.length ? ' match the filters' : ''}</span>
+                <span role="gridcell">{view.filters.length ? 'Nenhuma linha atende aos filtros' : 'Nenhuma linha'}</span>
               </div>
             )}
           </div>

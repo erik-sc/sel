@@ -116,7 +116,7 @@ function RenameInput({ id, initial }: { id: string; initial: string }) {
   const finish = (commit: boolean): void => {
     if (done.current) return
     done.current = true
-    if (commit && ref.current) void renamePage(id, ref.current.value.trim()).catch(reportError('rename the page'))
+    if (commit && ref.current) void renamePage(id, ref.current.value.trim()).catch(reportError('renomear a nota'))
     setRenaming(null)
   }
 
@@ -125,8 +125,8 @@ function RenameInput({ id, initial }: { id: string; initial: string }) {
       ref={ref}
       className="tree-rename"
       defaultValue={initial}
-      placeholder="Untitled"
-      aria-label="Page title"
+      placeholder="Sem título"
+      aria-label="Título da nota"
       onClick={(event) => event.stopPropagation()}
       onBlur={() => finish(true)}
       onKeyDown={(event) => {
@@ -195,7 +195,7 @@ export const PageRow = memo(function PageRow({ id, depth, flat }: PageRowProps) 
   // The notes inside are read even while closed: the disclosure shows only on a note that has some.
   useEffect(() => {
     if (expandable && childIds === undefined) {
-      loadTreeChildren(id).catch(expanded ? reportError('load the pages inside') : () => undefined)
+      loadTreeChildren(id).catch(expanded ? reportError('carregar as subpáginas') : () => undefined)
     }
   }, [expanded, expandable, childIds, id])
 
@@ -255,10 +255,10 @@ export const PageRow = memo(function PageRow({ id, depth, flat }: PageRowProps) 
         const message =
           target.position === 'inside' ? `Agora é subpágina de ${plainText(getBlock(id)?.props.title) || 'Sem título'}` : 'Nota movida'
         toast(message, {
-          action: { label: 'Desfazer', run: () => void movePageBack(dragId, from).catch(reportError('move the page')) }
+          action: { label: 'Desfazer', run: () => void movePageBack(dragId, from).catch(reportError('mover a nota')) }
         })
       })
-      .catch(reportError('move the page'))
+      .catch(reportError('mover a nota'))
   }
 
   /** Alt+Shift+arrows: up or down among its siblings, inside the page above, or out of its parent. */
@@ -297,7 +297,7 @@ export const PageRow = memo(function PageRow({ id, depth, flat }: PageRowProps) 
       setMenuAnchor(keyboardAnchor(row))
     } else if (event.altKey && event.shiftKey && !event.ctrlKey && !event.metaKey && event.key.startsWith('Arrow')) {
       event.preventDefault()
-      if (!flat) void movePage(event.key).catch(reportError('move the page'))
+      if (!flat) void movePage(event.key).catch(reportError('mover a nota'))
     } else if (event.altKey || event.ctrlKey || event.metaKey) {
       if (event.key === 'Enter' && !event.altKey) {
         event.preventDefault()
@@ -395,7 +395,7 @@ export const PageRow = memo(function PageRow({ id, depth, flat }: PageRowProps) 
           <PageIcon block={block} />
         </span>
         {renaming ? (
-          <RenameInput id={id} initial={ownTitle === 'Untitled' ? '' : ownTitle} />
+          <RenameInput id={id} initial={ownTitle === 'Sem título' ? '' : ownTitle} />
         ) : (
           <span className="tree-text">
             <span className="tree-title">{title}</span>
@@ -409,7 +409,7 @@ export const PageRow = memo(function PageRow({ id, depth, flat }: PageRowProps) 
             <IconButton
               ref={moreRef}
               size="small"
-              label="Rename, duplicate, delete…"
+              label="Renomear, duplicar, apagar…"
               // The row's menu is the Menu key (or Shift+F10) from the keyboard: one Tab stop per tree.
               tabIndex={-1}
               aria-haspopup="menu"
@@ -421,9 +421,9 @@ export const PageRow = memo(function PageRow({ id, depth, flat }: PageRowProps) 
             {block.type === 'page' && (
               <IconButton
                 size="small"
-                label="Add a page inside"
+                label="Adicionar uma subpágina"
                 tabIndex={-1}
-                onClick={() => void createPage(id).catch(reportError('create the page'))}
+                onClick={() => void createPage(id).catch(reportError('criar a nota'))}
               >
                 <Plus />
               </IconButton>
@@ -507,7 +507,7 @@ export function PageTree() {
         setDragId(null)
         setDrop(null)
         playSound('drop')
-        void movePageToRoot(id).catch(reportError('move the page'))
+        void movePageToRoot(id).catch(reportError('mover a nota'))
       }}
     >
       {(rootIds ?? []).map((id) => (

@@ -165,7 +165,7 @@ function groupTasks(
       const matching = due ? open.filter((task) => L.matchesFilter(task.row, due, BY_TODAY)).sort(byDue) : []
       const overdue = matching.filter((task) => (L.dayKey(task.due) ?? today) < today)
       const groups: { id: string; title: string | null; items: TaskItem[] }[] = []
-      if (overdue.length) groups.push({ id: 'overdue', title: 'Overdue', items: overdue })
+      if (overdue.length) groups.push({ id: 'overdue', title: 'Atrasadas', items: overdue })
       groups.push({
         id: today,
         title: overdue.length ? dayTitle(today, today) : null,
@@ -218,7 +218,7 @@ export function listCounts(tasks: readonly TaskItem[], schema: L.Schema): Map<st
   return counts
 }
 
-const ENGLISH_DAYS: DayWords = { today: 'Today', tomorrow: 'Tomorrow', yesterday: 'Yesterday' }
+const PORTUGUESE_DAYS: DayWords = { today: 'Hoje', tomorrow: 'Amanhã', yesterday: 'Ontem', locale: 'pt-BR' }
 
 function weekday(day: string, style: 'long' | 'short', locale?: string): string {
   const [year, month, date] = day.split('-').map(Number)
@@ -230,7 +230,7 @@ function weekday(day: string, style: 'long' | 'short', locale?: string): string 
 }
 
 /** A day the way the lists name it: "Today", "Tomorrow", "Yesterday", a weekday this week, or the date. */
-export function relativeDay(day: string, today: string, words: DayWords = ENGLISH_DAYS): string {
+export function relativeDay(day: string, today: string, words: DayWords = PORTUGUESE_DAYS): string {
   const diff = L.diffDays(today, day)
   if (diff === 0) return words.today
   if (diff === 1) return words.tomorrow
@@ -242,8 +242,8 @@ export function relativeDay(day: string, today: string, words: DayWords = ENGLIS
 /** The heading of a day in the Upcoming list: "Tomorrow · Oct 16, 2026". */
 function dayTitle(day: string, today: string): string {
   const relative = relativeDay(day, today)
-  const date = L.formatDay(day)
-  return relative === date ? `${weekday(day, 'short')} · ${date}` : `${relative} · ${date}`
+  const date = L.formatDay(day, { locale: 'pt-BR' })
+  return relative === date ? `${weekday(day, 'short', 'pt-BR')} · ${date}` : `${relative} · ${date}`
 }
 
 /**

@@ -148,10 +148,10 @@ export const TopBar = memo(function TopBar() {
         {copy.back}
       </button>
       <div className="topbar-nav">
-        <IconButton label="Back" disabled={!canGoBack(tab)} onClick={goBack}>
+        <IconButton label="Voltar" disabled={!canGoBack(tab)} onClick={goBack}>
           <ChevronLeft />
         </IconButton>
-        <IconButton label="Forward" disabled={!canGoForward(tab)} onClick={goForward}>
+        <IconButton label="Avançar" disabled={!canGoForward(tab)} onClick={goForward}>
           <ChevronRight />
         </IconButton>
       </div>
@@ -161,15 +161,15 @@ export const TopBar = memo(function TopBar() {
       {pageId && isPage && block && (
         <div className="topbar-actions">
           <IconButton
-            label={block.props.favorite ? 'Remove from Favorites' : 'Add to Favorites'}
+            label={block.props.favorite ? 'Tirar dos favoritos' : 'Adicionar aos favoritos'}
             className={block.props.favorite ? 'is-favorite' : undefined}
-            onClick={() => void toggleFavorite(pageId).catch(reportError('update Favorites'))}
+            onClick={() => void toggleFavorite(pageId).catch(reportError('atualizar os favoritos'))}
           >
             {block.props.favorite ? <StarFilled /> : <Star />}
           </IconButton>
           <IconButton
             ref={moreRef}
-            label="More"
+            label="Mais"
             active={menuOpen}
             aria-haspopup="menu"
             aria-expanded={menuOpen}

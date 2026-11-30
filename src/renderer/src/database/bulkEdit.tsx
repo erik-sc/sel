@@ -11,7 +11,7 @@ function Swatch({ option }: { option: SelectOption }): JSX.Element {
 }
 
 function valueItems(prop: PropertySchema, apply: (change: L.BulkChange) => void): MenuItem[] {
-  const clear: MenuItem = { id: 'clear', label: 'Clear', onSelect: () => apply({ kind: 'clear' }) }
+  const clear: MenuItem = { id: 'clear', label: 'Limpar', onSelect: () => apply({ kind: 'clear' }) }
   const options = L.optionsOf(prop)
   switch (prop.type) {
     case 'select':
@@ -27,14 +27,14 @@ function valueItems(prop: PropertySchema, apply: (change: L.BulkChange) => void)
       ]
     case 'multi_select':
       return [
-        ...(options.length ? [{ header: 'Add' }] : []),
+        ...(options.length ? [{ header: 'Adicionar' }] : []),
         ...options.map<MenuItem>((option) => ({
           id: `add-${option.id}`,
           label: option.name,
           icon: <Swatch option={option} />,
           onSelect: () => apply({ kind: 'add', optionId: option.id })
         })),
-        ...(options.length ? [{ header: 'Remove' }] : []),
+        ...(options.length ? [{ header: 'Remover' }] : []),
         ...options.map<MenuItem>((option) => ({
           id: `remove-${option.id}`,
           label: option.name,
@@ -42,20 +42,20 @@ function valueItems(prop: PropertySchema, apply: (change: L.BulkChange) => void)
           onSelect: () => apply({ kind: 'remove', optionId: option.id })
         })),
         ...(options.length ? [{ separator: true as const }] : []),
-        { ...clear, label: 'Remove all' }
+        { ...clear, label: 'Remover todas' }
       ]
     case 'checkbox':
       return [
-        { id: 'check', label: 'Checked', onSelect: () => apply({ kind: 'set', value: true }) },
-        { id: 'uncheck', label: 'Unchecked', onSelect: () => apply({ kind: 'set', value: false }) }
+        { id: 'check', label: 'Marcada', onSelect: () => apply({ kind: 'set', value: true }) },
+        { id: 'uncheck', label: 'Desmarcada', onSelect: () => apply({ kind: 'set', value: false }) }
       ]
     case 'date': {
       // Moving a date keeps its time of day and the length of a range.
       const today = L.todayISO()
       return [
-        { id: 'today', label: 'Today', onSelect: () => apply({ kind: 'day', day: today }) },
-        { id: 'tomorrow', label: 'Tomorrow', onSelect: () => apply({ kind: 'day', day: L.addDays(today, 1) }) },
-        { id: 'next-week', label: 'In a week', onSelect: () => apply({ kind: 'day', day: L.addDays(today, 7) }) },
+        { id: 'today', label: 'Hoje', onSelect: () => apply({ kind: 'day', day: today }) },
+        { id: 'tomorrow', label: 'Amanhã', onSelect: () => apply({ kind: 'day', day: L.addDays(today, 1) }) },
+        { id: 'next-week', label: 'Daqui a uma semana', onSelect: () => apply({ kind: 'day', day: L.addDays(today, 7) }) },
         { separator: true },
         clear
       ]
@@ -68,9 +68,9 @@ function valueItems(prop: PropertySchema, apply: (change: L.BulkChange) => void)
 /** One entry per property a bulk edit can change, each opening the values it can be given. */
 export function bulkEditItems(schema: L.Schema, rowIds: () => string[]): MenuItem[] {
   const props = L.orderedProperties(schema).filter(L.isBulkEditable)
-  if (!props.length) return [{ id: 'none', label: 'No property to edit', disabled: true }]
+  if (!props.length) return [{ id: 'none', label: 'Nenhuma propriedade para editar', disabled: true }]
   return [
-    { header: 'Set for the selected rows' },
+    { header: 'Definir nas linhas selecionadas' },
     ...props.map<MenuItem>((prop) => ({
       id: prop.id,
       label: prop.name,

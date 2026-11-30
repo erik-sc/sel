@@ -106,8 +106,8 @@ export function LinkPanel({ value, invalid, hasLink, pageId, onChange, onApply, 
         <input
           autoFocus
           value={value}
-          placeholder="Paste a link or find a page"
-          aria-label="Link URL or page"
+          placeholder="Cole um link ou busque uma nota"
+          aria-label="Endereço do link ou nota"
           aria-invalid={invalid}
           role="combobox"
           aria-expanded={shown.length > 0}
@@ -120,11 +120,11 @@ export function LinkPanel({ value, invalid, hasLink, pageId, onChange, onApply, 
           onKeyDown={onKeyDown}
         />
         <button type="submit" className="pe-tb-btn pe-tb-wide">
-          Apply
+          Aplicar
         </button>
         {hasLink && (
           <button type="button" className="pe-tb-btn pe-tb-wide" onClick={() => onApply(null)}>
-            Remove
+            Remover
           </button>
         )}
       </div>
@@ -134,7 +134,7 @@ export function LinkPanel({ value, invalid, hasLink, pageId, onChange, onApply, 
           <span>{linkedTitle}</span>
         </div>
       )}
-      <div className="pe-tb-pages" id={listId} role="listbox" aria-label="Pages" hidden={!shown.length}>
+      <div className="pe-tb-pages" id={listId} role="listbox" aria-label="Notas" hidden={!shown.length}>
         {shown.map((page, index) => (
           <button
             key={page.pageId}

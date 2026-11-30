@@ -416,7 +416,9 @@ function persistNow(): void {
   clearTimeout(persistTimer)
   persistTimer = null
   const { tabs, activeId } = useTabs.getState()
-  window.api.app.setSetting(SETTING_KEY, { tabs, activeId }).catch((error) => notifyError('Your open tabs could not be saved.', error))
+  window.api.app
+    .setSetting(SETTING_KEY, { tabs, activeId })
+    .catch((error) => notifyError('Não foi possível salvar as abas abertas.', error))
 }
 
 function schedulePersist(): void {

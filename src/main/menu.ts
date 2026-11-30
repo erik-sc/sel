@@ -81,12 +81,12 @@ export function buildMenu(commands: readonly CommandSpec[] = COMMANDS): void {
       submenu: submenu(
         'app',
         [
-          { order: 100, item: { role: 'about' } },
-          { order: 300, item: { role: 'services' } },
-          { order: 400, item: { role: 'hide' } },
-          { order: 410, item: { role: 'hideOthers' } },
-          { order: 420, item: { role: 'unhide' } },
-          { order: 500, item: { role: 'quit' } }
+          { order: 100, item: { role: 'about', label: 'Sobre o sel' } },
+          { order: 300, item: { role: 'services', label: 'Serviços' } },
+          { order: 400, item: { role: 'hide', label: 'Ocultar o sel' } },
+          { order: 410, item: { role: 'hideOthers', label: 'Ocultar outros' } },
+          { order: 420, item: { role: 'unhide', label: 'Mostrar tudo' } },
+          { order: 500, item: { role: 'quit', label: 'Sair do sel' } }
         ],
         commands
       )
@@ -94,53 +94,62 @@ export function buildMenu(commands: readonly CommandSpec[] = COMMANDS): void {
   }
   template.push(
     {
-      label: 'File',
+      label: 'Arquivo',
       submenu: submenu(
         'file',
-        isMac ? [{ order: 310, item: { role: 'close', accelerator: 'Cmd+Shift+W' } }] : [{ order: 500, item: { role: 'quit' } }],
+        isMac
+          ? [{ order: 310, item: { role: 'close', label: 'Fechar janela', accelerator: 'Cmd+Shift+W' } }]
+          : [{ order: 500, item: { role: 'quit', label: 'Sair' } }],
         commands
       )
     },
     {
-      label: 'Edit',
+      label: 'Editar',
       submenu: submenu(
         'edit',
         [
-          { order: 100, item: { role: 'undo' } },
-          { order: 110, item: { role: 'redo' } },
-          { order: 200, item: { role: 'cut' } },
-          { order: 210, item: { role: 'copy' } },
-          { order: 220, item: { role: 'paste' } },
-          { order: 230, item: { role: 'pasteAndMatchStyle' } },
-          { order: 240, item: { role: 'delete' } },
-          { order: 300, item: { role: 'selectAll' } }
+          { order: 100, item: { role: 'undo', label: 'Desfazer' } },
+          { order: 110, item: { role: 'redo', label: 'Refazer' } },
+          { order: 200, item: { role: 'cut', label: 'Recortar' } },
+          { order: 210, item: { role: 'copy', label: 'Copiar' } },
+          { order: 220, item: { role: 'paste', label: 'Colar' } },
+          { order: 230, item: { role: 'pasteAndMatchStyle', label: 'Colar sem formatação' } },
+          { order: 240, item: { role: 'delete', label: 'Apagar' } },
+          { order: 300, item: { role: 'selectAll', label: 'Selecionar tudo' } }
         ],
         commands
       )
     },
     {
-      label: 'View',
+      label: 'Exibir',
       submenu: submenu(
         'view',
         [
-          { order: 600, item: { role: 'reload' } },
-          { order: 610, item: { role: 'forceReload' } },
+          { order: 600, item: { role: 'reload', label: 'Recarregar' } },
+          { order: 610, item: { role: 'forceReload', label: 'Forçar recarregamento' } },
           // Developer tools (and their Ctrl+Shift+I accelerator) exist only in unpackaged builds.
-          ...(app.isPackaged ? [] : [{ order: 620, item: { role: 'toggleDevTools' } } as Placed]),
-          ...zoomItems(700, 'Actual Size', ZOOM_KEYS.reset, 0),
-          ...zoomItems(710, 'Zoom In', ZOOM_KEYS.in, 1),
-          ...zoomItems(720, 'Zoom Out', ZOOM_KEYS.out, -1),
-          { order: 800, item: { role: 'togglefullscreen' } }
+          ...(app.isPackaged ? [] : [{ order: 620, item: { role: 'toggleDevTools', label: 'Ferramentas de desenvolvedor' } } as Placed]),
+          ...zoomItems(700, 'Tamanho real', ZOOM_KEYS.reset, 0),
+          ...zoomItems(710, 'Aumentar', ZOOM_KEYS.in, 1),
+          ...zoomItems(720, 'Diminuir', ZOOM_KEYS.out, -1),
+          { order: 800, item: { role: 'togglefullscreen', label: 'Tela cheia' } }
         ],
         commands
       )
     },
     {
-      label: 'Window',
+      label: 'Janela',
       role: 'window',
-      submenu: isMac ? [{ role: 'minimize' }, { role: 'zoom' }, { type: 'separator' }, { role: 'front' }] : [{ role: 'minimize' }]
+      submenu: isMac
+        ? [
+            { role: 'minimize', label: 'Minimizar' },
+            { role: 'zoom', label: 'Zoom' },
+            { type: 'separator' },
+            { role: 'front', label: 'Trazer tudo para a frente' }
+          ]
+        : [{ role: 'minimize', label: 'Minimizar' }]
     },
-    { label: 'Help', role: 'help', submenu: submenu('help', [], commands) }
+    { label: 'Ajuda', role: 'help', submenu: submenu('help', [], commands) }
   )
   Menu.setApplicationMenu(Menu.buildFromTemplate(template))
 }

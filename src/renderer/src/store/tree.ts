@@ -84,7 +84,7 @@ export function refreshTree(): Promise<void> {
           }
         })
       } catch (error) {
-        notifyError('The page list could not be loaded.', error)
+        notifyError('Não foi possível carregar a lista de notas.', error)
       }
     } while (again)
     running = null

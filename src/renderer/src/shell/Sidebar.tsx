@@ -72,7 +72,7 @@ function Resizer() {
     <div
       className={dragging ? 'sidebar-resizer is-dragging' : 'sidebar-resizer'}
       role="separator"
-      aria-label="Resize sidebar"
+      aria-label="Redimensionar a barra lateral"
       aria-orientation="vertical"
       aria-valuemin={SIDEBAR_MIN}
       aria-valuemax={SIDEBAR_MAX}
@@ -154,7 +154,7 @@ export const Sidebar = memo(function Sidebar() {
           <IconButton
             label={copy.newNote}
             className="sidebar-compose"
-            onClick={() => void createPage(null).catch(reportError('create the page'))}
+            onClick={() => void createPage(null).catch(reportError('criar a nota'))}
           >
             <Compose size={18} />
           </IconButton>

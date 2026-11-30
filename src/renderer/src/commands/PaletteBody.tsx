@@ -61,8 +61,8 @@ export function PaletteBody() {
         <input
           ref={inputRef}
           value={query}
-          placeholder="Type a command…"
-          aria-label="Command"
+          placeholder="Digite um comando…"
+          aria-label="Comando"
           role="combobox"
           aria-expanded={items.length > 0}
           aria-controls={listId}
@@ -76,17 +76,17 @@ export function PaletteBody() {
           onKeyDown={onKeyDown}
         />
       </div>
-      <div className="quickfind-list" id={listId} ref={listRef} role="listbox" aria-label="Commands">
+      <div className="quickfind-list" id={listId} ref={listRef} role="listbox" aria-label="Comandos">
         {items.map((item, index) => (
           <Fragment key={item.command.id}>
             {browsing && index === 0 && item.recent && (
               <div className="quickfind-heading" role="presentation">
-                Recent
+                Recentes
               </div>
             )}
             {browsing && index > 0 && !item.recent && items[index - 1].recent && (
               <div className="quickfind-heading" role="presentation">
-                All commands
+                Todos os comandos
               </div>
             )}
             <div
@@ -105,7 +105,7 @@ export function PaletteBody() {
             </div>
           </Fragment>
         ))}
-        {items.length === 0 && <div className="quickfind-empty">No matching commands</div>}
+        {items.length === 0 && <div className="quickfind-empty">Nenhum comando encontrado</div>}
       </div>
       <div className="quickfind-footer">
         <span>

@@ -52,8 +52,8 @@ export function EmojiPicker({ onPick, removable = true }: EmojiPickerProps) {
         <input
           ref={inputRef}
           className="ui-input"
-          placeholder="Filter…"
-          aria-label="Filter emoji"
+          placeholder="Filtrar…"
+          aria-label="Filtrar emoji"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => {
@@ -65,11 +65,11 @@ export function EmojiPicker({ onPick, removable = true }: EmojiPickerProps) {
           }}
         />
         <button type="button" className="ui-button is-ghost" onClick={pickRandom}>
-          Random
+          Aleatório
         </button>
         {removable && (
           <button type="button" className="ui-button is-ghost" onClick={() => onPick(null)}>
-            Remove
+            Remover
           </button>
         )}
       </div>
@@ -78,7 +78,7 @@ export function EmojiPicker({ onPick, removable = true }: EmojiPickerProps) {
           results.length ? (
             <EmojiGrid emojis={results} onPick={onPick} />
           ) : (
-            <div className="ui-emoji-empty">No emoji found</div>
+            <div className="ui-emoji-empty">Nenhum emoji encontrado</div>
           )
         ) : (
           EMOJI_GROUPS.map((group) => (

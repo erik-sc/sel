@@ -3,11 +3,25 @@
 import type { Block, PropertySchema, PropertyType, PropertyValue, SelectOption, ViewType } from '../types'
 import { relationIds } from '../relation'
 import { formatDate, formatDay, formatTimestamp, isDateValue, normalizeDateValue, type FormatOptions } from './dates'
+import { localeOr } from '../locale'
 
 export type Schema = Record<string, PropertySchema>
 export type Values = Record<string, PropertyValue>
 
 export const OPTION_COLORS = ['gray', 'brown', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'red'] as const
+
+/** The palette's colours as the windows name them (the same names serve text, highlight and options). */
+export const COLOR_LABELS: Record<(typeof OPTION_COLORS)[number], string> = {
+  gray: 'Cinza',
+  brown: 'Marrom',
+  orange: 'Laranja',
+  yellow: 'Amarelo',
+  green: 'Verde',
+  blue: 'Azul',
+  purple: 'Roxo',
+  pink: 'Rosa',
+  red: 'Vermelho'
+}
 
 /** Types a user can pick for a new property (the title is unique and implicit). */
 export const PROPERTY_TYPES: PropertyType[] = [
@@ -26,28 +40,28 @@ export const PROPERTY_TYPES: PropertyType[] = [
 ]
 
 export const TYPE_LABELS: Record<PropertyType, string> = {
-  title: 'Title',
-  text: 'Text',
-  number: 'Number',
-  select: 'Select',
-  multi_select: 'Multi-select',
-  date: 'Date',
-  checkbox: 'Checkbox',
+  title: 'Título',
+  text: 'Texto',
+  number: 'Número',
+  select: 'Seleção única',
+  multi_select: 'Seleção múltipla',
+  date: 'Data',
+  checkbox: 'Caixa de seleção',
   url: 'URL',
-  created_time: 'Created time',
-  last_edited_time: 'Last edited time',
-  relation: 'Relation',
-  rollup: 'Rollup',
-  formula: 'Formula'
+  created_time: 'Criado em',
+  last_edited_time: 'Última edição',
+  relation: 'Relação',
+  rollup: 'Agregação',
+  formula: 'Fórmula'
 }
 
 export const VIEW_TYPES: ViewType[] = ['table', 'board', 'list', 'calendar']
 
 export const VIEW_LABELS: Record<ViewType, string> = {
-  table: 'Table',
-  board: 'Board',
-  list: 'List',
-  calendar: 'Calendar'
+  table: 'Tabela',
+  board: 'Quadro',
+  list: 'Lista',
+  calendar: 'Calendário'
 }
 
 export const DEFAULT_TITLE_ID = 'title'
@@ -312,7 +326,7 @@ const REGION_CURRENCY: Record<string, string> = {
 
 /** Currency used by the "currency" number format: the one of the locale's region, else USD. */
 export function defaultCurrency(locale?: string): string {
-  let tag = locale
+  let tag = localeOr(locale)
   if (!tag) {
     try {
       tag = new Intl.NumberFormat().resolvedOptions().locale
@@ -324,8 +338,9 @@ export function defaultCurrency(locale?: string): string {
   return (region && Object.hasOwn(REGION_CURRENCY, region) && REGION_CURRENCY[region]) || 'USD'
 }
 
-export function formatNumber(n: number, format: PropertySchema['numberFormat'] = 'number', opts: FormatOptions = {}): string {
+export function formatNumber(n: number, format: PropertySchema['numberFormat'] = 'number', named: FormatOptions = {}): string {
   if (typeof n !== 'number' || !isFinite(n)) return ''
+  const opts = { ...named, locale: localeOr(named.locale) }
   try {
     if (format === 'percent') {
       return new Intl.NumberFormat(opts.locale, { style: 'percent', maximumFractionDigits: 2 }).format(n)
@@ -345,7 +360,7 @@ export function formatNumber(n: number, format: PropertySchema['numberFormat'] =
 /** Decimal separator of a locale (`.` when it cannot be determined). */
 export function decimalSeparator(locale?: string): '.' | ',' {
   try {
-    const part = new Intl.NumberFormat(locale).formatToParts(1.5).find((p) => p.type === 'decimal')
+    const part = new Intl.NumberFormat(localeOr(locale)).formatToParts(1.5).find((p) => p.type === 'decimal')
     return part?.value === ',' ? ',' : '.'
   } catch {
     return '.'
@@ -466,6 +481,16 @@ export function coverStyle(cover: unknown): CoverStyle | null {
 // Formatting
 // ---------------------------------------------------------------------------
 
+/** Whether a value is written for the windows (pt-BR) rather than for MCP and the export (shared/locale.ts). */
+function portuguese(opts: FormatOptions): boolean {
+  return /^pt\b/i.test(localeOr(opts.locale) ?? '')
+}
+
+function yesNo(value: boolean, opts: FormatOptions): string {
+  if (portuguese(opts)) return value ? 'Sim' : 'Não'
+  return value ? 'Yes' : 'No'
+}
+
 /** Plain-text rendering of a (normalised) cell value. */
 export function formatValue(value: unknown, prop: PropertySchema, opts: FormatOptions = {}): string {
   if (value === null || value === undefined) return ''
@@ -477,7 +502,7 @@ export function formatValue(value: unknown, prop: PropertySchema, opts: FormatOp
     case 'number':
       return typeof value === 'number' ? formatNumber(value, prop.numberFormat, opts) : ''
     case 'checkbox':
-      return value === true ? 'Yes' : 'No'
+      return yesNo(value === true, opts)
     case 'select':
       return findOption(prop, value)?.name ?? ''
     case 'multi_select':
@@ -495,13 +520,15 @@ export function formatValue(value: unknown, prop: PropertySchema, opts: FormatOp
     case 'relation': {
       // Without the related rows at hand only their number is known (`cellText` gives titles).
       const count = relationIds(value).length
-      return count === 0 ? '' : count === 1 ? '1 page' : `${count} pages`
+      if (count === 0) return ''
+      if (portuguese(opts)) return count === 1 ? '1 nota' : `${count} notas`
+      return count === 1 ? '1 page' : `${count} pages`
     }
     case 'rollup':
     case 'formula':
       // A computed value, by its shape (`cellText` knows the format of a rollup's related property).
       if (typeof value === 'number') return formatNumber(value, prop.numberFormat, opts)
-      if (typeof value === 'boolean') return value ? 'Yes' : 'No'
+      if (typeof value === 'boolean') return yesNo(value, opts)
       if (isDateValue(value)) return formatDate(value, opts)
       return typeof value === 'string' ? value : ''
   }

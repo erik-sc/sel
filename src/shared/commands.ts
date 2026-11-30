@@ -47,114 +47,122 @@ export const CORE_COMMANDS = [
   {
     id: 'new-page',
     shortcut: { accelerator: 'CmdOrCtrl+N', key: 'n', ctrl: true },
-    menu: { submenu: 'file', label: 'New Page', order: 100 },
-    palette: { title: 'New page', keywords: ['create', 'add', 'note'], order: 10 },
-    catalog: { group: 'pages', label: 'New page', keywords: ['create'], order: 10 }
+    menu: { submenu: 'file', label: 'Nova nota', order: 100 },
+    palette: { title: 'Nova nota', keywords: ['new page', 'create', 'add', 'note'], order: 10 },
+    catalog: { group: 'pages', label: 'Nova nota', keywords: ['new page', 'create'], order: 10 }
   },
   {
     id: 'new-tab',
     shortcut: { accelerator: 'CmdOrCtrl+T', key: 't', ctrl: true },
-    menu: { submenu: 'file', label: 'New Tab', order: 120 },
-    palette: { title: 'New tab', order: 150 },
-    catalog: { group: 'navigation', label: 'New tab', order: 30 }
+    menu: { submenu: 'file', label: 'Nova aba', order: 120 },
+    palette: { title: 'Nova aba', keywords: ['new tab'], order: 150 },
+    catalog: { group: 'navigation', label: 'Nova aba', keywords: ['new tab'], order: 30 }
   },
   {
     id: 'close-tab',
     shortcut: { accelerator: 'CmdOrCtrl+W', key: 'w', ctrl: true },
-    menu: { submenu: 'file', label: 'Close Tab', order: 300 },
-    palette: { title: 'Close tab', order: 160 },
-    catalog: { group: 'navigation', label: 'Close the tab', order: 40 }
+    menu: { submenu: 'file', label: 'Fechar aba', order: 300 },
+    palette: { title: 'Fechar aba', keywords: ['close tab'], order: 160 },
+    catalog: { group: 'navigation', label: 'Fechar a aba', keywords: ['close the tab'], order: 40 }
   },
   {
     id: 'next-tab',
     // Held down, it keeps going: the one shortcut besides prev-tab that repeats.
     shortcut: { accelerator: 'Control+Tab', key: 'tab', ctrl: true, repeat: true },
-    menu: { submenu: 'view', label: 'Next Tab', order: 500 },
-    palette: { title: 'Next tab', order: 180 },
-    catalog: { group: 'navigation', label: 'Next tab', order: 60 }
+    menu: { submenu: 'view', label: 'Próxima aba', order: 500 },
+    palette: { title: 'Próxima aba', keywords: ['next tab'], order: 180 },
+    catalog: { group: 'navigation', label: 'Próxima aba', keywords: ['next tab'], order: 60 }
   },
   {
     id: 'prev-tab',
     shortcut: { accelerator: 'Control+Shift+Tab', key: 'tab', ctrl: true, shift: true, repeat: true },
-    menu: { submenu: 'view', label: 'Previous Tab', order: 510 },
-    palette: { title: 'Previous tab', order: 190 },
-    catalog: { group: 'navigation', label: 'Previous tab', order: 70 }
+    menu: { submenu: 'view', label: 'Aba anterior', order: 510 },
+    palette: { title: 'Aba anterior', keywords: ['previous tab'], order: 190 },
+    catalog: { group: 'navigation', label: 'Aba anterior', keywords: ['previous tab'], order: 70 }
   },
   {
     id: 'quick-find',
     shortcut: { accelerator: 'CmdOrCtrl+P', key: 'p', ctrl: true },
-    menu: { submenu: 'file', label: 'Quick Find…', order: 200 },
-    palette: { title: 'Find a page…', keywords: ['search', 'open', 'go to', 'jump'], order: 30 },
-    catalog: { group: 'general', label: 'Find a page', keywords: ['search'], order: 30 }
+    menu: { submenu: 'file', label: 'Buscar…', order: 200 },
+    palette: { title: 'Buscar uma nota…', keywords: ['find a page', 'search', 'open', 'go to', 'jump'], order: 30 },
+    catalog: { group: 'general', label: 'Buscar uma nota', keywords: ['find a page', 'search'], order: 30 }
   },
   {
     id: 'find-in-page',
     shortcut: { accelerator: 'CmdOrCtrl+F', key: 'f', ctrl: true },
-    menu: { submenu: 'edit', label: 'Find in Page…', order: 400 },
-    palette: { title: 'Find in this page…', keywords: ['search', 'word', 'text'], order: 40 },
-    catalog: { group: 'general', label: 'Find in this page', keywords: ['search', 'word'], order: 40 }
+    menu: { submenu: 'edit', label: 'Buscar na nota…', order: 400 },
+    palette: { title: 'Buscar nesta nota…', keywords: ['find in this page', 'search', 'word', 'text'], order: 40 },
+    catalog: { group: 'general', label: 'Buscar nesta nota', keywords: ['find in this page', 'search', 'word'], order: 40 }
   },
   {
     id: 'command-palette',
     // The editor may take Ctrl+K first (a link on selected text): the page decides.
     shortcut: { accelerator: 'CmdOrCtrl+K', key: 'k', ctrl: true, page: true },
-    menu: { submenu: 'view', label: 'Command Palette…', order: 100 },
-    catalog: { group: 'general', label: 'Run a command', keywords: ['palette'], order: 10 }
+    menu: { submenu: 'view', label: 'Paleta de comandos…', order: 100 },
+    catalog: { group: 'general', label: 'Executar um comando', keywords: ['run a command', 'palette'], order: 10 }
   },
   {
     id: 'toggle-sidebar',
     shortcut: { accelerator: 'CmdOrCtrl+\\', key: '\\', ctrl: true },
-    menu: { submenu: 'view', label: 'Toggle Sidebar', order: 300 },
-    palette: { title: 'Show or hide the sidebar', keywords: ['collapse', 'expand', 'panel'], order: 230 },
-    catalog: { group: 'general', label: 'Show or hide the sidebar', order: 90 }
+    menu: { submenu: 'view', label: 'Mostrar/ocultar barra lateral', order: 300 },
+    palette: {
+      title: 'Mostrar ou ocultar a barra lateral',
+      keywords: ['show or hide the sidebar', 'collapse', 'expand', 'panel'],
+      order: 230
+    },
+    catalog: { group: 'general', label: 'Mostrar ou ocultar a barra lateral', keywords: ['show or hide the sidebar'], order: 90 }
   },
   {
     id: 'toggle-theme',
     shortcut: { accelerator: 'CmdOrCtrl+Shift+L', key: 'l', ctrl: true, shift: true },
-    menu: { submenu: 'view', label: 'Toggle Light/Dark Theme', order: 320 },
-    palette: { title: 'Switch between light and dark', keywords: ['theme', 'dark mode', 'night'], order: 310 },
-    catalog: { group: 'general', label: 'Light or dark theme', keywords: ['dark mode'], order: 80 }
+    menu: { submenu: 'view', label: 'Alternar tema claro/escuro', order: 320 },
+    palette: {
+      title: 'Alternar entre claro e escuro',
+      keywords: ['switch between light and dark', 'theme', 'dark mode', 'night'],
+      order: 310
+    },
+    catalog: { group: 'general', label: 'Tema claro ou escuro', keywords: ['light or dark theme', 'dark mode'], order: 80 }
   },
   {
     id: 'go-back',
     shortcut: { accelerator: 'Alt+Left', mac: 'Cmd+[', key: 'arrowleft', alt: true },
-    menu: { submenu: 'view', label: 'Back', order: 400 },
-    palette: { title: 'Back', keywords: ['history', 'navigate'], order: 200 },
-    catalog: { group: 'navigation', label: 'Back', keywords: ['history'], order: 10 }
+    menu: { submenu: 'view', label: 'Voltar', order: 400 },
+    palette: { title: 'Voltar', keywords: ['back', 'history', 'navigate'], order: 200 },
+    catalog: { group: 'navigation', label: 'Voltar', keywords: ['back', 'history'], order: 10 }
   },
   {
     id: 'go-forward',
     shortcut: { accelerator: 'Alt+Right', mac: 'Cmd+]', key: 'arrowright', alt: true },
-    menu: { submenu: 'view', label: 'Forward', order: 410 },
-    palette: { title: 'Forward', keywords: ['history', 'navigate'], order: 210 },
-    catalog: { group: 'navigation', label: 'Forward', keywords: ['history'], order: 20 }
+    menu: { submenu: 'view', label: 'Avançar', order: 410 },
+    palette: { title: 'Avançar', keywords: ['forward', 'history', 'navigate'], order: 210 },
+    catalog: { group: 'navigation', label: 'Avançar', keywords: ['forward', 'history'], order: 20 }
   },
   {
     id: 'open-settings',
     shortcut: { accelerator: 'CmdOrCtrl+,', key: ',', ctrl: true },
     // On macOS, Settings is in the application menu.
-    menu: { submenu: 'file', label: 'Settings…', order: 400, mac: { submenu: 'app', order: 200 } },
-    palette: { title: 'Settings', keywords: ['preferences', 'options'], order: 480 },
-    catalog: { group: 'general', label: 'Settings', keywords: ['preferences'], order: 70 }
+    menu: { submenu: 'file', label: 'Ajustes…', order: 400, mac: { submenu: 'app', order: 200 } },
+    palette: { title: 'Ajustes', keywords: ['settings', 'preferences', 'options'], order: 480 },
+    catalog: { group: 'general', label: 'Ajustes', keywords: ['settings', 'preferences'], order: 70 }
   },
   {
     id: 'reopen-tab',
     shortcut: { accelerator: 'CmdOrCtrl+Shift+T', key: 't', ctrl: true, shift: true },
-    palette: { title: 'Reopen closed tab', keywords: ['undo close', 'restore'], order: 170 },
-    catalog: { group: 'navigation', label: 'Reopen a closed tab', keywords: ['restore'], order: 50 }
+    palette: { title: 'Reabrir aba fechada', keywords: ['reopen closed tab', 'undo close', 'restore'], order: 170 },
+    catalog: { group: 'navigation', label: 'Reabrir uma aba fechada', keywords: ['reopen a closed tab', 'restore'], order: 50 }
   },
   {
     id: 'new-window',
     shortcut: { accelerator: 'CmdOrCtrl+Shift+N', key: 'n', ctrl: true, shift: true },
-    palette: { title: 'New window', order: 220 },
-    catalog: { group: 'general', label: 'New window', order: 120 }
+    palette: { title: 'Nova janela', keywords: ['new window'], order: 220 },
+    catalog: { group: 'general', label: 'Nova janela', keywords: ['new window'], order: 120 }
   },
   {
     id: 'keyboard-shortcuts',
     shortcut: { accelerator: 'CmdOrCtrl+/', key: '/', ctrl: true },
-    menu: { submenu: 'help', label: 'Keyboard Shortcuts', order: 100 },
-    palette: { title: 'Keyboard shortcuts', keywords: ['keys', 'hotkeys', 'keybindings', 'help'], order: 900 },
-    catalog: { group: 'general', label: 'Keyboard shortcuts', keywords: ['keys', 'help'], order: 20 }
+    menu: { submenu: 'help', label: 'Atalhos de teclado', order: 100 },
+    palette: { title: 'Atalhos de teclado', keywords: ['keyboard shortcuts', 'keys', 'hotkeys', 'keybindings', 'help'], order: 900 },
+    catalog: { group: 'general', label: 'Atalhos de teclado', keywords: ['keyboard shortcuts', 'keys', 'help'], order: 20 }
   },
   // Sent with an argument, by main and by links: no menu item, palette entry or keys of their own.
   /** Opens a page: arg, its id. */

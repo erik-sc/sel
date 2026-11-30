@@ -141,9 +141,9 @@ export function keepIndex(current: number, total: number): number {
 /** What the bar says about the matches. */
 export function describeCount(current: number, total: number, query: string): string {
   if (!foldQuery(query)) return ''
-  if (total === 0) return 'No results'
+  if (total === 0) return 'Nenhum resultado'
   const of = total >= MAX_MATCHES ? `${MAX_MATCHES}+` : String(total)
-  return current >= 0 ? `${current + 1} of ${of}` : of
+  return current >= 0 ? `${current + 1} de ${of}` : of
 }
 
 /** Text worth starting a search with: a short selection on one line, or nothing. */

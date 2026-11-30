@@ -68,7 +68,7 @@ export function QuickFindBody() {
           setResults(found)
           setActive(0)
         })
-        .catch(reportError('search'))
+        .catch(reportError('buscar'))
         .finally(() => {
           if (request === requestRef.current) setSearching(false)
         })
@@ -108,8 +108,8 @@ export function QuickFindBody() {
         <input
           ref={inputRef}
           value={query}
-          placeholder="Search pages and content…"
-          aria-label="Search pages and content"
+          placeholder="Buscar notas e conteúdo…"
+          aria-label="Buscar notas e conteúdo"
           role="combobox"
           aria-expanded={items.length > 0}
           aria-controls={listId}
@@ -126,9 +126,9 @@ export function QuickFindBody() {
         id={listId}
         ref={listRef}
         role={items.length ? 'listbox' : undefined}
-        aria-label={items.length ? 'Results' : undefined}
+        aria-label={items.length ? 'Resultados' : undefined}
       >
-        {!trimmed && items.length > 0 && <div className="quickfind-heading">Recent</div>}
+        {!trimmed && items.length > 0 && <div className="quickfind-heading">Recentes</div>}
         {items.map((item, index) => (
           <div
             key={`${item.id}:${index}`}
@@ -159,7 +159,9 @@ export function QuickFindBody() {
           </div>
         ))}
         {items.length === 0 && (
-          <div className="quickfind-empty">{trimmed ? (searching ? 'Searching…' : 'No results') : 'Type to search your pages'}</div>
+          <div className="quickfind-empty">
+            {trimmed ? (searching ? 'Buscando…' : 'Nenhum resultado') : 'Digite para buscar nas suas notas'}
+          </div>
         )}
       </div>
       <div className="quickfind-footer">

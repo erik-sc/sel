@@ -32,9 +32,9 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
     if (!this.state.error) return this.props.children
     return (
       <div className="page-state">
-        <h2>Something went wrong showing this page</h2>
+        <h2>Algo deu errado ao mostrar esta nota</h2>
         <p>{this.state.error.message}</p>
-        <Button onClick={() => this.setState({ error: null })}>Try again</Button>
+        <Button onClick={() => this.setState({ error: null })}>Tentar de novo</Button>
       </div>
     )
   }
@@ -44,9 +44,9 @@ function TrashBanner({ block }: { block: Block }) {
   const [confirming, setConfirming] = useState(false)
   return (
     <div className="trash-banner" role="status">
-      <span>This page is in the Trash.</span>
-      <Button icon={<Undo />} onClick={() => void restorePage(block.id).catch(reportError('restore the page'))}>
-        Restore
+      <span>Esta nota está na lixeira.</span>
+      <Button icon={<Undo />} onClick={() => void restorePage(block.id).catch(reportError('restaurar a nota'))}>
+        Restaurar
       </Button>
       <Button
         variant="danger"
@@ -59,10 +59,10 @@ function TrashBanner({ block }: { block: Block }) {
           }
           void deletePageForever(block.id)
             .then(() => closeTab())
-            .catch(reportError('delete the page'))
+            .catch(reportError('apagar a nota'))
         }}
       >
-        {confirming ? 'Click again to delete forever' : 'Delete forever'}
+        {confirming ? 'Clique de novo para apagar para sempre' : 'Apagar para sempre'}
       </Button>
     </div>
   )
@@ -85,13 +85,13 @@ function ArchiveBanner({ block }: { block: Block }) {
 function NotFound() {
   return (
     <div className="page-state">
-      <h2>Page not found</h2>
-      <p>This page does not exist any more. It may have been deleted forever.</p>
+      <h2>Nota não encontrada</h2>
+      <p>Esta nota não existe mais. Pode ter sido apagada para sempre.</p>
       <div className="page-state-actions">
         <Button icon={<Search />} onClick={() => setQuickFindOpen(true)}>
-          Search pages
+          Buscar notas
         </Button>
-        <Button onClick={() => closeTab()}>Close tab</Button>
+        <Button onClick={() => closeTab()}>Fechar aba</Button>
       </div>
     </div>
   )
@@ -133,10 +133,10 @@ export function EmptyState() {
     <div className="empty-state">
       <div className="empty-state-inner">
         <h1>sel</h1>
-        <p>Open a page from the sidebar, or start something new.</p>
+        <p>Abra uma nota na barra lateral, ou comece algo novo.</p>
         <div className="page-state-actions">
-          <Button variant="primary" icon={<Plus />} onClick={() => void createPage(null).catch(reportError('create the page'))}>
-            New page
+          <Button variant="primary" icon={<Plus />} onClick={() => void createPage(null).catch(reportError('criar a nota'))}>
+            Nova nota
           </Button>
           {home.home !== null && (
             <Button icon={<Home />} disabled={home.status !== 'ready'} onClick={goHome}>
@@ -144,12 +144,12 @@ export function EmptyState() {
             </Button>
           )}
           <Button icon={<Search />} onClick={() => setQuickFindOpen(true)}>
-            Search
+            Buscar
           </Button>
         </div>
         {recent.length > 0 && (
           <div className="empty-recent">
-            <div className="empty-recent-title">Recently edited</div>
+            <div className="empty-recent-title">Editadas há pouco</div>
             <div className="empty-recent-list">
               {recent.map((page) => (
                 <button

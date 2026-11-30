@@ -1,4 +1,4 @@
-// "Linked from": the pages whose text links to this one, quietly below its content. Nothing when none.
+// "Citada em": the pages whose text links to this one, quietly below its content. Nothing when none.
 import { useEffect, useState } from 'react'
 import type { JSX } from 'react'
 import type { ChangeEvent, SearchResult } from '@shared/types'
@@ -56,8 +56,8 @@ export function Backlinks({ pageId }: { pageId: string }): JSX.Element | null {
 
   if (!pages.length) return null
   return (
-    <section className="pe-content pe-backlinks" aria-label="Linked from">
-      <div className="pe-backlinks-heading">Linked from</div>
+    <section className="pe-content pe-backlinks" aria-label="Citada em">
+      <div className="pe-backlinks-heading">Citada em</div>
       {pages.map((page) => (
         <button
           type="button"

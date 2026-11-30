@@ -12,13 +12,13 @@ import './sync.css'
 import { Advanced } from '@/ui/Advanced'
 
 const ON_OFF: { value: 'on' | 'off'; label: string }[] = [
-  { value: 'off', label: 'Off' },
-  { value: 'on', label: 'On' }
+  { value: 'off', label: 'Desligado' },
+  { value: 'on', label: 'Ligado' }
 ]
 
 const LOST_PASSPHRASE =
-  'If you lose the passphrase, the copy in the repository cannot be read by anyone, you included. The pages on your devices are not affected.'
-const OPAQUE = 'File names and contents are hidden in the repository, so its history shows no readable differences.'
+  'Se você perder a frase secreta, ninguém consegue ler a cópia do repositório, nem você. As notas nos seus dispositivos não são afetadas.'
+const OPAQUE = 'Nomes e conteúdos dos arquivos ficam ocultos no repositório, então o histórico dele não mostra diferenças legíveis.'
 
 /** Re-renders every half minute, so that "5 minutes ago" stays true. */
 function useNow(): number {
@@ -108,15 +108,18 @@ function Setup({ status }: { status: SyncStatus }): JSX.Element {
         if (next.configured) {
           setProblem(null)
           acceptStatus(next, true)
-          if (!next.lastError) toast('This device now syncs with the repository.', { kind: 'success' })
+          if (!next.lastError) toast('Este dispositivo agora sincroniza com o repositório.', { kind: 'success' })
           return
         }
         if (next.lastError?.code === 'passphrase-required' || next.lastError?.code === 'wrong-passphrase') setExisting(true)
-        setProblem(next.lastError ?? { code: 'failed', message: 'Sync could not be set up.' })
+        setProblem(next.lastError ?? { code: 'failed', message: 'Não foi possível configurar a sincronização.' })
       })
       .catch((error: unknown) => {
         console.error('sync setup failed', error)
-        setProblem({ code: 'failed', message: error instanceof Error && error.message ? error.message : 'Sync could not be set up.' })
+        setProblem({
+          code: 'failed',
+          message: error instanceof Error && error.message ? error.message : 'Não foi possível configurar a sincronização.'
+        })
       })
       .finally(() => setBusy(false))
   }
@@ -133,10 +136,10 @@ function Setup({ status }: { status: SyncStatus }): JSX.Element {
         if (next.lastError) setProblem(next.lastError)
         else {
           setProblem(null)
-          toast('Git was found. You can start syncing now.', { kind: 'success' })
+          toast('O git foi encontrado. Já dá para sincronizar.', { kind: 'success' })
         }
       },
-      (error: unknown) => notifyError('Could not choose the program.', error)
+      (error: unknown) => notifyError('Não foi possível escolher o programa.', error)
     )
   }
 
@@ -151,33 +154,33 @@ function Setup({ status }: { status: SyncStatus }): JSX.Element {
     <form onSubmit={submit} noValidate>
       <section className="ap-group">
         <div className="ap-group-head">
-          <h3 className="ap-group-title">Sync between your devices</h3>
+          <h3 className="ap-group-title">Sincronizar entre seus dispositivos</h3>
         </div>
         <p className="sync-lede">
-          sel can keep your pages the same on all your devices by saving them to a private git repository that you own. Each device reads
-          and writes there in the background, and changes made on two devices are merged.
+          O sel mantém suas notas iguais em todos os seus dispositivos salvando-as num repositório git privado que é seu. Cada dispositivo
+          lê e escreve lá em segundo plano, e mudanças feitas em dois dispositivos são mescladas.
         </p>
         <ul className="sync-needs">
-          <li>A private repository that is yours, for example on GitHub. Start with an empty one.</li>
-          <li>Git on this computer, signed in to that account. sel uses it as it is and stores no password or token.</li>
+          <li>Um repositório privado seu, por exemplo no GitHub. Comece com um vazio.</li>
+          <li>O git neste computador, conectado a essa conta. O sel usa o git como está e não guarda senha nem token.</li>
         </ul>
       </section>
 
       <section className="ap-group">
         <div className="ap-group-head">
-          <h3 className="ap-group-title">Repository</h3>
+          <h3 className="ap-group-title">Repositório</h3>
         </div>
         <div className="ap-list">
           <div className="ap-row is-stacked">
             <div className="ap-row-text">
               <label className="ap-row-label" htmlFor={ids.url}>
-                Repository address
+                Endereço do repositório
               </label>
               <span className={badUrl ? 'ap-row-help is-error' : 'ap-row-help'} id={ids.help} role={badUrl ? 'alert' : undefined}>
                 {badUrl ??
                   (touched && !url.trim()
-                    ? 'Enter the address of your repository.'
-                    : 'The HTTPS or SSH address, as the repository page shows it under "Code".')}
+                    ? 'Digite o endereço do seu repositório.'
+                    : 'O endereço HTTPS ou SSH, como a página do repositório mostra em "Code".')}
               </span>
             </div>
             <div className="ap-row-control">
@@ -188,7 +191,7 @@ function Setup({ status }: { status: SyncStatus }): JSX.Element {
                 maxLength={SYNC_LIMITS.url}
                 spellCheck={false}
                 autoComplete="off"
-                placeholder="https://github.com/you/notes.git"
+                placeholder="https://github.com/voce/notas.git"
                 aria-invalid={badUrl !== null}
                 aria-describedby={ids.help}
                 disabled={busy}
@@ -196,14 +199,14 @@ function Setup({ status }: { status: SyncStatus }): JSX.Element {
               />
             </div>
             <details className="sync-how">
-              <summary>How do I create one?</summary>
+              <summary>Como criar um?</summary>
               <ol>
-                <li>On github.com, choose New repository.</li>
-                <li>Give it a name, select Private, and leave everything else unticked so that it starts empty.</li>
-                <li>Create it, then copy the HTTPS address shown on the next page and paste it here.</li>
+                <li>No github.com, escolha New repository.</li>
+                <li>Dê um nome, escolha Private e deixe o resto desmarcado, para que ele comece vazio.</li>
+                <li>Crie, copie o endereço HTTPS mostrado na página seguinte e cole aqui.</li>
                 <li>
-                  If git has never been used with GitHub on this computer, sign in once: install Git for Windows (it includes Git Credential
-                  Manager) or run <code className="sync-code">gh auth login</code>.
+                  Se o git nunca foi usado com o GitHub neste computador, entre uma vez: instale o Git for Windows (ele traz o Git
+                  Credential Manager) ou rode <code className="sync-code">gh auth login</code>.
                 </li>
               </ol>
             </details>
@@ -211,9 +214,9 @@ function Setup({ status }: { status: SyncStatus }): JSX.Element {
           <div className="ap-row">
             <div className="ap-row-text">
               <label className="ap-row-label" htmlFor={ids.device}>
-                Name of this device
+                Nome deste dispositivo
               </label>
-              <span className="ap-row-help">Shown in the activity of your other devices.</span>
+              <span className="ap-row-help">Aparece na atividade dos seus outros dispositivos.</span>
             </div>
             <div className="ap-row-control">
               <input
@@ -233,14 +236,15 @@ function Setup({ status }: { status: SyncStatus }): JSX.Element {
           {!locked && (
             <div className="ap-row">
               <div className="ap-row-text">
-                <span className="ap-row-label">Encrypt with a passphrase</span>
+                <span className="ap-row-label">Criptografar com uma frase secreta</span>
                 <span className="ap-row-help">
-                  Optional. The repository then holds nothing anyone can read without the passphrase, and your connected calendars sync too.
+                  Opcional. Assim o repositório não guarda nada que alguém consiga ler sem a frase secreta, e seus calendários conectados
+                  também sincronizam.
                 </span>
               </div>
               <div className="ap-row-control">
                 <Segmented
-                  label="Encrypt with a passphrase"
+                  label="Criptografar com uma frase secreta"
                   value={encrypt ? 'on' : 'off'}
                   options={ON_OFF}
                   onChange={(value) => setEncrypt(value === 'on')}
@@ -252,7 +256,7 @@ function Setup({ status }: { status: SyncStatus }): JSX.Element {
             <div className="ap-row">
               <div className="ap-row-text">
                 <label className="ap-row-label" htmlFor={ids.pass}>
-                  {locked ? 'Passphrase of this repository' : 'Passphrase'}
+                  {locked ? 'Frase secreta deste repositório' : 'Frase secreta'}
                 </label>
                 <span
                   className={badPass || problem?.code === 'wrong-passphrase' ? 'ap-row-help is-error' : 'ap-row-help'}
@@ -262,8 +266,8 @@ function Setup({ status }: { status: SyncStatus }): JSX.Element {
                     (locked
                       ? problem?.code === 'wrong-passphrase'
                         ? problem.message
-                        : 'This repository is encrypted. Enter its passphrase.'
-                      : `At least ${SYNC_LIMITS.passphraseMin} characters. You will type it once on each device.`)}
+                        : 'Este repositório é criptografado. Digite a frase secreta dele.'
+                      : `Pelo menos ${SYNC_LIMITS.passphraseMin} caracteres. Você vai digitá-la uma vez em cada dispositivo.`)}
                 </span>
               </div>
               <div className="ap-row-control sync-passphrase">
@@ -274,7 +278,7 @@ function Setup({ status }: { status: SyncStatus }): JSX.Element {
                   value={passphrase}
                   maxLength={SYNC_LIMITS.passphraseMax}
                   autoComplete="new-password"
-                  aria-label={locked ? 'Passphrase of this repository' : 'Passphrase'}
+                  aria-label={locked ? 'Frase secreta deste repositório' : 'Frase secreta'}
                   disabled={busy}
                   onChange={(event) => setPassphrase(event.target.value)}
                 />
@@ -286,8 +290,8 @@ function Setup({ status }: { status: SyncStatus }): JSX.Element {
                     value={repeat}
                     maxLength={SYNC_LIMITS.passphraseMax}
                     autoComplete="new-password"
-                    placeholder="Again"
-                    aria-label="Passphrase, again"
+                    placeholder="De novo"
+                    aria-label="Frase secreta, de novo"
                     disabled={busy}
                     onChange={(event) => setRepeat(event.target.value)}
                   />
@@ -304,21 +308,19 @@ function Setup({ status }: { status: SyncStatus }): JSX.Element {
 
         {choosing && (
           <fieldset className="sync-choice">
-            <legend>This device already has pages, and so does the repository. What should happen to the pages of this device?</legend>
+            <legend>Este dispositivo já tem notas, e o repositório também. O que fazer com as notas deste dispositivo?</legend>
             <label className="sync-option">
               <input type="radio" name="sync-mode" checked={mode === 'merge'} onChange={() => setMode('merge')} />
               <span>
-                <span className="sync-option-title">Merge this device's pages into the workspace</span>
-                <span className="sync-option-help">Every page of both ends up on all your devices.</span>
+                <span className="sync-option-title">Juntar as notas deste dispositivo às do repositório</span>
+                <span className="sync-option-help">Todas as notas dos dois ficam em todos os seus dispositivos.</span>
               </span>
             </label>
             <label className="sync-option">
               <input type="radio" name="sync-mode" checked={mode === 'replace'} onChange={() => setMode('replace')} />
               <span>
-                <span className="sync-option-title">Replace this device's pages with the workspace</span>
-                <span className="sync-option-help">
-                  Pages the workspace does not have are saved to version history and moved to the trash. Nothing is deleted.
-                </span>
+                <span className="sync-option-title">Trocar as notas deste dispositivo pelas do repositório</span>
+                <span className="sync-option-help">As notas que o repositório não tem vão para a lixeira. Nada é apagado.</span>
               </span>
             </label>
           </fieldset>
@@ -329,28 +331,28 @@ function Setup({ status }: { status: SyncStatus }): JSX.Element {
             <p>{problem.message}</p>
             {foreign && (
               <p className="sync-problem-help">
-                sel can still use it: it will add its own files next to what is there and will not change or delete anything else. An empty
-                repository of its own is the tidier choice.
+                O sel pode usá-lo mesmo assim: põe os arquivos dele ao lado do que já está lá e não muda nem apaga mais nada. Um repositório
+                vazio só para ele é a escolha mais organizada.
               </p>
             )}
             <div className="sync-problem-actions">
               {foreign && (
                 <Button disabled={busy} onClick={() => run({ useAnyway: true })}>
-                  Use this repository anyway
+                  Usar este repositório mesmo assim
                 </Button>
               )}
-              {problem.code === 'git-not-found' && <Button onClick={chooseGit}>Choose git…</Button>}
+              {problem.code === 'git-not-found' && <Button onClick={chooseGit}>Escolher o git…</Button>}
             </div>
           </div>
         )}
 
         <div className="sync-actions" ref={answer}>
           <Button type="submit" variant="primary" disabled={busy} aria-disabled={!ready}>
-            {busy ? 'Connecting…' : choosing ? 'Continue' : locked ? 'Unlock and start syncing' : 'Start syncing'}
+            {busy ? 'Conectando…' : choosing ? 'Continuar' : locked ? 'Desbloquear e sincronizar' : 'Começar a sincronizar'}
           </Button>
           {busy && (
             <span className="sync-progress" role="status">
-              <SyncBusy /> Reaching the repository and syncing for the first time. A large workspace can take a minute.
+              <SyncBusy /> Acessando o repositório e sincronizando pela primeira vez. Um espaço grande pode levar um minuto.
             </span>
           )}
         </div>
@@ -394,7 +396,7 @@ function Connected({ status }: { status: SyncStatus }): JSX.Element {
     <>
       <section className="ap-group">
         <div className="ap-group-head">
-          <h3 className="ap-group-title">Sync</h3>
+          <h3 className="ap-group-title">Sincronização</h3>
         </div>
         <div className="ap-list">
           <div className="ap-row">
@@ -407,22 +409,22 @@ function Connected({ status }: { status: SyncStatus }): JSX.Element {
               </span>
               <span className="ap-row-help">
                 {lastSynced(status, now)}
-                {status.pending > 0 && !syncing ? `. ${plural(status.pending, 'page')} waiting to upload` : ''}
+                {status.pending > 0 && !syncing ? `. ${plural(status.pending, 'nota', 'notas')} esperando para subir` : ''}
               </span>
             </div>
             <div className="ap-row-control">
               <Button
                 disabled={working !== null}
-                onClick={() => act('pause', () => window.api.sync.pause(!status.paused), 'Could not change that.')}
+                onClick={() => act('pause', () => window.api.sync.pause(!status.paused), 'Não foi possível mudar isso.')}
               >
-                {status.paused ? 'Resume' : 'Pause'}
+                {status.paused ? 'Retomar' : 'Pausar'}
               </Button>
               <Button
                 variant="primary"
                 disabled={syncing || working !== null}
-                onClick={() => act('now', () => window.api.sync.now(), 'Sync could not be started.')}
+                onClick={() => act('now', () => window.api.sync.now(), 'Não foi possível começar a sincronizar.')}
               >
-                {syncing || working === 'now' ? 'Syncing…' : 'Sync now'}
+                {syncing || working === 'now' ? 'Sincronizando…' : 'Sincronizar agora'}
               </Button>
             </div>
           </div>
@@ -437,11 +439,15 @@ function Connected({ status }: { status: SyncStatus }): JSX.Element {
                 onSubmit={(event) => {
                   event.preventDefault()
                   if (unlock.length >= SYNC_LIMITS.passphraseMin)
-                    act('unlock', () => window.api.sync.unlock(unlock).finally(() => setUnlock('')), 'Could not unlock the repository.')
+                    act(
+                      'unlock',
+                      () => window.api.sync.unlock(unlock).finally(() => setUnlock('')),
+                      'Não foi possível desbloquear o repositório.'
+                    )
                 }}
               >
                 <label className="sync-visually-hidden" htmlFor={unlockId}>
-                  Passphrase of this repository
+                  Frase secreta deste repositório
                 </label>
                 <input
                   id={unlockId}
@@ -450,17 +456,19 @@ function Connected({ status }: { status: SyncStatus }): JSX.Element {
                   value={unlock}
                   maxLength={SYNC_LIMITS.passphraseMax}
                   autoComplete="off"
-                  placeholder="Passphrase"
+                  placeholder="Frase secreta"
                   onChange={(event) => setUnlock(event.target.value)}
                 />
                 <Button type="submit" disabled={working !== null || unlock.length < SYNC_LIMITS.passphraseMin}>
-                  {working === 'unlock' ? 'Unlocking…' : 'Unlock'}
+                  {working === 'unlock' ? 'Desbloqueando…' : 'Desbloquear'}
                 </Button>
               </form>
             )}
             {code === 'git-not-found' && (
               <div className="sync-problem-actions">
-                <Button onClick={() => act('now', () => window.api.sync.pickGit(), 'Could not choose the program.')}>Choose git…</Button>
+                <Button onClick={() => act('now', () => window.api.sync.pickGit(), 'Não foi possível escolher o programa.')}>
+                  Escolher o git…
+                </Button>
               </div>
             )}
           </div>
@@ -470,21 +478,21 @@ function Connected({ status }: { status: SyncStatus }): JSX.Element {
       <Advanced>
         <section className="ap-group">
           <div className="ap-group-head">
-            <h3 className="ap-group-title">Repository</h3>
+            <h3 className="ap-group-title">Repositório</h3>
           </div>
           <div className="ap-list">
-            <Fact label="Address" value={status.remoteUrl ?? ''} mono />
+            <Fact label="Endereço" value={status.remoteUrl ?? ''} mono />
             <Fact label="Branch" value={status.branch} mono />
-            <Fact label="This device" value={status.deviceName} />
+            <Fact label="Este dispositivo" value={status.deviceName} />
             <Fact
               label="Git"
-              value={status.gitVersion ? `Version ${status.gitVersion}, signed in by itself. sel stores no token.` : 'Not checked yet'}
+              value={status.gitVersion ? `Versão ${status.gitVersion}, com o login dele. O sel não guarda token.` : 'Ainda não verificado'}
             />
             <Encryption
               status={status}
               busy={working !== null || syncing}
               onChange={(passphrase) =>
-                act('encrypt', () => window.api.sync.setEncryption(passphrase), 'The encryption could not be changed.')
+                act('encrypt', () => window.api.sync.setEncryption(passphrase), 'Não foi possível mudar a criptografia.')
               }
               working={working === 'encrypt'}
             />
@@ -493,10 +501,10 @@ function Connected({ status }: { status: SyncStatus }): JSX.Element {
 
         <section className="ap-group">
           <div className="ap-group-head">
-            <h3 className="ap-group-title">Recent activity</h3>
+            <h3 className="ap-group-title">Atividade recente</h3>
           </div>
           {status.activity.length === 0 ? (
-            <p className="ap-note">Nothing has been synced yet.</p>
+            <p className="ap-note">Nada foi sincronizado ainda.</p>
           ) : (
             <ol className="ap-list sync-activity">
               {status.activity.map((entry) => (
@@ -505,9 +513,9 @@ function Connected({ status }: { status: SyncStatus }): JSX.Element {
                     <span className={entry.error ? 'ap-row-label sync-activity-failed' : 'ap-row-label'}>{describeActivity(entry)}</span>
                     {entry.conflicts.length > 0 && (
                       <span className="ap-row-help">
-                        {plural(conflictCount(entry), 'block')} changed on both devices, in{' '}
-                        {entry.conflicts.map((page) => page.title).join(', ')}. The other{' '}
-                        {conflictCount(entry) === 1 ? 'version is' : 'versions are'} kept in the file.
+                        {plural(conflictCount(entry), 'bloco', 'blocos')} {conflictCount(entry) === 1 ? 'mudou' : 'mudaram'} nos dois
+                        dispositivos, em {entry.conflicts.map((page) => page.title).join(', ')}. A outra{' '}
+                        {conflictCount(entry) === 1 ? 'versão fica guardada' : 'versões ficam guardadas'} no arquivo.
                       </span>
                     )}
                   </div>
@@ -522,37 +530,37 @@ function Connected({ status }: { status: SyncStatus }): JSX.Element {
 
         <section className="ap-group">
           <div className="ap-group-head">
-            <h3 className="ap-group-title">This device</h3>
+            <h3 className="ap-group-title">Este dispositivo</h3>
           </div>
           <div className="ap-list">
             <div className="ap-row">
               <div className="ap-row-text">
-                <span className="ap-row-label">Stop syncing on this device</span>
+                <span className="ap-row-label">Parar de sincronizar neste dispositivo</span>
                 <span className="ap-row-help">
                   {confirming
-                    ? 'Your pages stay on this device, and the repository is left exactly as it is. Disconnect?'
-                    : 'Your pages stay here and in the repository. Nothing is deleted anywhere.'}
+                    ? 'Suas notas ficam neste dispositivo, e o repositório fica exatamente como está. Desconectar?'
+                    : 'Suas notas ficam aqui e no repositório. Nada é apagado em lugar nenhum.'}
                 </span>
               </div>
               <div className="ap-row-control">
                 {confirming ? (
                   <>
                     <Button variant="ghost" onClick={() => setConfirming(false)}>
-                      Cancel
+                      Cancelar
                     </Button>
                     <Button
                       variant="danger"
                       disabled={working !== null}
                       onClick={() => {
                         setConfirming(false)
-                        act('disconnect', () => window.api.sync.disconnect({ keepRemote: true }), 'Could not disconnect.')
+                        act('disconnect', () => window.api.sync.disconnect({ keepRemote: true }), 'Não foi possível desconectar.')
                       }}
                     >
-                      Disconnect
+                      Desconectar
                     </Button>
                   </>
                 ) : (
-                  <Button onClick={() => setConfirming(true)}>Disconnect…</Button>
+                  <Button onClick={() => setConfirming(true)}>Desconectar…</Button>
                 )}
               </div>
             </div>
@@ -602,19 +610,19 @@ function Encryption({
   return (
     <div className="ap-row is-stacked">
       <div className="ap-row-text">
-        <span className="ap-row-label">Encryption</span>
+        <span className="ap-row-label">Criptografia</span>
         <span className="ap-row-help">
           {working
-            ? 'Uploading everything again in its new form…'
+            ? 'Subindo tudo de novo na nova forma…'
             : status.encrypted
-              ? `On. ${OPAQUE}`
-              : 'Off. Anyone who can open the repository can read your pages. Connected calendars sync only when it is on.'}
+              ? `Ligada. ${OPAQUE}`
+              : 'Desligada. Quem abrir o repositório lê suas notas. Calendários conectados só sincronizam com ela ligada.'}
         </span>
       </div>
       {!open && (
         <div className="sync-fact">
           <Button disabled={busy} onClick={() => setOpen(true)}>
-            {status.encrypted ? 'Change…' : 'Turn on…'}
+            {status.encrypted ? 'Trocar…' : 'Ligar…'}
           </Button>
         </div>
       )}
@@ -627,9 +635,9 @@ function Encryption({
           }}
         >
           <p className="sync-encrypt-note">
-            Everything is uploaded again{status.encrypted ? ' under the new passphrase' : ', encrypted, with your connected calendars'}.
-            Your other devices will ask for the passphrase the next time they sync.{' '}
-            {status.encrypted ? 'Turning encryption off removes your calendars from the repository. ' : ''}
+            Tudo sobe de novo{status.encrypted ? ' com a nova frase secreta' : ', criptografado, com seus calendários conectados'}. Seus
+            outros dispositivos vão pedir a frase secreta na próxima sincronização.{' '}
+            {status.encrypted ? 'Desligar a criptografia tira seus calendários do repositório. ' : ''}
             {LOST_PASSPHRASE}
           </p>
           <input
@@ -638,8 +646,8 @@ function Encryption({
             value={passphrase}
             maxLength={SYNC_LIMITS.passphraseMax}
             autoComplete="new-password"
-            placeholder={status.encrypted ? 'New passphrase' : 'Passphrase'}
-            aria-label={status.encrypted ? 'New passphrase' : 'Passphrase'}
+            placeholder={status.encrypted ? 'Nova frase secreta' : 'Frase secreta'}
+            aria-label={status.encrypted ? 'Nova frase secreta' : 'Frase secreta'}
             onChange={(event) => setPassphrase(event.target.value)}
           />
           <input
@@ -648,8 +656,8 @@ function Encryption({
             value={repeat}
             maxLength={SYNC_LIMITS.passphraseMax}
             autoComplete="new-password"
-            placeholder="Again"
-            aria-label="Passphrase, again"
+            placeholder="De novo"
+            aria-label="Frase secreta, de novo"
             onChange={(event) => setRepeat(event.target.value)}
           />
           {problem && (
@@ -659,15 +667,15 @@ function Encryption({
           )}
           <div className="sync-encrypt-actions">
             <Button variant="ghost" onClick={() => setOpen(false)}>
-              Cancel
+              Cancelar
             </Button>
             {status.encrypted && (
               <Button disabled={busy} onClick={() => onChange(null)}>
-                Turn off encryption
+                Desligar a criptografia
               </Button>
             )}
             <Button type="submit" variant="primary" disabled={busy || !ready}>
-              {status.encrypted ? 'Change passphrase' : 'Encrypt and upload again'}
+              {status.encrypted ? 'Trocar a frase secreta' : 'Criptografar e subir de novo'}
             </Button>
           </div>
         </form>

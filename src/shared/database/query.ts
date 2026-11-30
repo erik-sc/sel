@@ -82,19 +82,19 @@ export function isRelativeDate(value: unknown): value is RelativeDate {
 }
 
 const RELATIVE_LABELS: Record<RelativeDate, string> = {
-  today: 'Today',
-  tomorrow: 'Tomorrow',
-  yesterday: 'Yesterday',
-  overdue: 'Before today',
-  by_today: 'Today or before',
-  next_7_days: 'Next 7 days',
-  past_7_days: 'Past 7 days',
-  this_week: 'This week',
-  next_week: 'Next week',
-  this_month: 'This month',
-  last_month: 'Last month',
-  past_30_days: 'Past 30 days',
-  this_year: 'This year'
+  today: 'Hoje',
+  tomorrow: 'Amanhã',
+  yesterday: 'Ontem',
+  overdue: 'Antes de hoje',
+  by_today: 'Hoje ou antes',
+  next_7_days: 'Próximos 7 dias',
+  past_7_days: 'Últimos 7 dias',
+  this_week: 'Esta semana',
+  next_week: 'Semana que vem',
+  this_month: 'Este mês',
+  last_month: 'Mês passado',
+  past_30_days: 'Últimos 30 dias',
+  this_year: 'Este ano'
 }
 
 export function relativeDateLabel(name: RelativeDate): string {
@@ -122,27 +122,27 @@ export function operatorLabel(op: FilterOperator, type: PropertyType): string {
   const isDate = isDateLikeType(type)
   switch (op) {
     case 'contains':
-      return 'contains'
+      return 'contém'
     case 'not_contains':
-      return 'does not contain'
+      return 'não contém'
     case 'equals':
-      return type === 'number' ? '=' : 'is'
+      return type === 'number' ? '=' : 'é'
     case 'not_equals':
-      return type === 'number' ? '≠' : 'is not'
+      return type === 'number' ? '≠' : 'não é'
     case 'is_empty':
-      return 'is empty'
+      return 'está vazio'
     case 'is_not_empty':
-      return 'is not empty'
+      return 'não está vazio'
     case 'gt':
-      return isDate ? 'is after' : '>'
+      return isDate ? 'é depois de' : '>'
     case 'lt':
-      return isDate ? 'is before' : '<'
+      return isDate ? 'é antes de' : '<'
     case 'checked':
-      return 'is checked'
+      return 'está marcada'
     case 'unchecked':
-      return 'is not checked'
+      return 'não está marcada'
     case 'date_is':
-      return 'is within'
+      return 'está em'
   }
 }
 
@@ -614,7 +614,7 @@ export interface RowGroup {
  * option (in option order, empty groups included); the "no value" group comes first.
  */
 export function groupRows(rows: Block[], property: PropertySchema | undefined, ctx?: CellContext): RowGroup[] {
-  const none: RowGroup = { key: null, label: property ? `No ${property.name}` : 'No group', rows: [] }
+  const none: RowGroup = { key: null, label: property ? `Sem ${property.name}` : 'Sem grupo', rows: [] }
   if (!property) {
     none.rows = rows.slice()
     return [none]

@@ -4,10 +4,9 @@
 
 export type DataLocale = 'en' | 'pt-BR'
 
-/** The stored language when it is one of the two (the AI's answer language, until 1.0.0), else the system's. */
-export function dataLocale(stored: unknown, systemLocale: string | undefined): DataLocale {
-  if (stored === 'pt-BR' || stored === 'en') return stored
-  return typeof systemLocale === 'string' && /^pt\b/i.test(systemLocale) ? 'pt-BR' : 'en'
+/** sel speaks Brazilian Portuguese since 1.0.0, whatever the system's language; the arguments are kept for the callers. */
+export function dataLocale(_stored: unknown, _systemLocale: string | undefined): DataLocale {
+  return 'pt-BR'
 }
 
 export interface DataCopy {
