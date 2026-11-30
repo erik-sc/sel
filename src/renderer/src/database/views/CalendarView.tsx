@@ -1,4 +1,3 @@
-import { playSound } from '@/sound/player'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { JSX, KeyboardEvent } from 'react'
 import type { PropertySchema } from '@shared/types'
@@ -77,12 +76,16 @@ export function CalendarView(p: ViewProps): JSX.Element {
     actions.updateCell(rowId, dateProp, (current) => (L.isDateValue(current) ? L.shiftDateValue(current, day) : { start: day }))
   }
 
+  /** A drop says where the item went, with Desfazer (as rows and cards do since 1.0.0). */
   const dropOn = (day: string): void => {
     const dragged = draggedOf('event', databaseId)
     setDropDay(null)
     if (!dragged) return
     endDrag()
-    moveEvent(dragged.id, day)
+    const row = p.rows.find((r) => r.id === dragged.id)
+    const current = row ? L.getCellValue(row, dateProp) : null
+    const op = actions.cellUpdateOp(dragged.id, dateProp, L.isDateValue(current) ? L.shiftDateValue(current, day) : { start: day })
+    if (op) actions.runDrop([op], `Movido para ${L.formatDay(day)}`)
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
@@ -206,7 +209,6 @@ export function CalendarView(p: ViewProps): JSX.Element {
               }}
               onDrop={(event) => {
                 event.preventDefault()
-                playSound('drop')
                 dropOn(day.date)
               }}
             >

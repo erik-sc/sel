@@ -5,7 +5,8 @@
 // `briefing:get`.
 import { useEffect, useMemo } from 'react'
 import type { JSX } from 'react'
-import { localDay, type Briefing, type TodayItem } from '@shared/briefing'
+import { localDay, type Briefing, type BriefingEvent, type TodayItem } from '@shared/briefing'
+import { type GoogleEvents, type GoogleStatus } from '@shared/google'
 import { playSound } from '@/sound/player'
 import { shortDay } from '@/database/views/meta'
 import { openPage } from '@/store/tabs'
@@ -16,7 +17,23 @@ import { EventRow, Lines, openSettings, useLive, useNow } from './parts'
 import { dropFromToday, initToday, reloadToday, todayCount, useTodayList } from './todayList'
 import './today.css'
 
-const readBriefing = (force: boolean): Promise<Briefing> => window.api.briefing.get(force)
+interface Agenda {
+  briefing: Briefing
+  google: GoogleEvents | null
+  status: GoogleStatus | null
+}
+
+/** The day's events: the iCal calendars' (in the briefing) and the Google account's. */
+async function readAgenda(force: boolean): Promise<Agenda> {
+  const day = localDay()
+  const quiet = <T,>(promise: Promise<T>): Promise<T | null> => promise.catch(() => null)
+  const [briefing, google, status] = await Promise.all([
+    window.api.briefing.get(force),
+    quiet(window.api.google.events(day, day, force)),
+    quiet(window.api.google.status())
+  ])
+  return { briefing, google, status }
+}
 
 /** "segunda-feira, 30 de novembro". */
 function todayWords(day: string): string {
@@ -163,17 +180,28 @@ function Rows(): JSX.Element {
 }
 
 /** The day's events, below the rows, when a calendar is connected. */
-function Agenda({ briefing, now }: { briefing: Briefing; now: number }): JSX.Element | null {
-  const { today, tomorrowFirst, calendars } = briefing.events
+function Agenda({ agenda, now }: { agenda: Agenda; now: number }): JSX.Element | null {
+  const { briefing, google, status } = agenda
+  const { tomorrowFirst, calendars } = briefing.events
   const from = dayStart(briefing.date) ?? 0
   const to = useMemo(() => {
     const next = new Date(from)
     next.setDate(next.getDate() + 1)
     return next.getTime()
   }, [from])
+  const googleCalendars = status?.state === 'connected' ? status.calendars : []
+  const sources = useMemo(() => {
+    const map = new Map<string, { color: string; name: string; shown: boolean }>()
+    for (const c of calendars) map.set(c.id, { color: `var(--c-${c.color})`, name: c.label, shown: c.enabled })
+    for (const c of googleCalendars) map.set(c.id, { color: c.color, name: c.name, shown: c.shown })
+    return map
+  }, [calendars, googleCalendars])
+  const today = useMemo((): BriefingEvent[] => {
+    const all = [...briefing.events.today, ...(google?.events ?? [])].filter((event) => sources.get(event.calendarId)?.shown !== false)
+    return all.sort((a, b) => Number(b.allDay) - Number(a.allDay) || a.start - b.start)
+  }, [briefing.events.today, google, sources])
   const moments = useMemo(() => eventMoments(today, now), [today, now])
-  const colors = useMemo(() => new Map(calendars.map((calendar) => [calendar.id, calendar])), [calendars])
-  if (calendars.length === 0) return null
+  if (calendars.length === 0 && googleCalendars.length === 0) return null
   const enabled = calendars.filter((calendar) => calendar.enabled)
   const failing = enabled.filter((calendar) => !calendar.ok)
   return (
@@ -182,14 +210,15 @@ function Agenda({ briefing, now }: { briefing: Briefing; now: number }): JSX.Ele
         Agenda
       </h2>
       {today.length === 0 ? (
-        <p className="today-quiet">{enabled.length === 0 ? 'Seus calendários estão desligados.' : 'Nada marcado para hoje.'}</p>
+        <p className="today-quiet">{[...sources.values()].some((s) => s.shown) ? 'Nada marcado para hoje.' : 'Seus calendários estão desligados.'}</p>
       ) : (
         <ul className="today-list today-agenda">
           {today.map((event, index) => (
             <EventRow
               key={event.id}
               event={event}
-              calendar={colors.get(event.calendarId)}
+              color={sources.get(event.calendarId)?.color ?? 'var(--c-gray)'}
+              calendarName={sources.get(event.calendarId)?.name}
               moment={moments[index]}
               time={eventTime(event, from, to)}
             />
@@ -207,6 +236,11 @@ function Agenda({ briefing, now }: { briefing: Briefing; now: number }): JSX.Ele
           {note}
         </p>
       ))}
+      {(google?.offline || status?.offline) && (
+        <p className="today-note" role="status">
+          Sem conexão com o Google: mostrando o que foi lido antes.
+        </p>
+      )}
       <p className="today-tomorrow">
         <button type="button" className="today-link is-inline" onClick={openSettings}>
           Calendários…
@@ -217,7 +251,7 @@ function Agenda({ briefing, now }: { briefing: Briefing; now: number }): JSX.Ele
 }
 
 export function TodayScreen(): JSX.Element {
-  const { data } = useLive(readBriefing, 'the briefing')
+  const { data } = useLive(readAgenda, 'the agenda')
   const now = useNow()
   const count = useTodayList(todayCount)
   const day = useTodayList((state) => state.list?.date) ?? localDay(now)
@@ -235,7 +269,7 @@ export function TodayScreen(): JSX.Element {
         </p>
       </header>
       <Rows />
-      {data && <Agenda briefing={data} now={now} />}
+      {data?.briefing && <Agenda agenda={data} now={now} />}
     </article>
   )
 }

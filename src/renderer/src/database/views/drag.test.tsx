@@ -9,6 +9,7 @@ import { getBlock, putBlocks } from '@/store/blocks'
 import { useToasts } from '@/ui/toast'
 import type { ViewProps } from '../common'
 import { BoardView } from './BoardView'
+import { CalendarView } from './CalendarView'
 import { ListView } from './ListView'
 
 beforeAll(() => {
@@ -155,5 +156,35 @@ describe('dragging board cards', () => {
     await act(async () => shown.action?.run())
     expect(getBlock('a')?.props.values?.status).toBe('todo')
     expect(getBlock('db')?.content).toEqual(['a', 'b', 'c'])
+  })
+})
+
+describe('dragging calendar items', () => {
+  const due: PropertySchema = { id: 'due', name: 'Data', type: 'date' }
+  const calSchema = { ...schema, due }
+  const calendar: DatabaseView = { id: 'c', name: 'Calendário', type: 'calendar', visibleProperties: ['title'], filters: [], sorts: [], groupBy: 'due' }
+  const now = new Date()
+  const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+
+  it('moves an item to the day it is dropped on, and "Desfazer" brings it back', async () => {
+    await act(async () =>
+      putBlocks([
+        { ...database, props: { ...database.props, schema: calSchema, views: [calendar] } },
+        { ...row('a'), props: { title: [['A']], values: { due: { start: `${month}-10` } } } },
+        row('b'),
+        row('c')
+      ])
+    )
+    const rows = ['a', 'b', 'c'].map((id) => getBlock(id) as Block)
+    await render(<CalendarView {...props()} schema={calSchema} view={calendar} rows={rows} />)
+    await act(async () => fire(document.querySelector('[data-event-id="a"]') as Element, 'dragstart'))
+    const target = document.querySelector(`[data-day="${month}-12"]`) as Element
+    await act(async () => fire(target, 'dragover'))
+    await act(async () => fire(target, 'drop'))
+    expect(getBlock('a')?.props.values?.due).toEqual({ start: `${month}-12` })
+    const [shown] = useToasts.getState().toasts
+    expect(shown.message).toMatch(/^Movido para /)
+    await act(async () => shown.action?.run())
+    expect(getBlock('a')?.props.values?.due).toEqual({ start: `${month}-10` })
   })
 })

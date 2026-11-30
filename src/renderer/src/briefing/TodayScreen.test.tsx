@@ -45,8 +45,10 @@ const LIST: TodayList = {
 const completeTask = vi.fn()
 
 /** fakeApi answers every call with a value; completeTask is watched for the id it is given. */
+let answers: Record<string, unknown> = {}
+
 function api(): unknown {
-  const base = fakeApi({ 'briefing.today': LIST, 'briefing.get': undefined }) as { briefing: object }
+  const base = fakeApi({ 'briefing.today': LIST, 'briefing.get': undefined, ...answers }) as { briefing: object }
   return new Proxy(base, {
     get: (target, prop) =>
       prop === 'briefing'
@@ -58,6 +60,7 @@ function api(): unknown {
 }
 
 beforeEach(() => {
+  answers = {}
   opened.length = 0
   completeTask.mockReset().mockResolvedValue({ token: 'tok' })
   ;(window as unknown as { api: unknown }).api = api()
@@ -93,5 +96,38 @@ describe('Hoje', () => {
     const toast = useToasts.getState().toasts.at(-1)
     expect(toast?.message).toBe('Pagar conta concluída')
     expect(toast?.action?.label).toBe('Desfazer')
+  })
+
+  it('lists the Google events of the day under Agenda', async () => {
+    const day = new Date()
+    const at = (h: number): number => new Date(day.getFullYear(), day.getMonth(), day.getDate(), h).getTime()
+    answers = {
+      'briefing.get': {
+        date: LIST.date,
+        greeting: '',
+        events: { today: [], calendars: [] },
+        tasks: { overdue: [], today: [], more: 0 },
+        updatedAt: 0
+      },
+      'google.status': {
+        state: 'connected',
+        email: 'erik@gmail.com',
+        offline: false,
+        canStore: true,
+        calendars: [{ id: 'erik@gmail.com', name: 'Érik', color: '#b7d4ed', primary: true, shown: true }]
+      },
+      'google.events': {
+        from: '',
+        to: '',
+        offline: false,
+        events: [{ id: 'g1', calendarId: 'erik@gmail.com', title: 'Daily', start: at(9), end: at(10), allDay: false, recurring: true }]
+      }
+    }
+    ;(window as unknown as { api: unknown }).api = api()
+    const root = await render(<TodayScreen />)
+    await settle()
+    expect(root.querySelector('#today-agenda')?.textContent).toBe('Agenda')
+    expect([...root.querySelectorAll('.today-event-title')].map((el) => el.textContent?.replace(/(Agora|A seguir)$/, ''))).toEqual(['Daily'])
+    expect(root.querySelector('.today-dot')?.getAttribute('aria-label')).toBe('Érik')
   })
 })
