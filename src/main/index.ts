@@ -13,6 +13,7 @@ import { readTheme, registerIpc, type SyncHooks } from './ipc'
 import { recordingGrants } from './meetings/grant'
 import { handleDisplayMedia } from './meetings/register'
 import { adoptLegacyProfile, DB_FILE } from './legacy'
+import { copyBeforeOne } from './data/beforeOne'
 import { LOGS_DIR, startLog } from './log'
 import { attachShortcuts, buildMenu } from './menu'
 import { raiseNotice } from './notices'
@@ -328,6 +329,7 @@ function openStore(): Repository | null {
   } catch (err) {
     console.error('[main] could not put the chosen backup in place', err)
   }
+  if (copyBeforeOne(userData, DB_FILE)) mark('copy before 1.0.0 kept')
   try {
     const opened = openDatabase(join(userData, DB_FILE))
     mark('db open')
