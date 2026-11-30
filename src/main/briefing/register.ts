@@ -7,7 +7,7 @@ import { defineFeature, type Registered } from '../feature'
 
 /**
  * The `briefing:*` channels. This file is all of the briefing that loads at start-up: the
- * rest (the calendar reader, the parser, the bundled phrases) is imported when a window first
+ * rest (the calendar reader, the parser) is imported when a window first
  * asks. Every handler is registered by ../ipc.ts behind its wrapper, which checks the sender and
  * reduces failures to safe messages, and every argument is validated by the service before it is used.
  */
@@ -36,11 +36,8 @@ export function registerBriefingIpc({ repo, onCalendarsChanged }: BriefingIpcCon
   const handlers: Handlers<'briefing'> = {
     'briefing:get': async ([force]) => (await briefing()).service.get(force === true),
     'briefing:agenda': async ([from, to, force]) => (await briefing()).service.agenda(from, to, force === true),
-    'briefing:anotherPhrase': async () => (await briefing()).service.anotherPhrase(),
     'briefing:completeTask': async ([id]) => (await briefing()).service.completeTask(id),
     'briefing:undoCompleteTask': async ([token]) => (await briefing()).service.undoCompleteTask(token),
-    'briefing:ensurePhrasesDatabase': async () => (await briefing()).service.ensurePhrasesDatabase(),
-    'briefing:addPhrase': async ([id]) => (await briefing()).service.addPhrase(id),
     'briefing:databases': async () => (await briefing()).service.databases(),
 
     // Calendars. An address comes in through `add` and never goes out again.
@@ -79,7 +76,7 @@ export function registerBriefingIpc({ repo, onCalendarsChanged }: BriefingIpcCon
   }
 }
 
-/** The briefing's main side: Today's calendars, tasks and phrase. Calendars sync. */
+/** The briefing's main side: Today's calendars and tasks. Calendars sync. */
 export const briefingFeature = defineFeature({
   namespace: 'briefing',
   register: (ctx): BriefingAccess & Registered<'briefing'> =>

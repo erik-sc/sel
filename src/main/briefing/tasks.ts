@@ -27,7 +27,7 @@ export interface TaskOptions {
   today: string
   /** Database ids to draw from; null or undefined = every database that has a done signal. */
   databases?: readonly string[] | null
-  /** Database ids never drawn from (the phrases collection). */
+  /** Database ids never drawn from (the old phrases collection). */
   exclude?: readonly string[]
   /** Unchecked to-do blocks of pages edited at or after `todoSince` (ms). */
   includeTodos?: boolean

@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { NOTEBOOK_ID } from '../../shared/notebook'
 import type { Block } from '../../shared/types'
 import type { Repository } from './repository'
 import { openTestRepository } from './testing'
@@ -105,8 +104,6 @@ describe('what cannot be archived', () => {
   it('refuses built-in blocks, linked views, database rows and ordinary blocks', () => {
     const tasks = repo.create({ type: 'database', parentId: null, props: { title: [['Tasks']], system: 'tasks' } })
     expect(() => archive(tasks.id)).toThrow(/built-in/)
-    const notebook = repo.create({ id: NOTEBOOK_ID, type: 'page', parentId: null, props: { system: 'notebook' } })
-    expect(() => archive(notebook.id)).toThrow(/built-in/)
 
     const source = repo.create({ type: 'database', parentId: null, props: { title: [['Source']] } })
     const linked = repo.create({ type: 'database', parentId: null, props: { sourceId: source.id } })

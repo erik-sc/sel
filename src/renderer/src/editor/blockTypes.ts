@@ -52,10 +52,8 @@ export interface SlashItem {
   hint: string
   glyph: string
   keywords: string
-  /** `turn` converts the current block; `insert` adds a new block; `columns` makes a row of `columns` empty text blocks. */
-  kind: 'turn' | 'insert' | 'columns'
-  /** `columns` only: how many columns the row has. Its label and hint come from editor/copy.ts. */
-  columns?: number
+  /** `turn` converts the current block; `insert` adds a new block. */
+  kind: 'turn' | 'insert'
   type: BlockType
   view?: ViewType
   /** Opens the picker of source databases and inserts a linked view of the chosen one (showing it as `view`). */
@@ -246,28 +244,23 @@ export function foldSearch(text: string): string {
 
 /**
  * The items for a query, in English or Portuguese, accents and case aside: those whose
- * label starts with it, then the column items when a word of their label does ("col": "2 columns",
- * before Toggle's "collapse"), then those with a search word that does, then those that merely
- * contain it. Only the column items get that second rank, so no other query changes its order.
- * `columns` false leaves out "2 columns" and "3 columns" (the block is nested or in a row already).
+ * label starts with it, then those with a search word that does, then those that merely contain it.
  */
 export function filterSlashItems(query: string): SlashItem[] {
   const all = SLASH_ITEMS
   const q = foldSearch(query.trim())
   if (!q) return all
   const label: SlashItem[] = []
-  const labelWord: SlashItem[] = []
   const word: SlashItem[] = []
   const contains: SlashItem[] = []
   for (const item of all) {
     const name = foldSearch(item.label)
     const keywords = foldSearch(`${item.keywords} ${SLASH_KEYWORDS_PT[item.id] ?? ''}`)
     if (name.startsWith(q)) label.push(item)
-    else if (item.kind === 'columns' && name.split(' ').some((w) => w.startsWith(q))) labelWord.push(item)
     else if (keywords.split(' ').some((k) => k.startsWith(q))) word.push(item)
     else if (name.includes(q) || keywords.includes(q)) contains.push(item)
   }
-  return [...label, ...labelWord, ...word, ...contains]
+  return [...label, ...word, ...contains]
 }
 
 export const CODE_LANGUAGES = [

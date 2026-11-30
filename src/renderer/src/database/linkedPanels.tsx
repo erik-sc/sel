@@ -7,7 +7,6 @@ import type { Block, BlockProps, ViewType } from '@shared/types'
 import { fetchBlocks, getBlock, newId } from '@/store/blocks'
 import { ArrowUpRight, Database, Page, Search } from '@/ui/icons'
 import * as L from './logic'
-import { markFreshChart } from './chartFresh'
 import './linked.css'
 import { IconGlyph } from '@/ui/IconGlyph'
 
@@ -227,8 +226,6 @@ export function SourcePicker({ onPick, onCreateNew, view = 'table' }: SourcePick
   const pick = (item: PickItem): void => {
     const props = L.linkedViewProps(getBlock(item.id), storeLookup, newId, view)
     if (!props) return
-    // A chart that was just inserted offers its type as a one-click choice.
-    if (view === 'chart') for (const created of props.views ?? []) markFreshChart(created.id)
     onPick(props)
   }
 
@@ -238,7 +235,7 @@ export function SourcePicker({ onPick, onCreateNew, view = 'table' }: SourcePick
       label="Search databases"
       placeholder="Search databases…"
       loading={loading}
-      heading={view === 'chart' ? 'Chart a database' : view === 'calc' ? 'Calculate from a database' : 'Link to a database'}
+      heading="Link to a database"
       onPick={pick}
       empty={(query) => (
         <>

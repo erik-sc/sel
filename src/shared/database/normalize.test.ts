@@ -178,7 +178,8 @@ describe('normalizeDatabase: views', () => {
       { id: '__proto__', name: 'x'.repeat(500), type: 'gallery' }
     ])
     expect(new Set(views.map((v) => v.id)).size).toBe(4)
-    expect(views.map((v) => v.type)).toEqual(['table', 'table', 'list', 'gallery'])
+    // A gallery (removed in 1.0.0) opens as a table.
+    expect(views.map((v) => v.type)).toEqual(['table', 'table', 'list', 'table'])
     expect(views[2].name).toBe('List')
     expect(views[3].name).toHaveLength(L.MAX_NAME_LENGTH)
     for (const v of views) expect(v.visibleProperties[0]).toBe('t')

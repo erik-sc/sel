@@ -239,18 +239,12 @@ describe('block catalogue', () => {
     expect(first('imagem')).toBe('image')
     expect(first('codigo')).toBe('code')
     expect(first('divisor')).toBe('divider')
-    expect(first('reuniao')).toBe('meeting')
-    expect(first('grafico')).toBe('chart')
     expect(
       filterSlashItems('lista')
         .map((i) => i.id)
         .slice(0, 3)
     ).toEqual(['bullet', 'number', 'todo'])
     expect(filterSlashItems('banco de dados').map((i) => i.id)).toEqual(['db-table', 'db-board', 'db-list', 'db-linked'])
-    expect(filterSlashItems('resumir', true)[0].id).toBe('ai-summarize')
-    expect(filterSlashItems('resumir', false)).toEqual([])
-    // With AI on, a block still comes before an AI action that shares the word.
-    for (const query of ['tarefa', 'lista', 'texto', 'titulo']) expect(filterSlashItems(query, true)[0].kind).not.toBe('ai')
     // English stays as it was: an item whose label starts with the query comes first.
     expect(first('to')).toBe('todo')
     expect(first('c')).toBe('callout')

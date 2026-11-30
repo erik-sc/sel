@@ -6,7 +6,6 @@ import type { JSX } from 'react'
 import type { BriefingCalendar, BriefingEvent, BriefingTask, BriefingTasks } from '@shared/briefing'
 import type { Block } from '@shared/types'
 import { TASKS_DATABASE_ID } from '@shared/tasks'
-import { newMeeting } from '@/meetings/gate'
 import { useBlock, useBlocks } from '@/store/blocks'
 import { openPage } from '@/store/tabs'
 import * as L from '@/database/logic'
@@ -171,26 +170,6 @@ export function EventRow({
         </span>
         {event.location && <span className="today-event-meta">{event.location}</span>}
       </span>
-      {!event.allDay && moment !== 'past' && (
-        <button
-          type="button"
-          className="today-event-notes"
-          onClick={() =>
-            void newMeeting({
-              event: {
-                title: event.title,
-                start: event.start,
-                end: event.end,
-                ...(event.uid ? { uid: event.uid } : {}),
-                ...(event.location ? { location: event.location } : {}),
-                ...(event.description ? { description: event.description } : {})
-              }
-            })
-          }
-        >
-          Take notes
-        </button>
-      )}
     </li>
   )
 }

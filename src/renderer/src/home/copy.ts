@@ -49,7 +49,7 @@ export const HOME_COPY: Record<HomeLocale, HomeCopy> = {
     startupLabel: 'When sel opens',
     startupHelp: 'On this device only.',
     startup: { tabs: 'Restore tabs', home: 'Open the home', both: 'Both, home first' },
-    screens: { _today: 'Today', _tasks: 'Tasks', _calendar: 'Calendar', _notebook: 'Ink notebook' },
+    screens: { _today: 'Today', _tasks: 'Tasks', _calendar: 'Calendar' },
     openHome: 'Open the home',
     saveFailed: 'The home could not be saved.'
   },
@@ -69,7 +69,7 @@ export const HOME_COPY: Record<HomeLocale, HomeCopy> = {
     startupLabel: 'Ao abrir o sel',
     startupHelp: 'Só neste dispositivo.',
     startup: { tabs: 'Restaurar abas', home: 'Abrir a home', both: 'Os dois (home primeiro)' },
-    screens: { _today: 'Hoje', _tasks: 'Tarefas', _calendar: 'Calendário', _notebook: 'Caderno de tinta' },
+    screens: { _today: 'Hoje', _tasks: 'Tarefas', _calendar: 'Calendário' },
     openHome: 'Abrir a home',
     saveFailed: 'Não foi possível salvar a home.'
   }

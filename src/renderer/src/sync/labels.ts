@@ -78,7 +78,7 @@ export function conflictCount(entry: SyncActivity): number {
 /** The words of the notification after a merge that had to choose. */
 export function conflictMessage(entry: SyncActivity): string {
   const count = conflictCount(entry)
-  return `${count} ${count === 1 ? 'block was' : 'blocks were'} changed on both devices; the other ${count === 1 ? 'version is' : 'versions are'} in version history`
+  return `${count} ${count === 1 ? 'block was' : 'blocks were'} changed on both devices; the other ${count === 1 ? 'version is' : 'versions are'} kept in the file`
 }
 
 /** What is wrong with the address in the field, or null when it can be used. Empty is not an error yet. */

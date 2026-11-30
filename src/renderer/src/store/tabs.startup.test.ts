@@ -166,7 +166,8 @@ describe('start-up', () => {
       activeId: 't6'
     }
     const { tabs, active, module } = await start()
-    expect(tabs).toEqual(['p1', 'p2', '_notebook'])
+    // The Meditations' screen is gone (1.0.0): its old page is a page like any other.
+    expect(tabs).toEqual(['p1', 'p2', 'sel-notebook'])
     // The active tab was a duplicate: the tab it duplicated is in front.
     expect(active).toBe('p2')
     expect(module.useTabs.getState().activeId).toBe('t2')
@@ -175,7 +176,7 @@ describe('start-up', () => {
       tabs: [
         { id: 't1', history: ['p1'], index: 0 },
         { id: 't2', history: ['p2'], index: 0 },
-        { id: 't4', history: ['_notebook'], index: 0 }
+        { id: 't4', history: ['sel-notebook'], index: 0 }
       ],
       activeId: 't2'
     })

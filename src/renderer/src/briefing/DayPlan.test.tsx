@@ -66,8 +66,6 @@ function briefing(tasks: BriefingTask[], events: BriefingEvent[] = []): Briefing
   return {
     date: DAY,
     greeting: 'Hello',
-    phrase: null,
-    hasPhrases: false,
     events: { today: events, calendars: [{ id: 'cal', label: 'Work', color: 'blue', enabled: true, ok: true } as never] },
     tasks: { overdue: [], today: tasks, more: 0 },
     updatedAt: 0

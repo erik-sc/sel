@@ -76,9 +76,9 @@ describe('labels', () => {
         { pageId: 'q', title: 'Notes', blocks: 1 }
       ]
     })
-    expect(conflictMessage(two)).toBe('2 blocks were changed on both devices; the other versions are in version history')
+    expect(conflictMessage(two)).toBe('2 blocks were changed on both devices; the other versions are kept in the file')
     expect(conflictMessage(activity({ conflicts: [{ pageId: 'p', title: 'Plan', blocks: 1 }] }))).toBe(
-      '1 block was changed on both devices; the other version is in version history'
+      '1 block was changed on both devices; the other version is kept in the file'
     )
   })
 
@@ -128,7 +128,7 @@ describe('store', () => {
   beforeEach(() => {
     store.resetSyncStore()
     for (const item of toasts.useToasts.getState().toasts) toasts.dismissToast(item.id)
-    ui.useUi.setState({ settingsOpen: false, settingsSection: null, historyPageId: null })
+    ui.useUi.setState({ settingsOpen: false, settingsSection: null })
     api.app.getSetting.mockReset().mockResolvedValue(null)
     api.sync.status.mockReset().mockResolvedValue(status())
   })
@@ -181,15 +181,13 @@ describe('store', () => {
     expect(ui.useUi.getState()).toMatchObject({ settingsOpen: true, settingsSection: 'sync' })
   })
 
-  it('tells about blocks changed on both devices once, with a way to review them', async () => {
+  it('tells about blocks changed on both devices once', async () => {
     await store.initSync()
     const entry = activity({ at: 2000, received: 1, from: 'Desk', conflicts: [{ pageId: 'page-1', title: 'Plan', blocks: 2 }] })
     emit(status({ activity: [entry] }))
-    expect(messages()).toEqual(['2 blocks were changed on both devices; the other versions are in version history'])
+    expect(messages()).toEqual(['2 blocks were changed on both devices; the other versions are kept in the file'])
     const [item] = toasts.useToasts.getState().toasts
-    expect(item.action?.label).toBe('Review')
-    item.action?.run()
-    expect(ui.useUi.getState().historyPageId).toBe('page-1')
+    expect(item.action).toBeUndefined()
     for (const shown of toasts.useToasts.getState().toasts) toasts.dismissToast(shown.id)
     // The same entry arriving again (every status carries the list) is not announced again.
     emit(status({ activity: [entry] }))

@@ -725,7 +725,7 @@ describe('restore: replace', () => {
       props: {
         title: [['Renamed']],
         schema: { title: { id: 'title', name: 'Task', type: 'title' }, extra: { id: 'extra', name: 'Extra', type: 'text' } },
-        views: [{ ...views[0], id: 'chart', name: 'Chart', type: 'chart', chart: { kind: 'bar', y: { aggregate: 'count' } } }]
+        views: [{ ...views[0], id: 'board', name: 'Board', type: 'board' }]
       }
     })
     repo.update(r1.id, { props: { title: [['ONE']], values: { n: 100, extra: 'x' }, icon: '🔥', cover: 'var(--c-red-bg)' } })
@@ -795,12 +795,11 @@ describe('restore: replace', () => {
         views: [
           {
             id: 'c',
-            name: 'Chart',
-            type: 'chart',
+            name: 'List',
+            type: 'list',
             visibleProperties: [],
             filters: [],
-            sorts: [],
-            chart: { kind: 'pie', y: { aggregate: 'count' } }
+            sorts: []
           }
         ]
       }
@@ -809,7 +808,7 @@ describe('restore: replace', () => {
     const own = repo.saveVersion(view.id)
     repo.update(view.id, { props: { views: [{ id: 't', name: 'Table', type: 'table', visibleProperties: [], filters: [], sorts: [] }] } })
     repo.restoreVersion(own.id, 'replace')
-    expect(repo.get(view.id)!.props.views![0].chart).toEqual({ kind: 'pie', y: { aggregate: 'count' } })
+    expect(repo.get(view.id)!.props.views![0].type).toBe('list')
 
     repo.delete(view.id)
     repo.delete(d.id)

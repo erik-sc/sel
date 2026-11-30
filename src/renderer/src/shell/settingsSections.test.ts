@@ -6,14 +6,8 @@ describe('the sections of Settings', () => {
     expect(SETTINGS_SECTIONS.map((section) => [section.id, section.label])).toEqual([
       ['general', 'General'],
       ['sidebar', 'Sidebar'],
-      ['history', 'History'],
-      ['ai', 'AI'],
-      ['herman', 'Herman'],
-      ['notifications', 'Notifications'],
       ['sync', 'Sync'],
       ['today', 'Today'],
-      ['meetings', 'Meetings'],
-      ['pomodoro', 'Pomodoro'],
       ['mcp', 'MCP']
     ])
     const orders = SETTINGS_SECTIONS.map((section) => section.order)
@@ -21,11 +15,6 @@ describe('the sections of Settings', () => {
   })
 
   it('fetch with the window the panels that used to be part of it', () => {
-    expect(SETTINGS_SECTIONS.filter((section) => section.withDialog).map((section) => section.id)).toEqual([
-      'general',
-      'history',
-      'ai',
-      'today'
-    ])
+    expect(SETTINGS_SECTIONS.filter((section) => section.withDialog).map((section) => section.id)).toEqual(['general', 'today'])
   })
 })

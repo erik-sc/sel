@@ -5,25 +5,13 @@ import {
   BRIEFING_LIMITS,
   CALENDAR_COLORS,
   CALENDAR_ERROR_TEXT,
-  TRADITION_LABELS,
-  TRADITIONS,
   type BriefingCalendar,
   type BriefingDatabase,
   type CalendarColor,
   type CalendarTestResult,
-  type OpenOnLaunch,
-  type OwnPhrases,
-  type Tradition
+  type OpenOnLaunch
 } from '@shared/briefing'
-import { plainText } from '@shared/richtext'
-import { bellOn, NOTEBOOK_BELL_KEY } from '@shared/notebook'
-import { SKY_ENABLED_KEY, SKY_EVENTS_KEY, SKY_HEMISPHERE_KEY, type Hemisphere } from '@shared/sky'
-import { COPY as SKY_COPY } from '@/sky/copy'
-import { setSkyEnabled } from '@/sky/route'
 import { ConfirmButton, Segmented } from '@/appearance/controls'
-import { openPage } from '@/store/tabs'
-import { refreshTree } from '@/store/tree'
-import { setSettingsOpen } from '@/store/ui'
 import { openSyncSettings, useSync } from '@/sync/store'
 import { Button } from '@/ui/Button'
 import { notifyError } from '@/ui/toast'
@@ -42,11 +30,6 @@ const LAUNCH: { value: OpenOnLaunch; label: string }[] = [
   { value: 'always', label: 'Always' },
   { value: 'never', label: 'Never' }
 ]
-const OWN: { value: OwnPhrases; label: string }[] = [
-  { value: 'balanced', label: 'Balanced' },
-  { value: 'mostly', label: 'Mostly mine' },
-  { value: 'never', label: 'Never' }
-]
 
 interface Values {
   openOnLaunch: OpenOnLaunch
@@ -56,10 +39,6 @@ interface Values {
   maxItems: number
   /** Null: every database that has a done signal. */
   databases: string[] | null
-  /** Null: all of them. */
-  traditions: Tradition[] | null
-  ownPhrases: OwnPhrases
-  phrasesDatabaseId: string | null
 }
 
 const DEFAULTS: Values = {
@@ -68,10 +47,7 @@ const DEFAULTS: Values = {
   includeNoDate: false,
   includeTodos: false,
   maxItems: BRIEFING_LIMITS.maxItems.default,
-  databases: null,
-  traditions: null,
-  ownPhrases: 'balanced',
-  phrasesDatabaseId: null
+  databases: null
 }
 
 const KEYS = Object.keys(DEFAULTS) as (keyof Values)[]
@@ -358,54 +334,12 @@ function count(n: number, word: string): string {
 
 // ---- the section --------------------------------------------------------------
 
-// ---- closing the day --------------------------------------------------------------
-
-/** Whether closing the day rings its soft bell (notebook/bell.ts). */
-function CloseDaySettings(): JSX.Element {
-  const [bell, setBell] = useState(true)
-
-  useEffect(() => {
-    let alive = true
-    window.api.app.getSetting(NOTEBOOK_BELL_KEY).then(
-      (stored) => alive && setBell(bellOn(stored)),
-      (error: unknown) => console.error('the bell setting failed to load', error)
-    )
-    return () => {
-      alive = false
-    }
-  }, [])
-
-  const choose = (value: 'on' | 'off'): void => {
-    const next = value === 'on'
-    setBell(next)
-    window.api.app.setSetting(NOTEBOOK_BELL_KEY, next).catch((error: unknown) => {
-      setBell(!next)
-      failed(error)
-    })
-  }
-
-  return (
-    <section className="ap-group">
-      <div className="ap-group-head">
-        <h3 className="ap-group-title">Closing the day</h3>
-      </div>
-      <div className="ap-list">
-        <Row label="Bell" help="A soft bell when the window rests at the end of Close the day.">
-          <Segmented label="Bell" value={bell ? 'on' : 'off'} options={ON_OFF} onChange={choose} />
-        </Row>
-      </div>
-    </section>
-  )
-}
-
 export function TodaySection(): JSX.Element {
   const [values, setValues] = useState<Values>(DEFAULTS)
   const [loaded, setLoaded] = useState(false)
   const [name, setName] = useState('')
   const [maxItems, setMaxItems] = useState(String(DEFAULTS.maxItems))
   const [databases, setDatabases] = useState<BriefingDatabase[]>([])
-  /** Every database, for choosing the one that holds the phrases. */
-  const [all, setAll] = useState<{ id: string; name: string }[]>([])
 
   useEffect(() => {
     let alive = true
@@ -425,10 +359,6 @@ export function TodaySection(): JSX.Element {
       .catch((error: unknown) => console.error('today settings failed to load', error))
     window.api.briefing.databases().then(
       (list) => alive && setDatabases(list),
-      (error: unknown) => console.error('databases failed to load', error)
-    )
-    window.api.databases.list().then(
-      (list) => alive && setAll(list.map((database) => ({ id: database.id, name: plainText(database.props.title) || 'Untitled' }))),
       (error: unknown) => console.error('databases failed to load', error)
     )
     return () => {
@@ -467,24 +397,6 @@ export function TodaySection(): JSX.Element {
     const current = chosen ?? detected.map((entry) => entry.id)
     const next = current.includes(database.id) ? current.filter((id) => id !== database.id) : [...current, database.id]
     set('databases', next)
-  }
-
-  const traditions = values.traditions && values.traditions.length ? values.traditions : [...TRADITIONS]
-  const toggleTradition = (tradition: Tradition): void => {
-    const next = traditions.includes(tradition) ? traditions.filter((entry) => entry !== tradition) : [...traditions, tradition]
-    // Turning the last one off would leave nothing to show: all come back on instead.
-    set('traditions', next.length === 0 || next.length === TRADITIONS.length ? null : TRADITIONS.filter((entry) => next.includes(entry)))
-  }
-
-  const openPhrases = (): void => {
-    window.api.briefing.ensurePhrasesDatabase().then(
-      ({ id }) => {
-        void refreshTree().catch(() => undefined)
-        setSettingsOpen(false)
-        openPage(id)
-      },
-      (error: unknown) => notifyError('Could not open the phrases database.', error)
-    )
   }
 
   return (
@@ -603,149 +515,7 @@ export function TodaySection(): JSX.Element {
             today, and for today when its date is today or its Status is one like “In progress”.
           </p>
         </section>
-
-        <section className="ap-group">
-          <div className="ap-group-head">
-            <h3 className="ap-group-title">Phrase of the day</h3>
-          </div>
-          <div className="ap-list ts-checks" role="group" aria-label="Traditions to draw phrases from">
-            {TRADITIONS.map((tradition) => (
-              <label className="ap-row ts-check" key={tradition}>
-                <input type="checkbox" checked={traditions.includes(tradition)} onChange={() => toggleTradition(tradition)} />
-                <span className="ap-row-text">
-                  <span className="ap-row-label">{TRADITION_LABELS[tradition]}</span>
-                </span>
-              </label>
-            ))}
-          </div>
-          <div className="ap-list ts-own">
-            <Row
-              label="Your own phrases"
-              help="A database with one row per phrase: its author, its source and a Favourite checkbox. Favourites come up more often. Create one called Phrases, or choose a database you already have."
-            >
-              <select
-                className="ap-field ts-select"
-                aria-label="Database that holds your phrases"
-                value={
-                  values.phrasesDatabaseId && all.some((database) => database.id === values.phrasesDatabaseId)
-                    ? values.phrasesDatabaseId
-                    : ''
-                }
-                onChange={(event) => set('phrasesDatabaseId', event.target.value || null)}
-              >
-                <option value="">{all.some((database) => database.id === values.phrasesDatabaseId) ? 'None' : 'Not created yet'}</option>
-                {all.map((database) => (
-                  <option key={database.id} value={database.id}>
-                    {database.name}
-                  </option>
-                ))}
-              </select>
-              <Button onClick={openPhrases}>
-                {values.phrasesDatabaseId && all.some((database) => database.id === values.phrasesDatabaseId) ? 'Open' : 'Create'}
-              </Button>
-            </Row>
-            <Row label="Use your own" help="Balanced: half of the days, once you have ten of your own. Mostly mine: four days in five.">
-              <Segmented
-                label="Use your own phrases"
-                value={values.ownPhrases}
-                options={OWN}
-                onChange={(value) => set('ownPhrases', value)}
-              />
-            </Row>
-          </div>
-          <p className="ap-note">
-            The phrases that come with sel are passages from texts in the public domain — Marcus Aurelius, Epictetus, Seneca, the
-            Dhammapada, the Tao Te Ching, Thoreau, Tagore and others — and the same one stays all day. Writers still in copyright, Hermann
-            Hesse among them, cannot be bundled: add the passages you love to your own phrases, where they are yours alone.
-          </p>
-        </section>
-
-        <CloseDaySettings />
-        <SkySettings />
       </Advanced>
     </div>
-  )
-}
-
-/**
- * The Sky: on or off (its button, command and shortcut follow; what it records goes on being
- * recorded), the hemisphere it is seen from, and its rare nights. All three stay on this computer.
- * Settings speaks English, like the rest of this window; the Sky's own screen speaks both.
- */
-function SkySettings(): JSX.Element {
-  const copy = SKY_COPY.en
-  const [enabled, setEnabled] = useState(true)
-  const [hemisphere, setHemisphere] = useState<Hemisphere>('north')
-  const [events, setEvents] = useState(true)
-
-  useEffect(() => {
-    let alive = true
-    // The view knows the defaults (the hemisphere follows the language until it is chosen).
-    window.api.sky.view().then(
-      (view) => {
-        if (!alive) return
-        setEnabled(view.enabled)
-        setHemisphere(view.hemisphere)
-        setEvents(view.events)
-      },
-      (error: unknown) => console.error('the sky settings failed to load', error)
-    )
-    return () => {
-      alive = false
-    }
-  }, [])
-
-  const chooseEnabled = (value: 'on' | 'off'): void => {
-    const next = value === 'on'
-    setEnabled(next)
-    setSkyEnabled(next)
-    window.api.app.setSetting(SKY_ENABLED_KEY, next).catch((error: unknown) => {
-      setEnabled(!next)
-      setSkyEnabled(!next)
-      failed(error)
-    })
-  }
-  const chooseHemisphere = (value: Hemisphere): void => {
-    const before = hemisphere
-    setHemisphere(value)
-    window.api.app.setSetting(SKY_HEMISPHERE_KEY, value).catch((error: unknown) => {
-      setHemisphere(before)
-      failed(error)
-    })
-  }
-  const chooseEvents = (value: 'on' | 'off'): void => {
-    const next = value === 'on'
-    setEvents(next)
-    window.api.app.setSetting(SKY_EVENTS_KEY, next).catch((error: unknown) => {
-      setEvents(!next)
-      failed(error)
-    })
-  }
-
-  return (
-    <section className="ap-group">
-      <div className="ap-group-head">
-        <h3 className="ap-group-title">Sky</h3>
-      </div>
-      <div className="ap-list">
-        <Row label={copy.settingsShow} help={copy.settingsShowHelp}>
-          <Segmented label={copy.settingsShow} value={enabled ? 'on' : 'off'} options={ON_OFF} onChange={chooseEnabled} />
-        </Row>
-        <Row label={copy.settingsHemisphere} help={copy.settingsHemisphereHelp}>
-          <Segmented
-            label={copy.settingsHemisphere}
-            value={hemisphere}
-            options={[
-              { value: 'south', label: copy.southern },
-              { value: 'north', label: copy.northern }
-            ]}
-            onChange={chooseHemisphere}
-          />
-        </Row>
-        <Row label={copy.settingsEvents} help={copy.settingsEventsHelp}>
-          <Segmented label={copy.settingsEvents} value={events ? 'on' : 'off'} options={ON_OFF} onChange={chooseEvents} />
-        </Row>
-      </div>
-    </section>
   )
 }

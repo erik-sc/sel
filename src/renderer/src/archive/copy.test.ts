@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { ARCHIVE_COPY, archiveLocale } from './copy'
 
 describe('archive copy', () => {
-  it('speaks the AI answer language when it is one of the two, else the system one', () => {
+  it('speaks the stored language when it is one of the two, else the system one', () => {
     expect(archiveLocale('pt-BR', 'en-US')).toBe('pt-BR')
     expect(archiveLocale('en', 'pt-BR')).toBe('en')
-    expect(archiveLocale('fr', 'pt-BR')).toBe('en')
+    // Another language (the AI's answer language could be one until 1.0.0): the system's.
+    expect(archiveLocale('fr', 'pt-BR')).toBe('pt-BR')
     expect(archiveLocale(null, 'pt-BR')).toBe('pt-BR')
     expect(archiveLocale(undefined, 'pt')).toBe('pt-BR')
     expect(archiveLocale('auto', 'de-DE')).toBe('en')

@@ -378,9 +378,11 @@ describe('ipc argument validation', () => {
     expect(arg.writableSettingKey('shell.startup')).toBe('shell.startup')
     for (const key of ['home.x', 'homes']) expect(() => arg.writableSettingKey(key)).toThrow('read-only')
     expect(arg.settingValueFor('home', { kind: 'page', id: 'abc-123' })).toEqual({ kind: 'page', id: 'abc-123' })
-    for (const route of ['_today', '_tasks', '_calendar', '_notebook']) {
+    for (const route of ['_today', '_tasks', '_calendar']) {
       expect(arg.settingValueFor('home', { kind: 'screen', route })).toEqual({ kind: 'screen', route })
     }
+    // The Meditations were removed in 1.0.0: a home on them is Today.
+    expect(arg.settingValueFor('home', { kind: 'screen', route: '_notebook' })).toEqual({ kind: 'screen', route: '_today' })
     expect(arg.settingValueFor('home', null)).toBeNull()
     expect(arg.settingValueFor('home', undefined)).toBeNull()
     for (const bad of [

@@ -7,14 +7,7 @@ import { sourceIdOf } from '../shared/linked'
 import { plainText } from '../shared/richtext'
 import type { Repository, TreeInput } from './db/repository'
 import { readFileCapped } from './fsutil'
-// The chart engine is the renderer's own (pure, no DOM): an exported chart shows the numbers that are on screen.
-import { buildChartData, chartCaption, chartTable } from '../shared/database/chart'
-import { CHART_KIND_LABELS, chartConfigOf } from '../shared/database/chartConfig'
-// So is the formula engine: an exported calculation is the figure on screen.
-import { evaluateCalc } from '../shared/database/calc'
-import { formatNumber } from '../shared/database/values'
-import { normalizeDatabase, sanitizeViews } from '../shared/database/normalize'
-import { queryRows } from '../shared/database/query'
+import { normalizeDatabase } from '../shared/database/normalize'
 import { cellText as cellPlainText } from '../shared/database/cell'
 import type { CellContext } from '../shared/database/relation'
 import { cellContext } from '../shared/database/resolve'
@@ -151,65 +144,6 @@ function sourceOf(repo: Repository, db: Block): Block | null {
 }
 
 /**
- * A chart view as the table of numbers it draws, under a caption that says what they are.
- * The view's filters apply, exactly as on screen; the rows themselves are not listed.
- */
-function chartToMarkdown(repo: Repository, db: Block, source: Block, title: string, hidden: Hidden): string[] {
-  const schema = normalizeDatabase(source).schema
-  const view = sanitizeViews(db.props.views ?? [], schema)[0]
-  // Filter rules, axes and values on relations, rollups and formulas see the related rows.
-  const ctx = exportContext(repo)
-  const rows = queryRows(
-    repo.children(source.id).filter((row) => row.type === 'page' && row.trashedAt === null && !hidden(row.id)),
-    schema,
-    view,
-    '',
-    ctx
-  )
-  const data = buildChartData(rows, schema, chartConfigOf(view, schema), undefined, {}, ctx)
-  const table = chartTable(data)
-  const cell = (text: string): string => cellText(escapeText(text))
-  const lines: string[] = []
-  if (title) lines.push(`**${title}**`, '')
-  const name = escapeText(view?.name ?? '')
-  lines.push(`*${name ? `${name} – ` : ''}${CHART_KIND_LABELS[data.kind]} chart: ${escapeText(chartCaption(data))}*`, '')
-  lines.push(`| ${table.header.map(cell).join(' | ')} |`)
-  lines.push(`| ${table.header.map((_, index) => (index === 0 ? '---' : '---:')).join(' | ')} |`)
-  for (const row of table.rows) lines.push(`| ${row.map(cell).join(' | ')} |`)
-  return lines
-}
-
-/**
- * A calculations view as its figures, each computed over the rows the view shows (its
- * filters apply, exactly as on screen); the rows themselves are not listed.
- */
-function calcToMarkdown(repo: Repository, db: Block, source: Block, title: string, hidden: Hidden): string[] {
-  const schema = normalizeDatabase(source).schema
-  const view = sanitizeViews(db.props.views ?? [], schema)[0]
-  const rows = queryRows(
-    repo.children(source.id).filter((row) => row.type === 'page' && row.trashedAt === null && !hidden(row.id)),
-    schema,
-    view
-  )
-  const cell = (text: string): string => cellText(escapeText(text))
-  const lines: string[] = []
-  if (title) lines.push(`**${title}**`, '')
-  const name = escapeText(view?.name ?? '')
-  if (name) lines.push(`*${name}*`, '')
-  lines.push('| Calculation | Value |', '| --- | ---: |')
-  for (const calc of view?.calcs ?? []) {
-    const result = evaluateCalc(calc, rows, schema)
-    // Like the figure on screen: two decimals for a plain number, a dash when there is none.
-    const value =
-      !result.ok || result.value === null
-        ? '—'
-        : formatNumber(result.format === 'number' ? Math.round(result.value * 100) / 100 : result.value, result.format)
-    lines.push(`| ${cell(calc.name || 'Untitled')} | ${cell(value)} |`)
-  }
-  return lines
-}
-
-/**
  * A database as a table. A linked view exports its source's rows with the columns
  * of its own first view, under its own title when it has one.
  */
@@ -219,10 +153,6 @@ function databaseToMarkdown(repo: Repository, db: Block, withTitle: boolean, hid
   if (!source) return withTitle && ownTitle ? [`**${ownTitle}**`] : []
   const schema = source.props.schema ?? {}
   const view = db.props.views?.[0]
-  if (view?.type === 'chart')
-    return chartToMarkdown(repo, db, source, withTitle ? ownTitle || inlineToMarkdown(source.props.title) : '', hidden)
-  if (view?.type === 'calc')
-    return calcToMarkdown(repo, db, source, withTitle ? ownTitle || inlineToMarkdown(source.props.title) : '', hidden)
   let columns = (view?.visibleProperties ?? Object.keys(schema)).filter((id) => schema[id])
   if (!columns.length) columns = Object.keys(schema)
   const titleId = Object.keys(schema).find((id) => schema[id].type === 'title')

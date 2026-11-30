@@ -9,7 +9,7 @@ import { Tooltip } from '@/ui/Tooltip'
 import { notifyError, toast } from '@/ui/toast'
 import type { PopoverAnchor } from '@/ui/Popover'
 import { isMenuKeyEcho, keyboardAnchor } from '@/a11y/keys'
-import { ArrowUpRight, ChartColumn, Close, Copy, Filter, MoreHorizontal, Plus, Search, Sort, Table, Trash, Undo } from '@/ui/icons'
+import { ArrowUpRight, Close, Copy, Filter, MoreHorizontal, Plus, Search, Sort, Table, Trash, Undo } from '@/ui/icons'
 import * as L from './logic'
 import * as actions from './actions'
 import { Floating, ViewIcon, wantsNewTab, type OpenModifiers, type ViewProps } from './common'
@@ -17,18 +17,13 @@ import { RenameInput, TitleInput } from './inputs'
 import { bootMark, whenIdle } from '@/boot'
 import {
   BoardView,
-  CalcView,
   CalendarView,
-  ChartPanel,
-  ChartView,
   FilterPanel,
-  GalleryView,
   LocationsPanel,
   PagePicker,
   PartFallback,
   PropertiesPanel,
   SortPanel,
-  preloadChartPanel,
   preloadDatePicker,
   preloadLinkedPanels,
   preloadPanels,
@@ -53,9 +48,9 @@ export function chooseView(databaseId: string, viewId: string): void {
   window.api.app.setSetting(settingKey(databaseId), viewId).catch(() => undefined)
 }
 
-type Panel = 'filter' | 'sort' | 'properties' | 'chart'
+type Panel = 'filter' | 'sort' | 'properties'
 
-const PANEL_LABEL: Record<Panel, string> = { filter: 'Filters', sort: 'Sorts', properties: 'Properties', chart: 'Chart settings' }
+const PANEL_LABEL: Record<Panel, string> = { filter: 'Filters', sort: 'Sorts', properties: 'Properties' }
 
 /** Popovers opened from the database menu ("⋯" in the header). */
 type LinkPanel = 'menu' | 'locations' | 'link'
@@ -197,7 +192,6 @@ export function DatabaseView(props: {
   const filterRef = useRef<HTMLButtonElement>(null)
   const sortRef = useRef<HTMLButtonElement>(null)
   const propsRef = useRef<HTMLButtonElement>(null)
-  const chartRef = useRef<HTMLButtonElement>(null)
   const addViewRef = useRef<HTMLButtonElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
 
@@ -237,14 +231,11 @@ export function DatabaseView(props: {
   const onNewRow = useCallback(
     (input?: { values?: L.Values; afterId?: string | null }) => {
       const id = actions.createRow(databaseId, { ...input, view: viewRef.current })
-      // A chart has no place to type a title in: the new row opens as a page instead.
-      if (viewRef.current.type === 'chart') onOpenPage(id)
-      else setEditingRowId(id)
+      setEditingRowId(id)
       return id
     },
     [databaseId, onOpenPage]
   )
-  const onOpenChartSettings = useCallback(() => setPanel('chart'), [])
 
   const onAddFilter = useCallback(
     (propertyId: string) => {
@@ -343,8 +334,7 @@ export function DatabaseView(props: {
     onOpen,
     onRowMenu,
     onNewRow,
-    onAddFilter,
-    onOpenChartSettings
+    onAddFilter
   }
 
   const addViewItems: MenuItem[] = [
@@ -423,15 +413,7 @@ export function DatabaseView(props: {
       ]
     : []
 
-  const isChart = view.type === 'chart'
-  // Figures are computed from all the rows the filters let through: their order and columns do not matter.
-  const ordersRows = !isChart && view.type !== 'calc'
-  // A panel only stays open on a view that has it (the chart panel on charts, sorts and properties on the views that order rows,
-  // and the properties panel, which holds "Split by" there, on calculations).
-  const openPanel: Panel | null =
-    panel === 'filter' || (panel === 'chart' ? isChart : panel === 'properties' ? ordersRows || view.type === 'calc' : ordersRows)
-      ? panel
-      : null
+  const openPanel: Panel | null = panel
   const panelAnchor =
     openPanel === 'filter'
       ? filterRef.current
@@ -439,9 +421,7 @@ export function DatabaseView(props: {
         ? sortRef.current
         : openPanel === 'properties'
           ? propsRef.current
-          : openPanel === 'chart'
-            ? chartRef.current
-            : null
+          : null
   const togglePanel = (next: Panel): void => setPanel((current) => (current === next ? null : next))
 
   let body: JSX.Element
@@ -452,17 +432,8 @@ export function DatabaseView(props: {
     case 'list':
       body = <ListView {...viewProps} />
       break
-    case 'gallery':
-      body = <GalleryView {...viewProps} />
-      break
     case 'calendar':
       body = <CalendarView {...viewProps} />
-      break
-    case 'chart':
-      body = <ChartView {...viewProps} />
-      break
-    case 'calc':
-      body = <CalcView {...viewProps} />
       break
     default:
       body = <TableView {...viewProps} />
@@ -579,8 +550,7 @@ export function DatabaseView(props: {
             <span>Filter</span>
             {view.filters.length > 0 && <span className="db-tool-count">{view.filters.length}</span>}
           </button>
-          {/* A chart orders its categories itself (chart settings), so row sorts are not offered on one. */}
-          {ordersRows && (
+          {
             <button
               type="button"
               ref={sortRef}
@@ -593,22 +563,7 @@ export function DatabaseView(props: {
               <span>Sort</span>
               {view.sorts.length > 0 && <span className="db-tool-count">{view.sorts.length}</span>}
             </button>
-          )}
-          {isChart && (
-            <button
-              type="button"
-              ref={chartRef}
-              className={openPanel === 'chart' ? 'db-tool is-on' : 'db-tool'}
-              aria-haspopup="dialog"
-              aria-expanded={openPanel === 'chart'}
-              onPointerEnter={preloadChartPanel}
-              onFocus={preloadChartPanel}
-              onClick={() => togglePanel('chart')}
-            >
-              <ChartColumn size={14} />
-              <span>Chart</span>
-            </button>
-          )}
+          }
           {searchOpen ? (
             <span className="db-search">
               <Search size={14} />
@@ -650,20 +605,20 @@ export function DatabaseView(props: {
               <Search size={14} />
             </button>
           )}
-          {(ordersRows || view.type === 'calc') && (
+          {
             <button
               type="button"
               ref={propsRef}
               className="db-tool"
-              aria-label={view.type === 'calc' ? 'Split by' : 'Properties'}
-              title={view.type === 'calc' ? 'Split by' : 'Properties'}
+              aria-label="Properties"
+              title="Properties"
               onPointerEnter={preloadPanels}
               onFocus={preloadPanels}
               onClick={() => togglePanel('properties')}
             >
               <MoreHorizontal size={14} />
             </button>
-          )}
+          }
           <button type="button" className="db-new-button" onClick={() => onNewRow()}>
             New
           </button>
@@ -747,7 +702,6 @@ export function DatabaseView(props: {
           {openPanel === 'filter' && <FilterPanel databaseId={databaseId} schema={schema} view={view} />}
           {openPanel === 'sort' && <SortPanel databaseId={databaseId} schema={schema} view={view} />}
           {openPanel === 'properties' && <PropertiesPanel databaseId={databaseId} schema={schema} view={view} />}
-          {openPanel === 'chart' && <ChartPanel databaseId={databaseId} schema={schema} view={view} />}
         </Suspense>
       </Floating>
 

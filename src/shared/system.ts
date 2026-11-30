@@ -3,14 +3,20 @@ import type { Block } from './types'
 
 /**
  * Built-in blocks. A page or database whose `props.system` names one of the kinds below is
- * part of the app rather than of the user's notes (the Tasks database, the ink notebook): it lives
+ * part of the app rather than of the user's notes (the Tasks database): it lives
  * at the workspace root and cannot be deleted, trashed, moved, retyped or duplicated as such.
  * Shared by the main process, which enforces this in the repository, and the renderer, which
  * leaves out the commands that would be refused.
  */
 
-export const SYSTEM_KINDS = ['tasks', 'notebook', 'sky'] as const
+export const SYSTEM_KINDS = ['tasks'] as const
 export type SystemKind = (typeof SYSTEM_KINDS)[number]
+
+/**
+ * Kinds of built-in pages that 1.0.0 removed (the Meditations, the Sky). Their pages keep the
+ * mark in their props and are ordinary pages now.
+ */
+export const REMOVED_SYSTEM_KINDS: readonly string[] = ['notebook', 'sky']
 
 type BlockLike = Pick<Block, 'type'> & { props?: unknown }
 

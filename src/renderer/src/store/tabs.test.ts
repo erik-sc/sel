@@ -1,7 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { NOTEBOOK_ID } from '@shared/notebook'
-import { SKY_ID } from '@shared/sky'
-import { NOTEBOOK_ROUTE, SKY_ROUTE, TODAY_ROUTE } from '../routes'
+import { CALENDAR_ROUTE, TODAY_ROUTE } from '../routes'
 import {
   closeOtherTabs,
   closeTab,
@@ -117,32 +115,12 @@ describe('sanitizeTabs', () => {
     expect(result.tabs.map((tab) => tab.id)).toEqual(['t1', 't2', 't5', 't6', 't7'])
     expect(result.activeId).toBe('t1')
   })
-
-  it('reads the notebook and the Sky pages as their screens, so their two spellings are one tab', () => {
-    const result = sanitizeTabs({
-      tabs: [
-        { id: 't1', history: [NOTEBOOK_ID], index: 0 },
-        { id: 't2', history: ['p', NOTEBOOK_ROUTE], index: 1 },
-        { id: 't3', history: [SKY_ROUTE], index: 0 },
-        { id: 't4', history: [SKY_ID], index: 0 }
-      ],
-      activeId: 't4'
-    })!
-    expect(result.tabs).toEqual([
-      { id: 't1', history: [NOTEBOOK_ROUTE], index: 0 },
-      { id: 't3', history: [SKY_ROUTE], index: 0 }
-    ])
-    expect(result.activeId).toBe('t3')
-  })
 })
 
 describe('tabKey', () => {
   it('spells each screen one way and leaves pages alone', () => {
-    expect(tabKey(NOTEBOOK_ID)).toBe(NOTEBOOK_ROUTE)
-    expect(tabKey(NOTEBOOK_ROUTE)).toBe(NOTEBOOK_ROUTE)
-    expect(tabKey(SKY_ID)).toBe(SKY_ROUTE)
-    expect(tabKey(SKY_ROUTE)).toBe(SKY_ROUTE)
-    expect(tabKey(`${NOTEBOOK_ID}-2026-10-18`)).toBe(`${NOTEBOOK_ID}-2026-10-18`)
+    expect(tabKey(TODAY_ROUTE)).toBe(TODAY_ROUTE)
+    expect(tabKey('sel-notebook')).toBe('sel-notebook')
     expect(tabKey('page-1')).toBe('page-1')
   })
 })
@@ -264,33 +242,14 @@ describe('tab actions', () => {
     expect(tabPage(useTabs.getState().tabs.find((tab) => tab.id === active()))).toBe('d')
   })
 
-  it('the notebook and the Sky are one tab however they are reached', () => {
-    openScreen(NOTEBOOK_ROUTE)
-    const notebookTab = active()
-    expect(pages()).toEqual(['a', 'b', NOTEBOOK_ROUTE, 'c'])
-    openPage('a')
-    openPage(NOTEBOOK_ID)
-    expect(active()).toBe(notebookTab)
-    openPage(NOTEBOOK_ID, { newTab: true })
-    expect(pages()).toEqual(['a', 'b', NOTEBOOK_ROUTE, 'c'])
-    // A link to the Sky's page, then its button: one tab.
-    openPage(SKY_ID)
-    expect(pages()).toEqual(['a', 'b', NOTEBOOK_ROUTE, 'c'].map((page) => (page === NOTEBOOK_ROUTE ? SKY_ROUTE : page)))
-    const skyTab = active()
-    openPage('b')
-    openScreen(SKY_ROUTE)
-    expect(active()).toBe(skyTab)
-    expect(pages().filter((page) => page === SKY_ROUTE)).toHaveLength(1)
-  })
-
   it('openScreen goes to the tab with the screen, else fills the blank tab in front, else opens one', () => {
     openScreen(TODAY_ROUTE)
     expect(pages()).toEqual(['a', 'b', TODAY_ROUTE, 'c'])
     openScreen(TODAY_ROUTE)
     expect(pages()).toEqual(['a', 'b', TODAY_ROUTE, 'c'])
     newTab()
-    openScreen(SKY_ROUTE)
-    expect(pages()).toEqual(['a', 'b', TODAY_ROUTE, SKY_ROUTE, 'c'])
+    openScreen(CALENDAR_ROUTE)
+    expect(pages()).toEqual(['a', 'b', TODAY_ROUTE, CALENDAR_ROUTE, 'c'])
   })
 
   it('back and forward onto a page that another tab shows keep it here and close the other tab', () => {

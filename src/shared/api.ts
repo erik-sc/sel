@@ -8,7 +8,6 @@ import { DATA_INVOKE, type DataApi } from './data'
 import { TRANSFER_INVOKE, type TransferApi } from './transfer'
 import type { Block, ChangeEvent, CreateBlockInput, DatabaseLocation, Op, SearchResult, Theme, UpdateBlockInput } from './types'
 import { UPDATES_INVOKE, type UpdatesApi } from './updates'
-import type { RestoreMode, RestoreResult, VersionInfo, VersionSnapshot, VersionStats } from './versions'
 
 /**
  * The contract exposed on `window.api` by the preload script.
@@ -78,32 +77,6 @@ export interface Api {
 
   search: {
     query(text: string, limit?: number): Promise<SearchResult[]>
-  }
-
-  /**
-   * Version history. Every page (and database) keeps snapshots of its own content, taken
-   * automatically while it is edited; see shared/versions.ts for what a snapshot holds.
-   */
-  versions: {
-    /** Versions of a page, newest first, without their content. Unreadable rows are left out. */
-    list(pageId: string): Promise<VersionInfo[]>
-    /** One version, decoded and checked. Rejects when it is missing or damaged. */
-    get(id: string): Promise<VersionSnapshot>
-    /** The page as it is now, in the shape of a version (`info` is null). */
-    current(pageId: string): Promise<VersionSnapshot>
-    /** Stores the current state as a saved version that is never pruned. */
-    save(pageId: string, label?: string | null): Promise<VersionInfo>
-    rename(id: string, label: string | null): Promise<VersionInfo>
-    delete(id: string): Promise<void>
-    /**
-     * `replace` saves the current state first (`backupId`) and makes the page equal to the
-     * version; `copy` creates a sibling page from it. Sub-pages are never destroyed.
-     */
-    restore(id: string, mode: RestoreMode): Promise<RestoreResult>
-    /** Stored versions and their compressed size: of one page, or of everything. */
-    stats(pageId?: string): Promise<VersionStats>
-    /** Deletes the history of one page, or all history. */
-    clear(pageId?: string): Promise<void>
   }
 
   files: {
@@ -265,16 +238,6 @@ export const INVOKE = {
   'databases:locations': true,
 
   'search:query': true,
-
-  'versions:list': true,
-  'versions:get': true,
-  'versions:current': true,
-  'versions:save': true,
-  'versions:rename': true,
-  'versions:delete': true,
-  'versions:restore': true,
-  'versions:stats': true,
-  'versions:clear': true,
 
   'files:pickImage': true,
   'files:saveImage': true,

@@ -61,19 +61,9 @@ const VIEW = [
   'Calendar (CmdOrCtrl+Alt+C)',
   'Tasks (CmdOrCtrl+Alt+K)',
   'Add a Task… (CmdOrCtrl+Alt+A)',
-  'Weekly Review',
-  'Meditations (CmdOrCtrl+Alt+N)',
-  'Finances',
-  'Shared Bills',
-  'Sky (CmdOrCtrl+Alt+G)',
-  'Flows',
-  'Close the Day',
-  'Start a Pomodoro (CmdOrCtrl+Alt+P)',
   '—',
   'Toggle Sidebar (CmdOrCtrl+\\)',
-  'Toggle Assistant (CmdOrCtrl+J)',
   'Toggle Light/Dark Theme (CmdOrCtrl+Shift+L)',
-  'Toggle Focus Mode (CmdOrCtrl+Shift+F)',
   '—',
   'Back (Alt+Left)',
   'Forward (Alt+Right)',
@@ -112,19 +102,16 @@ const EDIT = [
   'Find in Page… (CmdOrCtrl+F)'
 ]
 
-const HELP = ['Keyboard Shortcuts (CmdOrCtrl+/)', 'Report a Bug or Suggest a Feature…']
+const HELP = ['Keyboard Shortcuts (CmdOrCtrl+/)']
 
 describe('the menu bar', () => {
   it('on Windows and Linux', async () => {
     expect(await menuOn('win32')).toEqual({
       File: [
         'New Page (CmdOrCtrl+N)',
-        'New Page from Template…',
         'New Tab (CmdOrCtrl+T)',
-        'New Meeting (CmdOrCtrl+Alt+M)',
         '—',
         'Quick Find… (CmdOrCtrl+P)',
-        'Version History… (CmdOrCtrl+Alt+Shift+H)',
         '—',
         'Close Tab (CmdOrCtrl+W)',
         '—',
@@ -156,12 +143,9 @@ describe('the menu bar', () => {
     ])
     expect(menu.File).toEqual([
       'New Page (CmdOrCtrl+N)',
-      'New Page from Template…',
       'New Tab (CmdOrCtrl+T)',
-      'New Meeting (CmdOrCtrl+Alt+M)',
       '—',
       'Quick Find… (CmdOrCtrl+P)',
-      'Version History… (CmdOrCtrl+Alt+Shift+H)',
       '—',
       'Close Tab (CmdOrCtrl+W)',
       '[close] (Cmd+Shift+W)'

@@ -123,8 +123,8 @@ describe('a new feature', () => {
     expect(new Set(combos).size).toBe(combos.length)
     buildMenu(commands)
     const view = electron.menu.find((menu) => menu.label === 'View')?.submenu ?? []
-    const pomodoro = view.findIndex((item) => item.label === 'Start a Pomodoro')
-    expect(view[pomodoro + 1]).toMatchObject({ label: 'Fake', accelerator: 'CmdOrCtrl+Alt+Y' })
+    const addTask = view.findIndex((item) => item.label === 'Add a Task…')
+    expect(view[addTask + 1]).toMatchObject({ label: 'Fake', accelerator: 'CmdOrCtrl+Alt+Y' })
   })
 })
 
@@ -159,7 +159,7 @@ describe('each list of features', () => {
   it('names a feature with one word, so a feature is one line added', () => {
     for (const [file, start] of LISTS) {
       const listed = entries(file, start, '[', ']')
-      expect(listed.length, file).toBeGreaterThan(3)
+      expect(listed.length, file).toBeGreaterThan(1)
       for (const entry of listed) expect(entry, file).toMatch(/^(\.\.\.)?[A-Za-z_]+$/)
     }
     // INVOKE writes the shell's own channels, then one spread per feature.

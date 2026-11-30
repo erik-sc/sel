@@ -12,8 +12,6 @@ import {
   eventMoments,
   eventTime,
   longDate,
-  phraseSource,
-  phraseText,
   shortClock,
   taskGroups,
   tickedKey,
@@ -119,37 +117,6 @@ describe('what is now and what is next', () => {
 
   it('finds the next one whatever the order', () => {
     expect(eventMoments([event(at(15), at(16)), event(at(11), at(12))], at(8))).toEqual(['later', 'next'])
-  })
-})
-
-describe('the source of a phrase', () => {
-  it('names the author, the work and the place', () => {
-    expect(phraseSource({ author: 'Marcus Aurelius', work: 'Meditations', locator: 'Book IV, 3', translator: 'George Long' })).toEqual({
-      author: 'Marcus Aurelius',
-      work: 'Meditations, Book IV, 3',
-      translator: 'translated by George Long'
-    })
-    expect(phraseSource({ author: 'Epictetus', work: 'Enchiridion', locator: 'Enchiridion, 5', translator: null }).work).toBe(
-      'Enchiridion, 5'
-    )
-    expect(
-      phraseSource({ author: 'Rabindranath Tagore', work: 'Gitanjali', locator: 'Gitanjali, 48', translator: 'Rabindranath Tagore' })
-    ).toEqual({ author: 'Rabindranath Tagore', work: 'Gitanjali, 48', translator: '' })
-    expect(phraseSource({ author: 'Me' })).toEqual({ author: 'Me', work: '', translator: '' })
-    expect(phraseSource({ author: '', work: 'Siddhartha' })).toEqual({ author: '', work: 'Siddhartha', translator: '' })
-  })
-
-  it('copies as the passage and one line of source', () => {
-    expect(
-      phraseText({
-        text: 'Look within.',
-        author: 'Marcus Aurelius',
-        work: 'Meditations',
-        locator: 'Book VII, 59',
-        translator: 'George Long'
-      })
-    ).toBe('Look within.\n— Marcus Aurelius, Meditations, Book VII, 59')
-    expect(phraseText({ text: 'Just this.', author: '' })).toBe('Just this.')
   })
 })
 

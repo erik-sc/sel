@@ -3,15 +3,11 @@
 // comes with its spec; anything else it offers it registers from its gate (registerCommand).
 import { COMMANDS, type CommandSpec, type MenuCommand } from '@shared/commands'
 import type { Block, Theme } from '@shared/types'
-import { acceleratorOf } from '@shared/shortcuts'
 import { getBlock } from '@/store/blocks'
 import { activeTab, tabPage } from '@/store/tabs'
-import { setFocusDim, setFocusMode, setHistoryPage, setSettingsOpen, setTheme, useUi, type SettingsSection } from '@/store/ui'
-import { aiEnabled, requestPageAi } from '@/ai/gate'
-import { personaTitle } from '@/herman/gate'
+import { setSettingsOpen, setTheme, useUi, type SettingsSection } from '@/store/ui'
 import { routeTitle } from '@/screens'
 import { IS_MAC } from '@/ui/platform'
-import { preloadVersionHistory } from '@/versions/VersionHistory'
 import { duplicatePage, exportMarkdown, importMarkdown, reportError, toggleFavorite, toggleFullWidth } from '@/shell/actions'
 import type { MenuHandler } from '@/feature'
 import { menuHandlers } from '@/shell/menuCommands'
@@ -60,10 +56,7 @@ export function paletteCommand(
     order,
     {
       id: command,
-      // Read when the palette lists it: "Herman, the assistant" names the chosen persona.
-      get title() {
-        return personaTitle(title)
-      },
+      title,
       keywords,
       shortcut,
       when: handler.when,
@@ -76,8 +69,6 @@ function openSettings(section: SettingsSection): void {
   useUi.setState({ settingsSection: section })
   setSettingsOpen(true)
 }
-
-const FOCUS_WORDS = ['zen', 'distraction free', 'writing', 'hide']
 
 /** Archive or unarchive the current page; the title is read when the palette lists it, in the archive's language. */
 function archiveCommand(id: string, archived: boolean, title: () => string): Command {
@@ -138,31 +129,6 @@ const OWN: [number, Command][] = [
       run: () => openSidebarPanel('archive')
     }
   ]),
-  // 270: toggle-focus-mode
-  ...numbered(280, [
-    {
-      id: 'leave-focus-mode',
-      title: 'Leave focus mode',
-      keywords: FOCUS_WORDS,
-      shortcut: acceleratorOf('toggle-focus-mode', IS_MAC),
-      when: () => useUi.getState().focusMode,
-      run: () => setFocusMode(false)
-    },
-    {
-      id: 'focus-dim',
-      title: 'Focus mode, fading all but the block you write in',
-      keywords: [...FOCUS_WORDS, 'dim', 'fade', 'paragraph', 'typewriter'],
-      when: () => !useUi.getState().focusDim,
-      run: () => setFocusDim(true)
-    },
-    {
-      id: 'focus-no-dim',
-      title: 'Stop fading the other blocks in focus mode',
-      keywords: [...FOCUS_WORDS, 'dim', 'fade', 'paragraph', 'typewriter'],
-      when: () => useUi.getState().focusDim,
-      run: () => setFocusDim(false)
-    }
-  ]),
   // 310: toggle-theme
   ...numbered(
     320,
@@ -176,16 +142,6 @@ const OWN: [number, Command][] = [
     )
   ),
   ...numbered(350, [
-    onPage({
-      id: 'page-history',
-      title: 'Version history of this page',
-      keywords: ['versions', 'restore', 'undo', 'snapshots'],
-      shortcut: acceleratorOf('version-history', IS_MAC),
-      run: (page) => {
-        preloadVersionHistory()
-        setHistoryPage(page.id)
-      }
-    }),
     onPage({
       id: 'page-export-markdown',
       title: 'Export this page as Markdown…',
@@ -238,20 +194,6 @@ const OWN: [number, Command][] = [
       id: 'page-new-window',
       title: 'Open this page in a new window',
       run: (page) => void window.api.app.newWindow(page.id).catch(reportError('open a new window'))
-    }),
-    onPage({
-      id: 'page-ai-summarize',
-      title: 'Summarize this page',
-      keywords: ['ai', 'herman', 'summary'],
-      when: (page) => page.type === 'page' && aiEnabled(),
-      run: (page) => requestPageAi(page.id, 'summarize')
-    }),
-    onPage({
-      id: 'page-ai-title',
-      title: 'Suggest a title for this page',
-      keywords: ['ai', 'herman', 'rename'],
-      when: (page) => page.type === 'page' && aiEnabled(),
-      run: (page) => requestPageAi(page.id, 'title')
     })
   ]),
   // 480: open-settings, then each section of Settings, where its `order` puts it in their list
@@ -259,9 +201,7 @@ const OWN: [number, Command][] = [
     490 + order,
     {
       id: `settings-${id}`,
-      get title() {
-        return personaTitle(`Settings: ${label}`)
-      },
+      title: `Settings: ${label}`,
       keywords: ['preferences', 'options', ...keywords],
       run: () => openSettings(id)
     }

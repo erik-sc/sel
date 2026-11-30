@@ -1,6 +1,6 @@
 /**
  * The morning briefing ("Today"): the shapes shared by the main process (which reads the
- * workspace, fetches the calendars and picks the day's phrase) and the renderer (which shows
+ * workspace and fetches the calendars) and the renderer (which shows
  * them). A calendar's address is a credential: it is entered once, kept encrypted by the main
  * process, and is in none of these shapes.
  */
@@ -8,23 +8,6 @@
 import type { SettingsSpec } from './settings'
 import type { InvokeChannels } from './ipc'
 import type { CommandSpec } from './commands'
-
-export const TRADITIONS = ['stoic', 'buddhist', 'taoist', 'hindu', 'western', 'poetry', 'mystic'] as const
-export type Tradition = (typeof TRADITIONS)[number]
-
-export const TRADITION_LABELS: Record<Tradition, string> = {
-  stoic: 'Stoicism',
-  buddhist: 'Buddhism',
-  taoist: 'Taoism and the Chinese classics',
-  hindu: 'Hindu scriptures',
-  western: 'Western thinkers',
-  poetry: 'Poetry',
-  mystic: 'Mystics'
-}
-
-export function isTradition(value: unknown): value is Tradition {
-  return typeof value === 'string' && (TRADITIONS as readonly string[]).includes(value)
-}
 
 /** The colours a calendar's dot can take: the named colour tokens (`--c-<name>`). */
 export const CALENDAR_COLORS = ['blue', 'green', 'orange', 'purple', 'red', 'brown', 'pink', 'yellow', 'gray'] as const
@@ -117,26 +100,6 @@ export interface BriefingEvent {
   meetingUrl?: string
 }
 
-/** A meeting is an event with someone else invited or a link to a call. */
-export function isMeetingEvent(event: Pick<BriefingEvent, 'attendees' | 'meetingUrl'>): boolean {
-  return (event.attendees ?? 0) >= 1 || !!event.meetingUrl
-}
-
-export interface BriefingPhrase {
-  /** A bundled quote's id, or `own:<row id>` for one of the user's own. */
-  id: string
-  text: string
-  author: string
-  work?: string
-  locator?: string
-  translator?: string | null
-  year?: number
-  tradition?: Tradition
-  own: boolean
-  /** Own phrases: the row page to open. */
-  rowId?: string
-}
-
 export interface BriefingTask {
   /** The row page (or the to-do block) this task is. */
   id: string
@@ -189,9 +152,6 @@ export interface Briefing {
   /** The local day this briefing is for, `YYYY-MM-DD`. */
   date: string
   greeting: string
-  phrase: BriefingPhrase | null
-  /** Whether a database for the user's own phrases exists. */
-  hasPhrases: boolean
   events: {
     today: BriefingEvent[]
     /** The first event of tomorrow, as a preview. */
@@ -247,8 +207,6 @@ export interface BriefingApi {
   get(force?: boolean): Promise<Briefing>
   /** The events and dated tasks of the days `from` to `to` (`YYYY-MM-DD`, both included). `force` reads the calendars again first. */
   agenda(from: string, to: string, force?: boolean): Promise<BriefingAgenda>
-  /** Picks a different phrase for today and returns it. */
-  anotherPhrase(): Promise<BriefingPhrase | null>
   calendars: {
     list(): Promise<BriefingCalendar[]>
     add(input: CalendarInput): Promise<BriefingCalendar>
@@ -263,10 +221,6 @@ export interface BriefingApi {
    */
   completeTask(rowId: string): Promise<{ token: string; next?: string }>
   undoCompleteTask(token: string): Promise<void>
-  /** The database of the user's own phrases, created when there is none. */
-  ensurePhrasesDatabase(): Promise<{ id: string }>
-  /** Copies a bundled quote into the user's phrases. Returns the row. */
-  addPhrase(quoteId: string): Promise<{ id: string }>
   /** Databases the task list can use, for the settings. */
   databases(): Promise<BriefingDatabase[]>
   /** `briefing:changed`: calendars were read again or their list changed. Returns an unsubscribe function. */
@@ -280,10 +234,6 @@ export const BRIEFING_CHANGED = 'briefing:changed'
 export type OpenOnLaunch = 'first-launch-of-day' | 'always' | 'never'
 export const OPEN_ON_LAUNCH: readonly OpenOnLaunch[] = ['first-launch-of-day', 'always', 'never']
 
-/** How often the day's phrase comes from the user's own collection. */
-export type OwnPhrases = 'balanced' | 'mostly' | 'never'
-export const OWN_PHRASES: readonly OwnPhrases[] = ['balanced', 'mostly', 'never']
-
 /** The keys a renderer may write. Everything else under `briefing.` belongs to the main process. */
 export const BRIEFING_KEYS = [
   'briefing.openOnLaunch',
@@ -292,9 +242,6 @@ export const BRIEFING_KEYS = [
   'briefing.includeTodos',
   'briefing.maxItems',
   'briefing.databases',
-  'briefing.traditions',
-  'briefing.ownPhrases',
-  'briefing.phrasesDatabaseId',
   'briefing.lastOpened'
 ] as const
 export type BriefingKey = (typeof BRIEFING_KEYS)[number]
@@ -324,13 +271,6 @@ export function cleanBriefingSetting(key: string, value: unknown): unknown {
     case 'briefing.databases':
       if (!Array.isArray(value) || value.length > BRIEFING_LIMITS.databases) return undefined
       return value.every((id) => typeof id === 'string' && ID_RE.test(id)) ? [...new Set(value as string[])] : undefined
-    case 'briefing.traditions':
-      if (!Array.isArray(value) || value.length > TRADITIONS.length) return undefined
-      return value.every(isTradition) ? TRADITIONS.filter((name) => (value as string[]).includes(name)) : undefined
-    case 'briefing.ownPhrases':
-      return (OWN_PHRASES as readonly unknown[]).includes(value) ? value : undefined
-    case 'briefing.phrasesDatabaseId':
-      return typeof value === 'string' && ID_RE.test(value) ? value : undefined
     case 'briefing.lastOpened':
       return typeof value === 'string' && DAY_RE.test(value) ? value : undefined
     default:
@@ -359,7 +299,6 @@ export const BRIEFING_SETTINGS: SettingsSpec = {
 export const BRIEFING_INVOKE = {
   'briefing:get': true,
   'briefing:agenda': true,
-  'briefing:anotherPhrase': true,
   'briefing:calendars.list': true,
   'briefing:calendars.add': true,
   'briefing:calendars.update': true,
@@ -367,8 +306,6 @@ export const BRIEFING_INVOKE = {
   'briefing:calendars.test': true,
   'briefing:completeTask': true,
   'briefing:undoCompleteTask': true,
-  'briefing:ensurePhrasesDatabase': true,
-  'briefing:addPhrase': true,
   'briefing:databases': true
 } as const satisfies Record<InvokeChannels<{ briefing: BriefingApi }>, true>
 

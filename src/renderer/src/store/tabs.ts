@@ -34,8 +34,8 @@ export function isBlockId(value: unknown): value is string {
 }
 
 /**
- * Pages that are shown as a screen, by the screen's route: the notebook's and the Sky's own
- * pages, which a search result or a link may open. Each screen names its own (../screens.ts).
+ * Pages that are shown as a screen, by the screen's route, which a search result or a link may
+ * open. Each screen names its own (../screens.ts); none does since 1.0.0.
  */
 const ALIASES = new Map<string, string>(SCREENS.flatMap((screen) => (screen.alias ? [[screen.alias, screen.route] as const] : [])))
 

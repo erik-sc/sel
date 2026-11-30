@@ -17,10 +17,7 @@ export interface Screen {
   Host: ComponentType
 }
 
-export const SCREENS: readonly Screen[] = [
-  ...BRIEFING_SCREENS,
-  ...TASKS_SCREENS,
-]
+export const SCREENS: readonly Screen[] = [...BRIEFING_SCREENS, ...TASKS_SCREENS]
 
 /** The screen a tab showing `pageId` shows: by its route, or by the page it stands for. */
 export function screenOf(pageId: string | null | undefined, screens: readonly Screen[] = SCREENS): Screen | null {

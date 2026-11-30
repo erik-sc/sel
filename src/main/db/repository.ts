@@ -1,11 +1,8 @@
 import { randomUUID } from 'node:crypto'
-import { sanitizeViewCharts } from '../../shared/chart'
 import { sourceIdOf } from '../../shared/linked'
 import { relinkDuplicate } from '../../shared/relation'
 import { plainText } from '../../shared/richtext'
-import { dayOfEntryId, isDayWritable, NOTEBOOK_ENTRY_TYPE, NOTEBOOK_ID } from '../../shared/notebook'
-import { SKY_ID } from '../../shared/sky'
-import { isSystemKind, systemSchemaProblem } from '../../shared/system'
+import { isSystemKind, REMOVED_SYSTEM_KINDS, systemSchemaProblem } from '../../shared/system'
 import type { Block, BlockProps, CreateBlockInput, DatabaseLocation, Op, SearchResult, UpdateBlockInput } from '../../shared/types'
 import {
   canonicalJson,
@@ -102,19 +99,6 @@ interface Head {
   trashed_at: number | null
 }
 
-/**
- * The check every props object passes before it is written, as far as chart views are
- * concerned: a chart configuration inside `views` only ever reaches the database in its
- * checked shape (known keys and enum members, clamped numbers; see shared/chart.ts).
- * Whether its property ids exist is not decided here: a linked view's schema belongs to
- * another block, and the renderer's normalisation layer repairs dangling references.
- */
-function chartProps(props: BlockProps): BlockProps {
-  const views: unknown = props.views
-  const clean = sanitizeViewCharts(views)
-  return clean === views ? props : { ...props, views: clean as BlockProps['views'] }
-}
-
 /** False for a page or database that is archived by itself (see BlockProps.archivedAt). */
 const notArchived = (b: Block): boolean => typeof b.props.archivedAt !== 'number'
 
@@ -159,9 +143,6 @@ export class Repository {
   private touched = new Set<string>()
   /** Child lists read or changed inside the currently open transaction, by parent id. */
   private orders = new Map<string, PendingOrder>()
-  /** To-dos checked inside the open transaction, announced once it commits (see onTodoChecked). */
-  private pendingChecked: string[] = []
-  private readonly todoListeners = new Set<(id: string) => void>()
   /** Pages whose content the open transaction wrote, and the rows of the Tasks database: for the activity log. */
   private pendingEdited = new Set<string>()
   private pendingTasks: TaskWrite[] = []
@@ -184,7 +165,7 @@ export class Repository {
       getMany: (ids) => this.getMany(ids),
       isDatabase: (id) => this.head(id)?.type === 'database',
       transaction: (fn) => this.transaction(fn),
-      cleanProps: (props) => chartProps(mergeProps({}, props))
+      cleanProps: (props) => mergeProps({}, props)
     })
     this.activity = new ActivityLog({
       stmt: (sql) => this.stmt(sql),
@@ -267,10 +248,8 @@ export class Repository {
     this.containers = new Map()
     this.pendingResets = new Set()
     this.versions.begin()
-    this.pendingChecked = []
     this.pendingEdited = new Set()
     this.pendingTasks = []
-    let checked: string[] = []
     let edited: string[] = []
     let tasks: TaskWrite[] = []
     try {
@@ -283,7 +262,6 @@ export class Repository {
       for (const id of this.pendingLinks) this.committedLinks.add(id)
       if (this.pending.size) this.generation++
       for (const id of this.pendingResets) this.resets.add(id)
-      checked = this.pendingChecked
       edited = [...this.pendingEdited]
       tasks = this.pendingTasks
       return result
@@ -303,11 +281,9 @@ export class Repository {
       this.orders = new Map()
       this.containers = new Map()
       this.pendingResets = new Set()
-      this.pendingChecked = []
       this.pendingEdited = new Set()
       this.pendingTasks = []
       // Outside the transaction: a listener may write.
-      if (checked.length > 0) this.announceChecked(checked)
       if (edited.length > 0 || tasks.length > 0) this.activity.afterCommit(edited, tasks)
     }
   }
@@ -411,9 +387,9 @@ export class Repository {
    * Checks `props.system` as it will be written. A built-in block is born at the workspace
    * root as a page or database and keeps its kind for good; ordinary blocks never become one.
    */
-  private checkSystem(props: BlockProps, type: string, parentId: string | null, before: string | null, isNew: boolean, id: string): void {
+  private checkSystem(props: BlockProps, type: string, parentId: string | null, before: string | null, isNew: boolean): void {
     const kind: unknown = props.system
-    if (kind === undefined) {
+    if (kind === undefined || REMOVED_SYSTEM_KINDS.includes(kind as string)) {
       if (before !== null) throw new Error('A built-in database cannot stop being one')
       return
     }
@@ -422,66 +398,6 @@ export class Repository {
     if (!isNew && kind !== before) throw new Error('A built-in database cannot change its kind')
     if (!isPageLike(type)) throw new Error('A built-in block must be a page or database')
     if (parentId !== null) throw new Error('A built-in database lives at the workspace root')
-    // There is one notebook, the same block on every device (shared/notebook.ts).
-    if (kind === 'notebook' && (id !== NOTEBOOK_ID || type !== 'page')) throw new Error('Meditations is a page of its own')
-    if (kind === 'sky' && (id !== SKY_ID || type !== 'page')) throw new Error('The Sky is a page of its own')
-  }
-
-  // ----------------------------------------------------------- checked to-dos
-  //
-  // The Sky keeps a grain of dust for each to-do checked on a page (shared/sky). The repository
-  // only says when one was checked, after the change is committed; what to do with it is the
-  // listener's. Sync (applySync) brings other devices' checks along with their own grains.
-
-  /** Calls `listener` with the id of each `to_do` block that goes from unchecked to checked. */
-  onTodoChecked(listener: (id: string) => void): () => void {
-    this.todoListeners.add(listener)
-    return () => this.todoListeners.delete(listener)
-  }
-
-  private announceChecked(ids: readonly string[]): void {
-    for (const id of ids) {
-      for (const listener of this.todoListeners) {
-        try {
-          listener(id)
-        } catch (err) {
-          console.error('a checked to-do listener failed', err)
-        }
-      }
-    }
-  }
-
-  // -------------------------------------------------------- the ink notebook
-  //
-  // Each day of the notebook is a block under its page, written while the day lasts and kept
-  // as it is afterwards (shared/notebook.ts). Like the rule above, this one lives here so that
-  // every writer keeps it; only applySync goes around it, to bring what another device wrote.
-
-  /** True when the block `parentId` is the notebook page. Costs a lookup only for its fixed id. */
-  private isNotebookPage(parentId: string | null): boolean {
-    if (parentId !== NOTEBOOK_ID) return false
-    const h = this.head(parentId)
-    return !!h && h.type === 'page' && this.systemOf(h.rid) === 'notebook'
-  }
-
-  /**
-   * Refuses a change to a day of the notebook that has ended, or to a block in the notebook
-   * that is not a day at all (nothing makes one but a damaged sync).
-   */
-  private assertDayOpen(id: string): void {
-    const day = dayOfEntryId(id)
-    if (day === null) throw new Error('Meditations holds one line a day and nothing else')
-    if (!isDayWritable(day, this.clock())) throw new Error('That day has ended: what it holds stays as it was written')
-  }
-
-  /** A new block under `parentId`: in the notebook, only the block of a day that is still open. */
-  private checkNotebookChild(parent: Head, parentId: string, id: string, type: string): void {
-    if (this.isNotebookPage(parentId)) {
-      if (type !== NOTEBOOK_ENTRY_TYPE) throw new Error('Meditations holds one line a day and nothing else')
-      this.assertDayOpen(id)
-    } else if (this.isNotebookPage(parent.parent_id)) {
-      throw new Error('A day of Meditations holds its line and nothing else')
-    }
   }
 
   /** True for a database row that is a linked view (it owns no rows and is never trashed). */
@@ -846,12 +762,11 @@ export class Repository {
       const parent = this.head(parentId)
       if (!parent) throw new Error(`Block not found: ${parentId}`)
       this.assertHoldsChildren(parent)
-      this.checkNotebookChild(parent, parentId, id, input.type)
     }
-    let props = chartProps(this.linkProps(id, input.type, mergeProps({}, input.props ?? {}), null, true))
+    let props = this.linkProps(id, input.type, mergeProps({}, input.props ?? {}), null, true)
     // A block is archived by the user, never born so.
     delete props.archivedAt
-    this.checkSystem(props, input.type, parentId, null, true, id)
+    this.checkSystem(props, input.type, parentId, null, true)
     if (input.type === 'database' && props.sourceId === undefined) props = defaultDatabaseProps(props)
     const page = this.dirty(parentId)
     if (page !== null && !isPageLike(input.type)) this.versions.noteText(page, '', searchText(props))
@@ -885,15 +800,11 @@ export class Repository {
     if (r.parent_id === null && !isPageLike(type)) {
       throw new Error('A workspace-root block must stay a page or database')
     }
-    if (this.isNotebookPage(r.parent_id)) {
-      this.assertDayOpen(id)
-      if (type !== oldType) throw new Error('A day of Meditations stays a line')
-    }
     const linkedBefore = oldType === 'database' && typeof before.sourceId === 'string' ? before.sourceId : null
-    let props = chartProps(this.linkProps(id, type, mergeProps(before, patch.props), linkedBefore, false))
+    let props = this.linkProps(id, type, mergeProps(before, patch.props), linkedBefore, false)
     const systemBefore = isPageLike(oldType) && isSystemKind(before.system) ? before.system : null
     if (systemBefore !== null && type !== oldType) throw new Error('A built-in database cannot change its type')
-    this.checkSystem(props, type, r.parent_id, systemBefore, false, id)
+    this.checkSystem(props, type, r.parent_id, systemBefore, false)
     if (props.archivedAt !== undefined && props.archivedAt !== before.archivedAt) this.checkArchive(r, type, props, systemBefore)
     // The properties a built-in database is read by stay (deleting one or changing its type is refused).
     if (systemBefore !== null && patch.props && Object.hasOwn(patch.props, 'schema')) {
@@ -932,7 +843,6 @@ export class Repository {
     // The block's own updated_at was just bumped; only non-pages bubble up to their page.
     this.touched.add(id)
     if (!isPageLike(type)) this.touchPage(r.parent_id)
-    if (type === 'to_do' && oldType === 'to_do' && before.checked !== true && props.checked === true) this.pendingChecked.push(id)
     if (patch.props && isTaskRow(type, r.parent_id)) this.pendingTasks.push({ id, before, after: props })
   }
 
@@ -952,11 +862,6 @@ export class Repository {
     if (b.trashed_at != null) throw new Error('Cannot move a block that is in the trash')
     // Reordering among the root pages is fine; leaving the root is not.
     if (parentId !== null && isPageLike(b.type)) this.assertNotSystem(b, 'moved into a page')
-    // The days of the notebook stay where they were written, and nothing joins them.
-    if (this.isNotebookPage(b.parent_id)) throw new Error('A day of Meditations stays where it was written')
-    if (parentId !== null && (this.isNotebookPage(parentId) || this.isNotebookPage(this.head(parentId)?.parent_id ?? null))) {
-      throw new Error('Nothing can be moved into Meditations')
-    }
     if (parentId === null) {
       if (!isPageLike(b.type)) throw new Error('Only pages and databases can live at the workspace root')
     } else {
@@ -994,7 +899,6 @@ export class Repository {
     const b = this.head(id)
     if (!b) return
     if (isPageLike(b.type)) this.assertNotSystem(b, 'deleted')
-    if (this.isNotebookPage(b.parent_id)) this.assertDayOpen(id)
     const page = this.dirty(b.parent_id)
     // A linked view holds no data: it is removed like an ordinary block, and its source is not touched.
     if (isPageLike(b.type) && !this.isLinked(b)) {
@@ -1081,9 +985,6 @@ export class Repository {
         const parent = this.head(parentId)
         if (!parent) throw new Error(`Block not found: ${parentId}`)
         this.assertHoldsChildren(parent)
-        // A tree has new ids: it is never a day of the notebook.
-        if (this.isNotebookPage(parentId) || this.isNotebookPage(parent.parent_id))
-          throw new Error('Nothing can be added to Meditations but the line of a day')
       }
       this.dirty(parentId)
       /** A given id must be new: a tree never writes over a block. */
@@ -1107,7 +1008,7 @@ export class Repository {
         }
         stack.pop()
         assertType(frame.node.type)
-        let props = chartProps(this.linkProps(frame.id, frame.node.type, mergeProps({}, frame.node.props ?? {}), null, true))
+        let props = this.linkProps(frame.id, frame.node.type, mergeProps({}, frame.node.props ?? {}), null, true)
         // Trees are imports, AI proposals and restored copies: none of them is the built-in block itself.
         if (props.system !== undefined) {
           props = { ...props }
@@ -1181,7 +1082,6 @@ export class Repository {
       const b = this.head(id)
       if (!b) return
       if (isPageLike(b.type)) this.assertNotSystem(b, 'deleted')
-      if (this.isNotebookPage(b.parent_id)) this.assertDayOpen(id)
       if (b.trashed_at == null) {
         this.dirty(b.parent_id)
         this.detach(b.parent_id, id)
@@ -1507,9 +1407,6 @@ export class Repository {
       const root = this.row(version.rootId)
       if (!root || !isPageLike(root.type)) throw new Error('The page of this version no longer exists')
       if (root.trashedAt !== null) throw new Error('This page is in the Trash. Restore it first.')
-      // Going back would rewrite days that have ended; a copy would be an ordinary page.
-      if (mode === 'replace' && this.isNotebookPage(root.id))
-        throw new Error('Past days of Meditations never change: the page cannot go back to an earlier version')
       const was = version.blocks[0]
       if (was.type !== root.type || (sourceIdOf(was) === null) !== (sourceIdOf(root) === null)) {
         throw new Error('This version was saved when the page was a different kind of block')
@@ -1807,7 +1704,6 @@ export class Repository {
     if (!pages.length) throw new Error('Nothing to restore')
     return this.transaction(() => {
       const rootId = pages[0].snapshot.rootId
-      if (rootId === NOTEBOOK_ID || this.isNotebookPage(this.head(rootId)?.parent_id ?? null)) throw new BackupRestoreError('notebook')
       const missing = new Set<string>()
       for (const p of pages) if (!this.head(p.snapshot.rootId)) missing.add(p.snapshot.rootId)
       const created = new Set<string>()
@@ -1825,8 +1721,8 @@ export class Repository {
         const cur = this.row(id)
         const was = p.snapshot.blocks[0]
         const sameKind = !!cur && cur.type === was.type && (sourceIdOf(cur) === null) === (sourceIdOf(was) === null)
-        if (!cur || !sameKind || id === NOTEBOOK_ID) {
-          if (i === 0) throw new BackupRestoreError(id === NOTEBOOK_ID ? 'notebook' : 'kind-changed')
+        if (!cur || !sameKind) {
+          if (i === 0) throw new BackupRestoreError('kind-changed')
           notes.push(`"${plainText(was.props.title) || 'Untitled'}" is now another kind of block and was left as it is.`)
           continue
         }
@@ -1927,7 +1823,7 @@ export class Repository {
   /** True when `id` is a live block a restored page can be put back into. */
   private canHoldRestored(id: string): boolean {
     const h = this.head(id)
-    if (!h || this.isLinked(h) || this.isNotebookPage(id) || this.isNotebookPage(h.parent_id)) return false
+    if (!h || this.isLinked(h)) return false
     return liveFilter(this.lineage([id]))(id)
   }
 
@@ -2006,7 +1902,7 @@ export class Repository {
       for (const { pageId, label, tree } of change.foreign) {
         const h = this.head(pageId)
         if (!h || !isPageLike(h.type)) continue
-        const snapshot = buildSnapshot(tree.map((b) => ({ ...b, props: chartProps(mergeProps({}, b.props)) })))
+        const snapshot = buildSnapshot(tree.map((b) => ({ ...b, props: mergeProps({}, b.props) })))
         if (snapshot) this.versions.storeSnapshot(pageId, snapshot, 'sync', label.slice(0, MAX_VERSION_LABEL))
       }
       // The ordinary capture policy applies to every page about to change.
@@ -2028,7 +1924,7 @@ export class Repository {
         assertType(b.type)
         if (b.parentId !== null) assertId(b.parentId, 'parentId')
         const content = b.content.filter(isValidId)
-        const props = chartProps(mergeProps({}, b.props))
+        const props = mergeProps({}, b.props)
         const trashedAt = b.trashedAt === null || !isPageLike(b.type) ? null : stamp(b.trashedAt)
         const updatedAt = stamp(b.updatedAt)
         latest = Math.max(latest, updatedAt)

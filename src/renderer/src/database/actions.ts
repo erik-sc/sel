@@ -33,7 +33,6 @@ import { applyOps, getBlock, loadChildren, loadTree, newId, refreshBlocks, useBl
 import { notifyWriteFailed } from '../failures/notify'
 import { notifyError, toast } from '../ui/toast'
 import * as L from './logic'
-import { markFreshChart } from './chartFresh'
 
 /**
  * Every write of this module. A refused write is already rolled back by the store (it reads the
@@ -234,7 +233,6 @@ export function addView(databaseId: string, type: ViewType): string | undefined 
   if (!ready) return undefined
   const result = L.addView(schema, views, type)
   setSchema(databaseId, result.schema, result.views)
-  if (type === 'chart') markFreshChart(result.view.id)
   return result.view.id
 }
 

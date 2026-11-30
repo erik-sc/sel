@@ -3,8 +3,6 @@
 // page the user copied from), so nothing in them is trusted. Pure; unit tested.
 import type { BlockProps, BlockType, DatabaseView, Op, PropertyValue, RichText, ViewFilter, ViewSort } from '@shared/types'
 import { sourceIdOf } from '../../../shared/linked'
-import { sanitizeChartConfig } from '../../../shared/chart'
-import { sanitizeCalcs } from '@shared/database/calcConfig'
 import type { GetBlock } from './ops'
 import { ALL_TYPES, isTextType } from './blockTypes'
 import { isColorValue, parseRichText, textOf } from './richtext-dom'
@@ -124,11 +122,6 @@ export function cleanViews(value: unknown): DatabaseView[] {
       view.propertyWidths = widths
     }
     if (isId(raw.groupBy)) view.groupBy = raw.groupBy
-    // Shape only, like everything else here; a chart view without one gets its default when shown.
-    const chart = sanitizeChartConfig(raw.chart)
-    if (chart) view.chart = chart
-    const calcs = sanitizeCalcs(raw.calcs)
-    if (calcs) view.calcs = calcs
     out.push(view)
   }
   return out

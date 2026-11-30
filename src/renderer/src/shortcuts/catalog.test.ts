@@ -5,17 +5,11 @@ import { APP_SHORTCUTS } from '../../../shared/shortcuts'
 import { detectBlockShortcut, detectInlineShortcut } from '../editor/markdown'
 import { SHORTCUT_GROUPS, shownShortcuts } from './catalog'
 
-// The editor's key handler reads the caret from the DOM and may start AI: both are stood in for.
-const fake = vi.hoisted(() => ({ offsets: { start: 0, end: 0 }, aiPrompts: 0 }))
+// The editor's key handler reads the caret from the DOM: it is stood in for.
+const fake = vi.hoisted(() => ({ offsets: { start: 0, end: 0 } }))
 vi.mock('../editor/richtext-dom', () => ({
   getSelectionOffsets: () => fake.offsets,
   caretRect: () => ({ top: 0, bottom: 0, left: 0, height: 0 })
-}))
-vi.mock('../ai/session', () => ({
-  wantsAiPrompt: () => true,
-  aiPromptAt: () => {
-    fake.aiPrompts++
-  }
 }))
 const { onBlockKeyDown } = await import('../editor/keyboard')
 
@@ -44,7 +38,7 @@ describe('the shortcut list', () => {
 
   it('gives every entry keys or text to type', () => {
     for (const mac of [false, true]) {
-      for (const g of shownShortcuts({ mac, ai: true })) {
+      for (const g of shownShortcuts({ mac })) {
         for (const e of g.entries) expect(e.keys.length > 0 || e.typed !== undefined, e.id).toBe(true)
       }
     }
@@ -52,7 +46,7 @@ describe('the shortcut list', () => {
 
   it('writes keys in the platform notation', () => {
     const find = (mac: boolean, id: string) =>
-      shownShortcuts({ mac, ai: true })
+      shownShortcuts({ mac })
         .flatMap((g) => g.entries)
         .find((e) => e.id === id)
     expect(find(false, 'keyboard-shortcuts')?.keys).toEqual(['Ctrl+/'])
@@ -66,17 +60,14 @@ describe('the shortcut list', () => {
   })
 
   it('leaves out what does not apply', () => {
-    const ids = (mac: boolean, ai: boolean) => shownShortcuts({ mac, ai }).flatMap((g) => g.entries.map((e) => e.id))
-    expect(ids(false, false)).not.toContain('toggle-assistant')
-    expect(ids(false, false)).not.toContain('ai-write')
-    expect(shownShortcuts({ mac: false, ai: false }).map((g) => g.id)).not.toContain('herman')
-    expect(ids(false, true)).toContain('tab-position')
-    expect(ids(true, true)).not.toContain('tab-position')
+    const ids = (mac: boolean) => shownShortcuts({ mac }).flatMap((g) => g.entries.map((e) => e.id))
+    expect(ids(false)).toContain('tab-position')
+    expect(ids(true)).not.toContain('tab-position')
   })
 })
 
 describe('filtering', () => {
-  const ids = (query: string) => shownShortcuts({ mac: false, ai: true, query }).flatMap((g) => g.entries.map((e) => e.id))
+  const ids = (query: string) => shownShortcuts({ mac: false, query }).flatMap((g) => g.entries.map((e) => e.id))
 
   it('ignores case and accents and needs every word', () => {
     expect(ids('BOLD')).toEqual(['bold', 'md-bold'])
@@ -92,7 +83,7 @@ describe('filtering', () => {
   })
 
   it('drops groups with nothing left and shows everything for a blank query', () => {
-    expect(shownShortcuts({ mac: false, ai: true, query: 'bold' }).map((g) => g.id)).toEqual(['editor', 'markdown'])
+    expect(shownShortcuts({ mac: false, query: 'bold' }).map((g) => g.id)).toEqual(['editor', 'markdown'])
     expect(ids('   ')).toEqual(ids(''))
     expect(ids('zzzz')).toEqual([])
   })
@@ -129,7 +120,6 @@ const EDITOR: Record<string, Expectation> = {
   'duplicate-block': { calls: 'duplicate' },
   'select-block': { calls: 'selectBlocks' },
   'select-all': { calls: 'selectAll', selection: 'all' },
-  'ai-write': { calls: 'aiPromptAt', empty: true },
   'leave-code': { elsewhere: 'code blocks are a textarea (editor/blocks.tsx)' }
 }
 
@@ -170,11 +160,9 @@ function press(accelerator: string, text: string, start: number, end: number) {
     }
   ) as unknown as EditorController
   fake.offsets = { start, end }
-  const before = fake.aiPrompts
   const event = keyEvent(accelerator)
   const el = { textContent: text } as unknown as HTMLElement
   onBlockKeyDown(ctrl, 'block-1', event as unknown as KeyboardEvent<HTMLElement>, el)
-  if (fake.aiPrompts > before) calls.push({ method: 'aiPromptAt', args: [] })
   return { calls, prevented: event.preventDefault.mock.calls.length > 0 }
 }
 

@@ -3,7 +3,7 @@
 import { create } from 'zustand'
 // Relative imports: this module is unit-tested outside the bundler.
 import { emptySyncStatus, type SyncActivity, type SyncStatus } from '../../../shared/sync'
-import { setHistoryPage, setSettingsOpen, useUi } from '../store/ui'
+import { setSettingsOpen, useUi } from '../store/ui'
 import { toast } from '../ui/toast'
 import { conflictMessage } from './labels'
 
@@ -46,8 +46,7 @@ async function adoptAppearance(): Promise<void> {
 function announce(status: SyncStatus, entry: SyncActivity | undefined): void {
   if (entry && entry.at > seenActivity) {
     if (entry.conflicts.length) {
-      const pageId = entry.conflicts[0].pageId
-      toast(conflictMessage(entry), { duration: 12_000, action: { label: 'Review', run: () => setHistoryPage(pageId) } })
+      toast(conflictMessage(entry), { duration: 12_000 })
     }
     if (entry.appearance) void adoptAppearance().catch((error) => console.error('could not apply the synced appearance', error))
   }

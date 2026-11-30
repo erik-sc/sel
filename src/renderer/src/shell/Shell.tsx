@@ -55,8 +55,6 @@ export function Shell() {
   useShellCommands()
   const sidebarWidth = useUi((state) => state.sidebarWidth)
   const sidebarCollapsed = useUi((state) => state.sidebarCollapsed)
-  const focus = useUi((state) => state.focusMode)
-  const focusDim = useUi((state) => state.focusDim)
   const ready = useTabs((state) => state.ready)
   const tab = useActiveTab()
   const pageId = tabPage(tab)
@@ -64,8 +62,6 @@ export function Shell() {
 
   const classes = ['shell', `platform-${window.api.app.platform}`]
   if (sidebarCollapsed) classes.push('is-sidebar-collapsed')
-  if (focus) classes.push('is-focus')
-  if (focus && focusDim) classes.push('is-focus-dim')
 
   // A width the user dragged wins over the `--sidebar-width` appearance token; without one
   // the token (and so a theme or preset) decides.

@@ -3,7 +3,6 @@ import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent, JSX } from 'react'
 import { SYNC_LIMITS, type SyncError, type SyncMode, type SyncSetup, type SyncStatus } from '@shared/sync'
 import { Segmented } from '@/appearance/controls'
-import { setHistoryPage, setSettingsOpen } from '@/store/ui'
 import { Button } from '@/ui/Button'
 import { notifyError, toast } from '@/ui/toast'
 import { SyncAlert, SyncBusy, SyncDone, SyncOff, SyncPending } from './icons'
@@ -391,11 +390,6 @@ function Connected({ status }: { status: SyncStatus }): JSX.Element {
       .finally(() => setWorking(null))
   }
 
-  const review = (pageId: string): void => {
-    setSettingsOpen(false)
-    setHistoryPage(pageId)
-  }
-
   return (
     <>
       <section className="ap-group">
@@ -511,17 +505,9 @@ function Connected({ status }: { status: SyncStatus }): JSX.Element {
                     <span className={entry.error ? 'ap-row-label sync-activity-failed' : 'ap-row-label'}>{describeActivity(entry)}</span>
                     {entry.conflicts.length > 0 && (
                       <span className="ap-row-help">
-                        {plural(conflictCount(entry), 'block')} changed on both devices. The other{' '}
-                        {conflictCount(entry) === 1 ? 'version is' : 'versions are'} in the history of{' '}
-                        {entry.conflicts.map((page, index) => (
-                          <span key={page.pageId}>
-                            {index > 0 && ', '}
-                            <button type="button" className="sync-link" onClick={() => review(page.pageId)}>
-                              {page.title}
-                            </button>
-                          </span>
-                        ))}
-                        .
+                        {plural(conflictCount(entry), 'block')} changed on both devices, in{' '}
+                        {entry.conflicts.map((page) => page.title).join(', ')}. The other{' '}
+                        {conflictCount(entry) === 1 ? 'version is' : 'versions are'} kept in the file.
                       </span>
                     )}
                   </div>

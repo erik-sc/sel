@@ -8,7 +8,6 @@ import type { Block, DatabaseView, PropertySchema } from '@shared/types'
 import { cleanup, fakeApi, press, render, seriousViolations } from '@/a11y/testing'
 import type { ViewProps } from '../common'
 import { BoardView } from './BoardView'
-import { GalleryView } from './GalleryView'
 import { ListView } from './ListView'
 
 beforeAll(() => {
@@ -117,20 +116,12 @@ describe('a windowed board', () => {
   })
 })
 
-describe('windowed lists and galleries', () => {
+describe('windowed lists', () => {
   it('a list draws part of its rows, and always the one being edited', async () => {
     const container = await render(<ListView {...props('list')} editingRowId="r590" />)
     const rows = container.querySelectorAll('.db-list-row')
     expect(rows.length).toBeLessThan(200)
     expect(container.querySelector('.db-list-row input, .db-list-row [contenteditable]')).not.toBeNull()
     expect(container.querySelector('.db-window-spacer')).not.toBeNull()
-  })
-
-  it('a gallery draws whole grid rows near the viewport, its New card at the end', async () => {
-    const container = await render(<GalleryView {...props('gallery')} />)
-    expect(container.querySelectorAll('.db-gallery-card').length).toBeLessThan(200)
-    const short = await render(<GalleryView {...props('gallery', ROWS.slice(0, 10))} />)
-    expect(short.querySelectorAll('.db-gallery-card')).toHaveLength(11)
-    expect(short.querySelector('.db-window-spacer')).toBeNull()
   })
 })

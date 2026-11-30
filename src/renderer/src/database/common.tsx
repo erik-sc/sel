@@ -8,25 +8,7 @@ import type {
   SyntheticEvent
 } from 'react'
 import type { Block, DatabaseView, PropertyType, SelectOption, ViewType } from '@shared/types'
-import {
-  ArrowUpRight,
-  Board,
-  Calendar,
-  ChartColumn,
-  Check,
-  Clock,
-  Close,
-  Formula,
-  Gallery,
-  Hash,
-  Link,
-  List,
-  Sigma,
-  Table,
-  Tag,
-  Text,
-  Type
-} from '@/ui/icons'
+import { ArrowUpRight, Board, Calendar, Check, Clock, Close, Formula, Hash, Link, List, Sigma, Table, Tag, Text, Type } from '@/ui/icons'
 import { Popover, type PopoverProps } from '@/ui/Popover'
 import * as L from './logic'
 import * as actions from './actions'
@@ -69,14 +51,8 @@ export function ViewIcon({ type, size = 14 }: { type: ViewType; size?: number })
       return <Board size={size} />
     case 'list':
       return <List size={size} />
-    case 'gallery':
-      return <Gallery size={size} />
     case 'calendar':
       return <Calendar size={size} />
-    case 'chart':
-      return <ChartColumn size={size} />
-    case 'calc':
-      return <Sigma size={size} />
     default:
       return <Table size={size} />
   }
@@ -198,8 +174,6 @@ export interface ViewProps {
   onAddFilter: (propertyId: string) => void
   /** Rows of the database before the view's filters and the quick search (when known). */
   totalRows?: number
-  /** Chart views: opens the chart settings panel of the toolbar. */
-  onOpenChartSettings?: () => void
 }
 
 export function rowTitle(row: Block): string {

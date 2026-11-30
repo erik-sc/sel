@@ -39,7 +39,7 @@ export interface CommandSpec {
    */
   palette?: { title: string; keywords?: readonly string[]; order: number }
   /** Its line on the shortcuts screen; `order` places it among the group's other lines. */
-  catalog?: { group: ShortcutGroupId; label: string; keywords?: readonly string[]; order: number; ai?: boolean }
+  catalog?: { group: ShortcutGroupId; label: string; keywords?: readonly string[]; order: number }
 }
 
 /** The shell's own commands: tabs, finding, the panels, the theme, settings. */
@@ -116,14 +116,6 @@ export const CORE_COMMANDS = [
     catalog: { group: 'general', label: 'Light or dark theme', keywords: ['dark mode'], order: 80 }
   },
   {
-    id: 'toggle-focus-mode',
-    // F for focus. F11 stays the window's full screen (View menu), a separate choice.
-    shortcut: { accelerator: 'CmdOrCtrl+Shift+F', key: 'f', ctrl: true, shift: true },
-    menu: { submenu: 'view', label: 'Toggle Focus Mode', order: 330 },
-    palette: { title: 'Focus mode: only the page', keywords: ['zen', 'distraction free', 'writing', 'hide'], order: 270 },
-    catalog: { group: 'general', label: 'Focus mode: only the page', keywords: ['zen', 'distraction', 'writing', 'hide'], order: 100 }
-  },
-  {
     id: 'go-back',
     shortcut: { accelerator: 'Alt+Left', mac: 'Cmd+[', key: 'arrowleft', alt: true },
     menu: { submenu: 'view', label: 'Back', order: 400 },
@@ -156,12 +148,6 @@ export const CORE_COMMANDS = [
     shortcut: { accelerator: 'CmdOrCtrl+Shift+N', key: 'n', ctrl: true, shift: true },
     palette: { title: 'New window', order: 220 },
     catalog: { group: 'general', label: 'New window', order: 120 }
-  },
-  {
-    id: 'version-history',
-    shortcut: { accelerator: 'CmdOrCtrl+Alt+Shift+H', key: 'h', ctrl: true, shift: true, alt: true },
-    menu: { submenu: 'file', label: 'Version History…', order: 210 },
-    catalog: { group: 'pages', label: 'Version history of this page', keywords: ['restore', 'versions'], order: 40 }
   },
   {
     id: 'keyboard-shortcuts',

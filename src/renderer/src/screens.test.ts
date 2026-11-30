@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { HOME_SCREENS } from '@shared/home'
-import { NOTEBOOK_ID } from '@shared/notebook'
-import { SKY_ID } from '@shared/sky'
 import * as ROUTES from './routes'
 import { routeTitle, SCREENS, screenOf } from './screens'
 
@@ -16,14 +14,10 @@ describe('the screens', () => {
     expect(routeTitle(ROUTES.TODAY_ROUTE)).toBe('Today')
     expect(routeTitle(ROUTES.CALENDAR_ROUTE)).toBe('Calendar')
     expect(routeTitle(ROUTES.TASKS_ROUTE)).toBe('Tasks')
-    expect(routeTitle(ROUTES.NOTEBOOK_ROUTE)).toBe('Meditations')
-    expect(routeTitle(NOTEBOOK_ID)).toBe('Meditations')
-    expect(routeTitle(ROUTES.CLOSE_ROUTE)).toBe('Close the day')
-    expect(routeTitle(ROUTES.REVIEW_ROUTE)).toBe('Weekly review')
-    expect(routeTitle(ROUTES.SKY_ROUTE)).toBe('Sky')
-    expect(routeTitle(SKY_ID)).toBe('Sky')
-    for (const notOne of ['a1b2c3', '', null, undefined]) expect(routeTitle(notOne)).toBeNull()
-    expect(screenOf(SKY_ID)?.route).toBe(ROUTES.SKY_ROUTE)
+    // Screens 1.0.0 removed, and the pages they stood for, are no screen.
+    for (const notOne of ['a1b2c3', '', null, undefined, '_notebook', 'sel-notebook', '_sky', 'sel-sky', '_finance']) {
+      expect(routeTitle(notOne)).toBeNull()
+    }
   })
 
   it('can be the home only by a route that exists', () => {

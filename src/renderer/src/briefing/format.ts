@@ -5,7 +5,6 @@ import {
   CALENDAR_ERROR_TEXT,
   type BriefingCalendar,
   type BriefingEvent,
-  type BriefingPhrase,
   type BriefingTask,
   type BriefingTasks
 } from '../../../shared/briefing'
@@ -235,30 +234,6 @@ export function calendarNotes(
     const last = group.oldest === null ? '' : ` Last updated ${updatedLabel(group.oldest, now, locale).replace(/^Updated /, '')}.`
     return `${group.labels.join(', ')}: ${text}${last}`
   })
-}
-
-/** "Marcus Aurelius" and "Meditations, Book IV, 3": who said it, and where. */
-export function phraseSource(phrase: Pick<BriefingPhrase, 'author' | 'work' | 'locator' | 'translator'>): {
-  author: string
-  work: string
-  translator: string
-} {
-  const work = phrase.work ?? ''
-  const locator = phrase.locator ?? ''
-  // A locator that already names the work ("Enchiridion, 5") stands alone.
-  const where = !locator ? work : !work || locator.startsWith(work) ? locator : `${work}, ${locator}`
-  return {
-    author: phrase.author,
-    work: where,
-    translator: phrase.translator && phrase.translator !== phrase.author ? `translated by ${phrase.translator}` : ''
-  }
-}
-
-/** The phrase as plain text for the clipboard: the passage, then who and where. */
-export function phraseText(phrase: Pick<BriefingPhrase, 'text' | 'author' | 'work' | 'locator' | 'translator'>): string {
-  const source = phraseSource(phrase)
-  const line = [source.author, source.work].filter(Boolean).join(', ')
-  return line ? `${phrase.text}\n— ${line}` : phrase.text
 }
 
 export interface TaskGroup {

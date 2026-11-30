@@ -13,7 +13,7 @@ export const HOME_SETTING = 'home'
 export const STARTUP_SETTING = 'shell.startup'
 
 /** The screens that can be the home (their routes, see renderer/src/store/tabs.ts). */
-export const HOME_SCREENS = ['_today', '_tasks', '_calendar', '_notebook'] as const
+export const HOME_SCREENS = ['_today', '_tasks', '_calendar'] as const
 export type HomeScreen = (typeof HOME_SCREENS)[number]
 
 export type Home = { kind: 'page'; id: string } | { kind: 'screen'; route: HomeScreen } | null
@@ -24,6 +24,8 @@ export type StartupMode = (typeof STARTUP_MODES)[number]
 
 /** The shape of a block id (the backend enforces the same). */
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/
+/** The one home screen 1.0.0 removed. */
+const REMOVED_HOME_SCREEN = '_notebook'
 
 function isPlain(value: unknown): value is Record<string, unknown> {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return false
@@ -41,7 +43,9 @@ export function cleanHome(value: unknown): Home | undefined {
   }
   if (value['kind'] === 'screen' && Object.keys(value).length === 2) {
     const route = value['route']
-    return (HOME_SCREENS as readonly unknown[]).includes(route) ? { kind: 'screen', route: route as HomeScreen } : undefined
+    if ((HOME_SCREENS as readonly unknown[]).includes(route)) return { kind: 'screen', route: route as HomeScreen }
+    // The Meditations, a home screen until 1.0.0 removed them: the home is Today.
+    return route === REMOVED_HOME_SCREEN ? { kind: 'screen', route: '_today' } : undefined
   }
   return undefined
 }

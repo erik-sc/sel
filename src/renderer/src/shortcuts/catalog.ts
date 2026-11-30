@@ -21,8 +21,6 @@ export interface ShortcutEntry {
   typed?: string
   /** Other words it is found by. */
   keywords?: readonly string[]
-  /** Only there while AI is on. */
-  ai?: boolean
   /** Not on macOS (main delivers it only on Windows and Linux). */
   notMac?: boolean
   /** Its place in a group that also lists commands (their `catalog.order`); ten apart. */
@@ -120,9 +118,8 @@ const OWN_GROUPS: readonly ShortcutGroup[] = [
       { id: 'duplicate-block', label: 'Duplicate the block', keys: ['CmdOrCtrl+D'], keywords: ['copy'] },
       { id: 'select-block', label: 'Select the block', keys: ['Escape'] },
       { id: 'select-all', label: 'Select every block (press twice)', keys: ['CmdOrCtrl+A'] },
-      { id: 'ai-write', label: 'Write with AI, on an empty line', keys: ['Space'], ai: true, keywords: ['herman'] },
       { id: 'leave-code', label: 'Leave a code block', keys: ['CmdOrCtrl+Enter', 'Shift+Enter'] },
-      { id: 'toolbar', label: 'Go to the formatting toolbar, with text selected', keys: ['Alt+F10'], keywords: ['format', 'ai'] }
+      { id: 'toolbar', label: 'Go to the formatting toolbar, with text selected', keys: ['Alt+F10'], keywords: ['format'] }
     ]
   },
   {
@@ -244,22 +241,6 @@ const OWN_GROUPS: readonly ShortcutGroup[] = [
         keywords: ['refinar', 'triage']
       }
     ]
-  },
-  {
-    id: 'herman',
-    title: 'Herman',
-    entries: [
-      { id: 'herman-send', order: 20, label: 'Send the message', keys: ['Enter'], ai: true },
-      { id: 'herman-line', order: 30, label: 'New line in the message', keys: ['Shift+Enter'], ai: true },
-      { id: 'herman-stop', order: 40, label: 'Stop the answer, or close the conversation', keys: ['Escape'], ai: true },
-      {
-        id: 'herman-corner',
-        order: 50,
-        label: 'Move Herman to another corner, when he has the focus',
-        keys: ['Up', 'Down', 'Left', 'Right'],
-        ai: true
-      }
-    ]
   }
 ]
 
@@ -268,8 +249,8 @@ export function withCommands(groups: readonly ShortcutGroup[], commands: readonl
   return groups.map((group) => {
     const own = commands.flatMap((spec): ShortcutEntry[] => {
       if (spec.catalog?.group !== group.id) return []
-      const { label, keywords, order, ai } = spec.catalog
-      return [{ id: spec.id, label, command: spec.id as MenuCommand, keywords, order, ...(ai ? { ai } : {}) }]
+      const { label, keywords, order } = spec.catalog
+      return [{ id: spec.id, label, command: spec.id as MenuCommand, keywords, order }]
     })
     if (!own.length) return group
     return { ...group, entries: [...group.entries, ...own].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)) }
@@ -297,8 +278,6 @@ export interface ShownGroup {
 
 export interface ShowOptions {
   mac: boolean
-  /** Whether AI is on: entries marked `ai` are left out otherwise. */
-  ai: boolean
   /** Filter: every word must be in the label, the group title, the keys or the keywords; case and accents are ignored. */
   query?: string
 }
@@ -313,13 +292,13 @@ function show(entry: ShortcutEntry, mac: boolean): ShownEntry {
 }
 
 /** The groups and entries to list on this platform, filtered by `query`. Groups left empty are dropped. */
-export function shownShortcuts({ mac, ai, query = '' }: ShowOptions): ShownGroup[] {
+export function shownShortcuts({ mac, query = '' }: ShowOptions): ShownGroup[] {
   const words = foldQuery(query).split(' ').filter(Boolean)
   const out: ShownGroup[] = []
   for (const group of SHORTCUT_GROUPS) {
     const entries: ShownEntry[] = []
     for (const entry of group.entries) {
-      if ((entry.ai && !ai) || (entry.notMac && mac)) continue
+      if (entry.notMac && mac) continue
       const shown = show(entry, mac)
       if (words.length) {
         const hay = fold([group.title, entry.label, ...shown.keys, entry.typed ?? '', ...(entry.keywords ?? [])].join(' ')).text

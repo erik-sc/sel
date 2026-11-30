@@ -1,7 +1,6 @@
 import type { Block } from '@shared/types'
 import type { MenuItem } from '@/ui/Menu'
 import { Archive, ArrowUpRight, Check, Copy, Home, Lock, Page, Plus, Star, StarFilled, Text, Trash, Type } from '@/ui/icons'
-import { isLatexDocument } from '@/latex/gate'
 import { archivePage, canArchive, isArchived, unarchivePage } from '@/archive/actions'
 import { archiveCopy } from '@/archive/locale'
 import { HOME_COPY } from '@/home/copy'
@@ -122,8 +121,7 @@ export function sidebarPageMenu(block: Block): MenuItem[] {
     homeItem(block),
     privateItem(block)
   ]
-  // A LaTeX document's content is its source: nothing goes inside it.
-  if (block.type === 'page' && !isLatexDocument(block)) {
+  if (block.type === 'page') {
     items.push({
       id: 'add-subpage',
       label: 'Add a page inside',

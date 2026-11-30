@@ -360,10 +360,10 @@ suite('sync with real git: flows', () => {
     expect(a.repo.getSetting('home')).toBeNull()
     expect(JSON.parse(remoteFiles(remote).get('settings/home.json')!.toString())).toMatchObject({ updatedAt: 6000, value: null })
     // And set again from there.
-    a.repo.setSetting('home', { kind: 'screen', route: '_notebook' })
+    a.repo.setSetting('home', { kind: 'screen', route: '_calendar' })
     a.repo.setSetting('sync.homeAt', 7000)
     await sync(a, b)
-    expect(b.repo.getSetting('home')).toEqual({ kind: 'screen', route: '_notebook' })
+    expect(b.repo.getSetting('home')).toEqual({ kind: 'screen', route: '_calendar' })
   })
 
   it('carries the sidebar layout to the other device, and back to the default', async () => {

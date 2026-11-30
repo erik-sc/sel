@@ -13,21 +13,8 @@ import {
   type SidebarItemId
 } from './sidebar'
 
-const DEFAULT_TOP = [
-  'search',
-  'home',
-  'today',
-  'calendar',
-  'tasks',
-  'finance',
-  'split',
-  'meditations',
-  'sky',
-  'close-day',
-  'new-page',
-  'new-meeting'
-]
-const DEFAULT_FOOTER = ['trash', 'archive', 'feedback', 'settings', 'sync']
+const DEFAULT_TOP = ['search', 'home', 'today', 'calendar', 'tasks', 'new-page']
+const DEFAULT_FOOTER = ['trash', 'archive', 'settings', 'sync']
 
 describe('the sidebar layout', () => {
   it('is the default one without a layout', () => {
@@ -37,29 +24,28 @@ describe('the sidebar layout', () => {
     expect(isDefaultSidebar({ order: [...SIDEBAR_ITEMS], hidden: [] })).toBe(true)
   })
 
-  it('has the Sky right after the Meditations', () => {
-    expect(SIDEBAR_ITEMS.indexOf('sky')).toBe(SIDEBAR_ITEMS.indexOf('meditations') + 1)
-  })
-
   it('ignores ids it does not know and puts new items at their default place', () => {
-    // A layout written before `sky` and `archive` existed, with an id of some later version.
-    const layout = { order: ['meditations', 'search', 'pages', 'favorites', 'garden-2', 'settings', 'trash', 'sync'], hidden: ['garden-2'] }
+    // A layout written by 0.15 (with items 1.0.0 removed) before `archive` existed, with an id of some later version.
+    const layout = {
+      order: ['meditations', 'sky', 'search', 'pages', 'favorites', 'garden-2', 'settings', 'trash', 'sync'],
+      hidden: ['garden-2']
+    }
     const order = sidebarOrder(layout)
     expect(order).not.toContain('garden-2')
+    expect(order).not.toContain('sky')
     expect(order.length).toBe(SIDEBAR_ITEMS.length)
-    // The sky follows the meditations wherever they went; the archive follows the trash.
-    expect(order.indexOf('sky')).toBe(order.indexOf('meditations') + 1)
+    // The archive follows the trash.
     expect(order.indexOf('archive')).toBe(order.indexOf('trash') + 1)
-    expect(order.slice(0, 7)).toEqual(['meditations', 'sky', 'close-day', 'new-page', 'new-meeting', 'search', 'home'])
+    expect(order.slice(0, 3)).toEqual(['search', 'home', 'today'])
     expect(resolveSidebar(layout).middle).toEqual(['pages', 'favorites'])
-    expect(resolveSidebar(layout).footer).toEqual(['settings', 'trash', 'archive', 'feedback', 'sync'])
+    expect(resolveSidebar(layout).footer).toEqual(['settings', 'trash', 'archive', 'sync'])
   })
 
   it('leaves out hidden items and those whose feature is off', () => {
-    const resolved = resolveSidebar({ order: [], hidden: ['search', 'settings', 'pages', 'nonsense'] }, (id) => id !== 'sky')
-    expect(resolved.top).toEqual(DEFAULT_TOP.filter((id) => id !== 'search' && id !== 'sky'))
+    const resolved = resolveSidebar({ order: [], hidden: ['search', 'settings', 'pages', 'nonsense'] }, (id) => id !== 'tasks')
+    expect(resolved.top).toEqual(DEFAULT_TOP.filter((id) => id !== 'search' && id !== 'tasks'))
     expect(resolved.middle).toEqual(['favorites'])
-    expect(resolved.footer).toEqual(['trash', 'archive', 'feedback', 'sync'])
+    expect(resolved.footer).toEqual(['trash', 'archive', 'sync'])
   })
 
   it('can hide every item', () => {
@@ -105,18 +91,18 @@ describe('the sidebar layout', () => {
     expect(stepItem(order, all, 'search', -1)).toBeNull()
     expect(stepItem(order, all, 'sync', 1)).toBeNull()
     // The last top item steps down to the first place in the footer, and back.
-    const down = stepItem(order, all, 'new-meeting', 1)!
-    expect(zoneOf(down, 'new-meeting')).toBe('footer')
-    expect(down.indexOf('new-meeting')).toBe(down.indexOf('pages') + 1)
-    expect(stepItem(down, all, 'new-meeting', -1)).toEqual(order)
+    const down = stepItem(order, all, 'new-page', 1)!
+    expect(zoneOf(down, 'new-page')).toBe('footer')
+    expect(down.indexOf('new-page')).toBe(down.indexOf('pages') + 1)
+    expect(stepItem(down, all, 'new-page', -1)).toEqual(order)
     // The middle items only change places with each other.
-    expect(stepItem(order, all, 'favorites', 1)!.slice(12, 14)).toEqual(['pages', 'favorites'])
+    expect(stepItem(order, all, 'favorites', 1)!.slice(6, 8)).toEqual(['pages', 'favorites'])
     expect(stepItem(order, all, 'favorites', -1)).toBeNull()
     // An item the list does not show keeps its neighbour.
-    const shown = all.filter((id) => id !== 'sky')
-    const moved = stepItem(order, shown, 'meditations', -1)!
-    expect(moved.indexOf('sky')).toBe(moved.indexOf('meditations') + 1)
-    expect(moved.indexOf('meditations')).toBe(order.indexOf('split'))
+    const shown = all.filter((id) => id !== 'calendar')
+    const moved = stepItem(order, shown, 'tasks', -1)!
+    expect(moved.indexOf('calendar')).toBe(moved.indexOf('today') + 1)
+    expect(moved.indexOf('tasks')).toBe(order.indexOf('today'))
   })
 
   it('drops an item into a zone, never a middle item outside the middle', () => {
@@ -128,8 +114,8 @@ describe('the sidebar layout', () => {
     expect(zoneOf(beforeTrash, 'today')).toBe('footer')
     const toTop = dropItem(order, 'settings', 'top', null)!
     expect(toTop.indexOf('settings')).toBe(toTop.indexOf('favorites') - 1)
-    expect(dropItem(order, 'pages', 'middle', 'favorites')!.slice(12, 14)).toEqual(['pages', 'favorites'])
-    expect(dropItem(order, 'favorites', 'middle', null)!.slice(12, 14)).toEqual(['pages', 'favorites'])
+    expect(dropItem(order, 'pages', 'middle', 'favorites')!.slice(6, 8)).toEqual(['pages', 'favorites'])
+    expect(dropItem(order, 'favorites', 'middle', null)!.slice(6, 8)).toEqual(['pages', 'favorites'])
     expect(dropItem(order, 'pages', 'top', null)).toBeNull()
     expect(dropItem(order, 'search', 'middle', null)).toBeNull()
     expect(dropItem(order, 'search', 'footer', 'home')).toBeNull()

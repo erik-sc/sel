@@ -49,7 +49,7 @@ export interface SyncHooks {
 }
 
 /** The shell's own namespaces, answered here; every other one belongs to a feature in ./features.ts. */
-type CoreNamespace = 'blocks' | 'pages' | 'databases' | 'search' | 'versions' | 'files' | 'app'
+type CoreNamespace = 'blocks' | 'pages' | 'databases' | 'search' | 'files' | 'app'
 type InvokeNamespace = InvokeChannel extends `${infer N}:${string}` ? N : never
 /** Typecheck fails here when a namespace of INVOKE is answered neither here nor by a feature. */
 const EVERY_NAMESPACE_ANSWERED: [Exclude<InvokeNamespace, CoreNamespace | FeatureName>] extends [never]
@@ -198,19 +198,6 @@ export function registerIpc({ repo, ready, createWindow }: IpcContext, lists: Ip
     'search:query': ([a, b]) => repo.search(arg.text(a, 'query', arg.LIMITS.query), arg.limit(b))
   }
 
-  // ---- versions (ids are checked here; the repository validates every decoded snapshot before use)
-  const versionHandlers: Handlers<'versions'> = {
-    'versions:list': ([a]) => repo.listVersions(arg.id(a, 'pageId')),
-    'versions:get': ([a]) => repo.getVersion(arg.id(a, 'version id')),
-    'versions:current': ([a]) => repo.currentVersion(arg.id(a, 'pageId')),
-    'versions:save': ([a, b]) => repo.saveVersion(arg.id(a, 'pageId'), arg.versionLabel(b)),
-    'versions:rename': ([a, b]) => repo.renameVersion(arg.id(a, 'version id'), arg.versionLabel(b)),
-    'versions:delete': ([a]) => repo.deleteVersion(arg.id(a, 'version id')),
-    'versions:restore': ([a, b]) => repo.restoreVersion(arg.id(a, 'version id'), arg.restoreMode(b)),
-    'versions:stats': ([a]) => repo.versionStats(arg.optionalId(a, 'pageId')),
-    'versions:clear': ([a]) => repo.clearVersions(arg.optionalId(a, 'pageId'))
-  }
-
   // ---- files
   const fileHandlers: Handlers<'files'> = {
     'files:pickImage': (_args, event) => pickImage(windowOf(event)),
@@ -260,7 +247,6 @@ export function registerIpc({ repo, ready, createWindow }: IpcContext, lists: Ip
     ...pageHandlers,
     ...databaseHandlers,
     ...searchHandlers,
-    ...versionHandlers,
     ...fileHandlers,
     ...appHandlers
   }

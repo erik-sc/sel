@@ -129,8 +129,7 @@ function Items({ ids, onMenu }: { ids: SidebarItemId[]; onMenu: (id: SidebarItem
 
 // Memoised: the shell re-renders on every frame of a sidebar resize; its panels need not.
 export const Sidebar = memo(function Sidebar() {
-  // Focus mode hides it the way collapsing does, without changing whether it is collapsed.
-  const collapsed = useUi((state) => state.sidebarCollapsed || state.focusMode)
+  const collapsed = useUi((state) => state.sidebarCollapsed)
   const copy = useSidebarCopy()
   const layout = useLayout()
   const available = useAvailableItem()

@@ -9,15 +9,7 @@ import { tasksFeature } from './tasks/feature'
 import { transferFeature } from './transfer/feature'
 import { updatesFeature } from './updates/feature'
 
-export const FEATURES = [
-  shellFeature,
-  syncFeature,
-  updatesFeature,
-  homeFeature,
-  briefingFeature,
-  tasksFeature,
-  transferFeature,
-] as const
+export const FEATURES = [shellFeature, syncFeature, updatesFeature, homeFeature, briefingFeature, tasksFeature, transferFeature] as const
 
 /** Runs every feature's start-up, in the order above. */
 export function initFeatures(): void {

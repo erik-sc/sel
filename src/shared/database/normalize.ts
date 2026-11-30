@@ -18,10 +18,7 @@
 //     well-formed calculations.
 // Valid data comes back by reference (`changed: false`), so memoisation holds.
 import type { Block, BlockProps, DatabaseView, PropertySchema, PropertyType, SelectOption, ViewFilter, ViewSort, ViewType } from '../types'
-import { sanitizeChartConfig } from '../chart'
-import { defaultCalcs, sanitizeCalcs } from './calcConfig'
 import { sanitizeRelationConfig } from '../relation'
-import { normalizeChartConfig } from './chartConfig'
 import { sanitizeFormulaConfig } from './formula'
 import { operatorNeedsValue, ruleOperatorsOf, ruleValueOf } from './query'
 import { sanitizeRollupConfig } from './rollup'
@@ -231,25 +228,6 @@ export function sanitizeViews(views: DatabaseView[], schema: Schema): DatabaseVi
     if (chosen) v.groupBy = chosen.id
     else delete v.groupBy
 
-    // A chart view always has a configuration that fits the schema. A view of another
-    // type keeps a well-formed one untouched: it is what the view would draw again
-    // (and what a build that does not know charts leaves behind when it shows one as a table).
-    const rawChart: unknown = (raw as { chart?: unknown }).chart
-    if (type === 'chart') v.chart = normalizeChartConfig(rawChart, schema)
-    else if (rawChart !== undefined) {
-      const kept = sanitizeChartConfig(rawChart)
-      if (kept) v.chart = sameValue(kept, rawChart) ? (rawChart as DatabaseView['chart']) : kept
-      else delete v.chart
-    }
-
-    // A calculations view always has its list of figures; one it has (even an empty one) is
-    // the user's own and is only cleaned. A view of another type keeps a well-formed list, for
-    // when it is shown as calculations again, and drops anything else.
-    const rawCalcs: unknown = (raw as { calcs?: unknown }).calcs
-    const calcs = sanitizeCalcs(rawCalcs)
-    if (calcs) v.calcs = sameValue(calcs, rawCalcs) ? (rawCalcs as DatabaseView['calcs']) : calcs
-    else if (type === 'calc') v.calcs = defaultCalcs(schema)
-    else delete v.calcs
     out.push(sameValue(v, raw) ? (raw as DatabaseView) : v)
   })
   return out

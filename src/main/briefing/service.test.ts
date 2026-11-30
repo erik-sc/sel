@@ -13,7 +13,6 @@ import type { Repository } from '../db/repository'
 import * as arg from '../validate'
 import { CalendarService } from './calendars'
 import type { FetchResult } from './net'
-import { QUOTES } from './quotes'
 import { CalendarStore, type Cipher } from './secrets'
 import { BriefingService, greetingFor } from './service'
 
@@ -147,13 +146,13 @@ describe('the briefing', () => {
     expect(briefing.greeting).toBe('Good morning')
     expect(briefing.events).toEqual({ today: [], calendars: [] })
     expect(briefing.tasks).toEqual({ overdue: [], today: [], more: 0 })
-    expect(briefing.hasPhrases).toBe(false)
     expect(briefing.updatedAt).toBe(now)
-    expect(QUOTES.some((quote) => quote.id === briefing.phrase?.id)).toBe(true)
+    // 1.0.0: Today has no phrase of the day.
+    expect(Object.keys(briefing).sort()).toEqual(['date', 'events', 'greeting', 'tasks', 'updatedAt'])
     expect(fetches).toBe(0)
   })
 
-  it('puts the agenda, the tasks and the phrase together', async () => {
+  it('puts the agenda and the tasks together', async () => {
     tasksDatabase()
     repo.setSetting('briefing.name', 'Érik')
     const { service, store } = make()
@@ -180,8 +179,7 @@ describe('the briefing', () => {
       .map((name) => readFileSync(join(dir, 'briefing', name)).toString('latin1'))
       .join('\n')
     expect(disk).not.toContain('SECRETTOKEN')
-    for (const key of [...BRIEFING_KEYS, 'briefing.phraseDay', 'briefing.phraseHistory', 'briefing.calendars'])
-      expect(JSON.stringify(repo.getSetting(key))).not.toContain('SECRETTOKEN')
+    for (const key of [...BRIEFING_KEYS, 'briefing.calendars']) expect(JSON.stringify(repo.getSetting(key))).not.toContain('SECRETTOKEN')
   })
 
   it('answers from the cache at once and reads a due calendar in the background', async () => {
@@ -328,103 +326,6 @@ describe('the briefing', () => {
   })
 })
 
-describe('the phrase of the day', () => {
-  it('stays the same all day, changes the next day, and changes on request', () => {
-    const { service } = make()
-    const morning = service.build().phrase!
-    now += 6 * 3_600_000
-    expect(service.build().phrase).toEqual(morning)
-    // A new session on the same day still shows it.
-    expect(make().service.build().phrase).toEqual(morning)
-    const another = service.anotherPhrase()!
-    expect(another.id).not.toBe(morning.id)
-    expect(service.build().phrase).toEqual(another)
-    const third = service.anotherPhrase()!
-    expect([morning.id, another.id]).not.toContain(third.id)
-    now += 24 * 3_600_000
-    const next = service.build().phrase!
-    expect([morning.id, another.id, third.id]).not.toContain(next.id)
-    expect((repo.getSetting('briefing.phraseHistory') as unknown[]).length).toBe(4)
-  })
-
-  it('does not show a phrase twice in sixty days', () => {
-    const { service } = make()
-    const shown: string[] = []
-    for (let dayIndex = 0; dayIndex < 120; dayIndex++) {
-      const id = service.build().phrase!.id
-      const last = shown.lastIndexOf(id)
-      if (last >= 0) expect(dayIndex - last).toBeGreaterThanOrEqual(60)
-      shown.push(id)
-      now += 24 * 3_600_000
-    }
-  })
-
-  it('creates the phrases database once, and copies a quote into it once', () => {
-    const { service } = make()
-    const { id } = service.ensurePhrasesDatabase()
-    expect(service.ensurePhrasesDatabase()).toEqual({ id })
-    const database = repo.get(id)!
-    expect(database.type).toBe('database')
-    expect(database.parentId).toBeNull()
-    expect(Object.values(database.props.schema!).map((property) => [property.name, property.type])).toEqual([
-      ['Phrase', 'title'],
-      ['Author', 'text'],
-      ['Source', 'text'],
-      ['Tradition', 'select'],
-      ['Favourite', 'checkbox']
-    ])
-    expect(repo.getSetting('briefing.phrasesDatabaseId')).toBe(id)
-    const quote = QUOTES.find((entry) => entry.translator)!
-    const row = service.addPhrase(quote.id)
-    expect(service.addPhrase(quote.id)).toEqual(row)
-    const stored = repo.get(row.id)!
-    expect(stored.parentId).toBe(id)
-    expect(stored.props.title).toEqual([[quote.text]])
-    expect(stored.props.values).toEqual({
-      author: quote.author,
-      source: `${quote.work}, ${quote.locator} (tr. ${quote.translator})`,
-      tradition: quote.tradition
-    })
-    for (const bad of [null, 7, 'nope', 'own:x', {}, 'x'.repeat(100)]) expect(() => service.addPhrase(bad)).toThrow('not in the collection')
-    expect(service.build().hasPhrases).toBe(true)
-    // The phrases are not tasks, whatever their checkbox says.
-    expect(service.build().tasks).toEqual({ overdue: [], today: [], more: 0 })
-    expect(service.databases()).toEqual([])
-  })
-
-  it('adopts a database called Phrases, and uses the phrases in it', () => {
-    const existing = repo.create({
-      type: 'database',
-      parentId: null,
-      props: {
-        title: [['phrases']],
-        schema: { title: { id: 'title', name: 'Frase', type: 'title' }, who: { id: 'who', name: 'Autor', type: 'text' } }
-      }
-    })
-    const { service } = make()
-    expect(service.ensurePhrasesDatabase()).toEqual({ id: existing.id })
-    for (let i = 0; i < 12; i++)
-      repo.create({ type: 'page', parentId: existing.id, props: { title: [[`Minha frase ${i}`]], values: { who: 'Hermann Hesse' } } })
-    repo.setSetting('briefing.ownPhrases', 'mostly')
-    let own = 0
-    for (let dayIndex = 0; dayIndex < 40; dayIndex++) {
-      const phrase = service.build().phrase!
-      if (phrase.own) {
-        own++
-        expect(phrase).toMatchObject({ author: 'Hermann Hesse', own: true })
-        expect(phrase.rowId && repo.get(phrase.rowId)?.parentId).toBe(existing.id)
-      }
-      now += 24 * 3_600_000
-    }
-    // All twelve get their turn; after that the no-repeat rule hands the days to the bundled ones.
-    expect(own).toBe(12)
-    // In the trash, it is no longer the phrases database.
-    repo.delete(existing.id)
-    expect(service.build().hasPhrases).toBe(false)
-    expect(service.build().phrase?.own).toBe(false)
-  })
-})
-
 describe('calendars through the service', () => {
   it('validates what a window sends, and never says the address back', () => {
     const { service } = make()
@@ -493,10 +394,10 @@ describe('calendars through the service', () => {
 describe('briefing settings', () => {
   it('lets a window write the listed keys and nothing else under briefing.', () => {
     for (const key of BRIEFING_KEYS) expect(arg.isWritableSetting(key), key).toBe(true)
-    for (const key of ['briefing.phraseDay', 'briefing.phraseHistory', 'briefing.calendars', 'briefing.url', 'briefing', 'briefing.']) {
+    for (const key of ['briefing.phraseDay', 'briefing.traditions', 'briefing.calendars', 'briefing.url', 'briefing', 'briefing.']) {
       expect(arg.isWritableSetting(key), key).toBe(false)
     }
-    expect(() => arg.writableSettingKey('briefing.phraseHistory')).toThrow('read-only')
+    expect(() => arg.writableSettingKey('briefing.ownPhrases')).toThrow('read-only')
   })
 
   it('types every value', () => {
@@ -511,9 +412,6 @@ describe('briefing settings', () => {
       ['briefing.maxItems', 9999, 50],
       ['briefing.databases', ['a', 'b', 'a'], ['a', 'b']],
       ['briefing.databases', [], []],
-      ['briefing.traditions', ['poetry', 'stoic'], ['stoic', 'poetry']],
-      ['briefing.ownPhrases', 'mostly', 'mostly'],
-      ['briefing.phrasesDatabaseId', 'abc-123', 'abc-123'],
       ['briefing.lastOpened', '2026-10-13', '2026-10-13'],
       ['briefing.name', null, null]
     ]
@@ -529,11 +427,6 @@ describe('briefing settings', () => {
       ['briefing.databases', 'all'],
       ['briefing.databases', ['ok', '../no']],
       ['briefing.databases', [7]],
-      ['briefing.traditions', ['stoic', 'cynic']],
-      ['briefing.traditions', 'stoic'],
-      ['briefing.ownPhrases', 'always'],
-      ['briefing.phrasesDatabaseId', 'has space'],
-      ['briefing.phrasesDatabaseId', { id: 'x' }],
       ['briefing.lastOpened', 'today'],
       ['briefing.lastOpened', '2026-10-13T00:00:00Z']
     ]

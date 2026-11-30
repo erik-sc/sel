@@ -4,41 +4,33 @@ import {
   cleanBriefingSetting,
   isCalendarColor,
   localDay,
-  TRADITION_LABELS,
-  TRADITIONS,
   type Briefing,
   type BriefingAgenda,
   type BriefingCalendar,
   type BriefingDatabase,
   type BriefingEvent,
-  type BriefingPhrase,
-  type CalendarTestResult,
-  type OwnPhrases,
-  type Tradition
+  type CalendarTestResult
 } from '../../shared/briefing'
 import { CALENDAR_ERROR_TEXT } from '../../shared/briefing'
 import { plainText } from '../../shared/richtext'
 import { systemKindOf } from '../../shared/system'
 import { completeTaskValues } from '../../shared/tasks/recur'
-import type { Block, BlockProps, DatabaseView, PropertySchema, PropertyValue } from '../../shared/types'
+import type { Block, BlockProps, PropertyValue } from '../../shared/types'
 import type { Repository } from '../db/repository'
 import * as arg from '../validate'
 import { localMidnight, type CalendarService } from './calendars'
 import { CalendarError } from './net'
-import { fromQuote, ownPhrases, phraseColumns, pickPhrase, readHistory, recordPhrase, type PhraseCandidate } from './phrases'
-import { QUOTES, quoteById } from './quotes'
 import type { CalendarStore } from './secrets'
 import { detectSignal, planCompletion, planUndo, selectTasks, type TaskBlock } from './tasks'
 
 /**
- * The briefing as the app uses it: the workspace, the calendars and the phrases put together.
+ * The briefing as the app uses it: the workspace and the calendars put together.
  * Free of Electron imports; the profile directory, the key store and the windows are handed in
  * by ./index.ts.
  */
 
-/** Settings only the main process writes. */
-const PHRASE_DAY_KEY = 'briefing.phraseDay'
-const PHRASE_HISTORY_KEY = 'briefing.phraseHistory'
+/** Where 0.x kept the id of the user's phrases database (see phrasesDatabase). */
+const OLD_PHRASES_DATABASE_KEY = 'briefing.phrasesDatabaseId'
 
 const DAY_MS = 86_400_000
 const UNDO_TTL_MS = 10 * 60_000
@@ -49,7 +41,6 @@ const TODO_PAGES = 40
 const GROUP_CAP = 200
 /** Dated tasks one span of the calendar screen may hold. */
 const AGENDA_CAP = 500
-const PHRASES_TITLE = 'Phrases'
 
 interface Undo {
   id: string
@@ -147,8 +138,6 @@ export class BriefingService {
     const briefing: Briefing = {
       date,
       greeting: greetingFor(now, this.setting<string>('briefing.name', '')),
-      phrase: this.phraseOfDay(date, phrasesDb),
-      hasPhrases: phrasesDb !== null,
       events: { today: events, calendars: this.deps.calendars.status() },
       tasks: this.tasks(date, nowMs, databases, phrasesDb),
       updatedAt: nowMs
@@ -271,132 +260,15 @@ export class BriefingService {
     return out
   }
 
-  // ---- phrases --------------------------------------------------------------
-
-  /** The database of the user's own phrases, when the one in the settings is still there. */
-  private phrasesDatabase(databases: Block[]): Block | null {
-    const id = this.setting<string | null>('briefing.phrasesDatabaseId', null)
-    return (id && databases.find((database) => database.id === id)) || null
-  }
-
-  private candidates(phrasesDb: Block | null): { bundled: PhraseCandidate[]; own: PhraseCandidate[] } {
-    const own = phrasesDb ? ownPhrases(phrasesDb, this.repo.children(phrasesDb.id)) : []
-    return { bundled: QUOTES.map(fromQuote), own }
-  }
-
-  private phraseSettings(): { traditions: Tradition[] | null; own: OwnPhrases } {
-    return {
-      traditions: this.setting<Tradition[] | null>('briefing.traditions', null),
-      own: this.setting<OwnPhrases>('briefing.ownPhrases', 'balanced')
-    }
-  }
-
-  private static view(candidate: PhraseCandidate): BriefingPhrase {
-    const { favourite: _favourite, ...phrase } = candidate
-    return phrase
-  }
-
-  /** Today's phrase: the one already chosen for this day, or a new choice that is then remembered. */
-  private phraseOfDay(date: string, phrasesDb: Block | null): BriefingPhrase | null {
-    const { bundled, own } = this.candidates(phrasesDb)
-    const stored = this.repo.getSetting<{ date?: unknown; id?: unknown; skip?: unknown }>(PHRASE_DAY_KEY)
-    if (stored && stored.date === date && typeof stored.id === 'string') {
-      const id = stored.id
-      const kept = id.startsWith('own:') ? own.find((item) => item.id === id) : bundled.find((item) => item.id === id)
-      if (kept) return BriefingService.view(kept)
-    }
-    const history = readHistory(this.repo.getSetting(PHRASE_HISTORY_KEY))
-    const picked = pickPhrase({ date, bundled, own, history, settings: this.phraseSettings() })
-    if (!picked) return null
-    this.remember(date, picked.id, 0, history)
-    return BriefingService.view(picked)
-  }
-
-  private remember(date: string, id: string, skip: number, history: ReturnType<typeof readHistory>): void {
-    try {
-      this.repo.setSetting(PHRASE_DAY_KEY, { date, id, skip })
-      this.repo.setSetting(PHRASE_HISTORY_KEY, recordPhrase(history, date, id))
-    } catch (err) {
-      // The phrase is still shown; it may just come back sooner than it should.
-      console.error('[briefing] could not remember the phrase of the day', err)
-    }
-  }
-
-  /** A different phrase for today, at the user's request. It becomes the day's phrase. */
-  anotherPhrase(): BriefingPhrase | null {
-    const date = localDay(this.now())
-    const phrasesDb = this.phrasesDatabase(this.repo.listDatabases())
-    const { bundled, own } = this.candidates(phrasesDb)
-    const stored = this.repo.getSetting<{ date?: unknown; id?: unknown; skip?: unknown }>(PHRASE_DAY_KEY)
-    const sameDay = !!stored && stored.date === date
-    const skip =
-      sameDay && typeof stored.skip === 'number' && Number.isFinite(stored.skip)
-        ? Math.min(100_000, Math.max(0, Math.floor(stored.skip))) + 1
-        : 1
-    const current = sameDay && typeof stored.id === 'string' ? [stored.id] : []
-    const history = readHistory(this.repo.getSetting(PHRASE_HISTORY_KEY))
-    const picked = pickPhrase({ date, bundled, own, history, settings: this.phraseSettings(), skip, avoid: current })
-    if (!picked) return null
-    this.remember(date, picked.id, skip, history)
-    return BriefingService.view(picked)
-  }
+  // ---- the old phrases --------------------------------------------------------
 
   /**
-   * The database of the user's own phrases: the one in the settings, else a database at the
-   * top of the workspace called "Phrases", else a new one.
+   * The database of the user's own phrases, from before 1.0.0 removed the phrase of the day. It
+   * stays in the workspace as an ordinary database; its rows are not tasks.
    */
-  ensurePhrasesDatabase(): { id: string } {
-    const databases = this.repo.listDatabases()
-    const current = this.phrasesDatabase(databases)
-    if (current) return { id: current.id }
-    const named = databases.find(
-      (database) => database.parentId === null && plainText(database.props.title).trim().toLowerCase() === PHRASES_TITLE.toLowerCase()
-    )
-    if (named) {
-      this.repo.setSetting('briefing.phrasesDatabaseId', named.id)
-      return { id: named.id }
-    }
-    const colors = ['blue', 'orange', 'green', 'purple', 'brown', 'pink', 'yellow']
-    const schema: Record<string, PropertySchema> = {
-      title: { id: 'title', name: 'Phrase', type: 'title' },
-      author: { id: 'author', name: 'Author', type: 'text' },
-      source: { id: 'source', name: 'Source', type: 'text' },
-      tradition: {
-        id: 'tradition',
-        name: 'Tradition',
-        type: 'select',
-        options: TRADITIONS.map((name, index) => ({ id: name, name: TRADITION_LABELS[name], color: colors[index % colors.length] }))
-      },
-      favourite: { id: 'favourite', name: 'Favourite', type: 'checkbox' }
-    }
-    const order = ['title', 'author', 'source', 'tradition', 'favourite']
-    const views: DatabaseView[] = [{ id: randomUUID(), name: 'Table', type: 'table', visibleProperties: order, filters: [], sorts: [] }]
-    const created = this.repo.create({ type: 'database', parentId: null, props: { title: [[PHRASES_TITLE]], schema, views } })
-    this.repo.setSetting('briefing.phrasesDatabaseId', created.id)
-    return { id: created.id }
-  }
-
-  /** Copies a bundled quote into the user's phrases. Adding the same one twice gives the same row. */
-  addPhrase(rawId: unknown): { id: string } {
-    const quote = typeof rawId === 'string' && rawId.length <= 40 ? quoteById(rawId) : undefined
-    if (!quote) throw new Error('That phrase is not in the collection.')
-    const { id: databaseId } = this.ensurePhrasesDatabase()
-    const database = this.repo.get(databaseId)
-    if (!database || database.type !== 'database') throw new Error('The phrases database could not be opened.')
-    const rows = this.repo.children(databaseId)
-    const existing = rows.find((row) => row.type === 'page' && row.trashedAt === null && plainText(row.props.title).trim() === quote.text)
-    if (existing) return { id: existing.id }
-    const columns = phraseColumns(database.props)
-    const values: Record<string, PropertyValue> = {}
-    if (columns.author) values[columns.author] = quote.author
-    if (columns.source)
-      values[columns.source] = `${quote.work}, ${quote.locator}${quote.translator ? ` (tr. ${quote.translator})` : ''}`.slice(0, 300)
-    if (columns.tradition) {
-      const option = columns.traditions.get(quote.tradition)
-      if (option) values[columns.tradition] = option
-    }
-    const row = this.repo.create({ type: 'page', parentId: databaseId, props: { title: [[quote.text]], values } })
-    return { id: row.id }
+  private phrasesDatabase(databases: Block[]): Block | null {
+    const id = this.repo.getSetting<unknown>(OLD_PHRASES_DATABASE_KEY)
+    return (typeof id === 'string' && databases.find((database) => database.id === id)) || null
   }
 
   // ---- tasks ----------------------------------------------------------------

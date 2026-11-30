@@ -35,14 +35,15 @@ describe('a new feature in a window', () => {
     const [order, command] = paletteCommand(spec, handlers['open-fake'])
     expect(command).toMatchObject({ id: 'open-fake', title: 'Fake', keywords: ['pretend'], shortcut: 'CmdOrCtrl+Alt+Y' })
     const ids = BUILTIN_COMMANDS.map((c) => c.id)
-    // 125: between the closing of the day (120) and a new meeting (130).
-    expect(order).toBeGreaterThan(120)
-    expect(ids.indexOf('new-meeting') - ids.indexOf('close-day')).toBe(1)
+    // 125: between selecting all tasks (96) and a new tab (150).
+    expect(order).toBeGreaterThan(96)
+    expect(order).toBeLessThan(150)
+    expect(ids.indexOf('new-tab') - ids.indexOf('select-all-tasks')).toBe(1)
   })
 
-  it('has its line on the shortcuts screen, after the pomodoro', () => {
+  it('has its line on the shortcuts screen, after moving a week in the calendar', () => {
     const navigation = withCommands(SHORTCUT_GROUPS, FAKE_COMMANDS).find((group) => group.id === 'navigation')?.entries ?? []
-    const at = navigation.findIndex((entry) => entry.id === 'start-pomodoro')
+    const at = navigation.findIndex((entry) => entry.id === 'calendar-week')
     expect(navigation[at + 1]).toMatchObject({ id: 'open-fake', label: 'Fake', command: 'open-fake' })
   })
 })

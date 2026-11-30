@@ -5,7 +5,6 @@
 // Advanced.
 import { useCallback, useEffect, useId, useState } from 'react'
 import type { JSX } from 'react'
-import { ALARMS_SETTING } from '@shared/alarms'
 import type { RemoteConfig, RemoteStatus } from '@shared/mcp'
 import { Segmented } from '@/appearance/controls'
 import { Button } from '@/ui/Button'
@@ -59,12 +58,8 @@ export function PhoneSection({ remote }: { remote: Remote }): JSX.Element {
 
   const turn = (on: boolean): void => {
     setBusy(true)
-    // The server lives in sel: sel has to stay running, and start with the computer.
-    const stay = on
-      ? Promise.all([window.api.app.setSetting(ALARMS_SETTING.tray, true), window.api.app.setSetting(ALARMS_SETTING.openAtLogin, true)])
-      : Promise.resolve([])
-    stay
-      .then(() => window.api.mcp.phone(on))
+    window.api.mcp
+      .phone(on)
       .then((next) => {
         remote.set(next)
         if (on && next.tunnelStatus.state === 'on') toast('On. Now add sel to Claude, below.', { kind: 'success' })

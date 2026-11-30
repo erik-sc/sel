@@ -88,7 +88,8 @@ export interface BlockProps {
    * page / database: makes the block part of the app (the Tasks database). Such a block lives
    * at the workspace root and cannot be deleted, moved or retyped (see shared/system.ts).
    */
-  system?: SystemKind
+  /** 'notebook' and 'sky' were built-in pages before 1.0.0: kept on their pages, no longer special (shared/system.ts). */
+  system?: SystemKind | 'notebook' | 'sky'
   /**
    * The built-in Tasks database only: what each project is for (objective, next action,
    * milestones), by the id of its Project option. Read through shared/tasks/projects.ts.
@@ -220,54 +221,7 @@ export interface FormulaConfig {
  */
 export type PropertyValue = string | number | boolean | string[] | { start: string; end?: string } | null
 
-export type ViewType = 'table' | 'board' | 'list' | 'gallery' | 'calendar' | 'chart' | 'calc'
-
-export type ChartKind = 'bar' | 'column' | 'line' | 'area' | 'pie' | 'donut' | 'number'
-export type ChartDateBucket = 'day' | 'week' | 'month' | 'quarter' | 'year'
-export type ChartAggregate = 'count' | 'count_unique' | 'sum' | 'average' | 'min' | 'max' | 'median' | 'percent_checked'
-export type ChartSort = 'x_asc' | 'x_desc' | 'y_asc' | 'y_desc' | 'manual'
-export type ChartPalette = 'accent' | 'colourful' | 'options'
-
-/** How a `chart` view turns the rows of its database into a picture (see shared/chart.ts). */
-export interface ChartConfig {
-  kind: ChartKind
-  /** Property id to group by; any type. */
-  x?: string
-  /** When `x` is a date / created / edited property. */
-  xDateBucket?: ChartDateBucket
-  y: {
-    aggregate: ChartAggregate
-    /** Numeric or checkbox property for the aggregates that read values. */
-    property?: string
-  }
-  /** Optional second grouping property: grouped / stacked series. */
-  series?: string
-  stacked?: boolean
-  /** Select options keep their option order under `manual`. */
-  sort?: ChartSort
-  /** Top N categories; the rest fold into "Other". */
-  limit?: number
-  /** Include the "No value" group. */
-  showEmpty?: boolean
-  showValues?: boolean
-  showLegend?: boolean
-  showGrid?: boolean
-  /** line / area: running total along the axis. */
-  cumulative?: boolean
-  /** `options` uses each select option's own colour. */
-  palette?: ChartPalette
-  /** Plot height in px; the `--chart-height` token when absent. */
-  height?: number
-}
-
-/** One figure of a `calc` view: a name and a formula over the view's rows (see shared/database/calc.ts). */
-export interface ViewCalc {
-  id: string
-  name: string
-  formula: string
-  /** How the result is written; when absent, like the number property it is computed from. */
-  format?: 'number' | 'currency' | 'percent'
-}
+export type ViewType = 'table' | 'board' | 'list' | 'calendar'
 
 export type FilterOperator =
   | 'contains'
@@ -326,10 +280,6 @@ export interface DatabaseView {
   sorts: ViewSort[]
   /** board: select property id; calendar: date property id */
   groupBy?: string
-  /** chart: what is drawn. Kept (but unused) when the view has another type. */
-  chart?: ChartConfig
-  /** calc: the figures shown. Kept (but unused) when the view has another type. */
-  calcs?: ViewCalc[]
 }
 
 // ---- Operations ----

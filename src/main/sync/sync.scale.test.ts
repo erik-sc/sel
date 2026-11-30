@@ -221,13 +221,13 @@ suite('sync with real git: scale', () => {
         views: [
           ...fromB.props.views!,
           {
-            id: 'chart-1',
-            name: 'Chart',
-            type: 'chart',
+            id: 'board-1',
+            name: 'Board',
+            type: 'board',
             visibleProperties: ['title'],
             filters: [],
             sorts: [],
-            chart: { kind: 'bar', x: 'status', y: { aggregate: 'count' } }
+            groupBy: 'status'
           }
         ]
       }
@@ -241,8 +241,8 @@ suite('sync with real git: scale', () => {
       expect(
         merged.props.views!.map((v) => v.type),
         d.name
-      ).toEqual(['table', 'chart'])
-      expect(merged.props.views![1].chart, d.name).toMatchObject({ kind: 'bar', x: 'status' })
+      ).toEqual(['table', 'board'])
+      expect(merged.props.views![1].groupBy, d.name).toBe('status')
       expect(d.repo.get(row.id)!.props.values, d.name).toEqual({ status: 'o1', due: { start: '2026-10-13' }, points: 3 })
       expect(
         d.repo.children(db.id).map((r) => plain(r.props.title)),

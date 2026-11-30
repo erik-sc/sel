@@ -1,10 +1,9 @@
 process.env.TZ = 'America/Sao_Paulo'
 
 import { describe, expect, it } from 'vitest'
-import { isMeetingEvent } from '../../shared/briefing'
 import { expandCalendar, meetingLink, parseCalendar } from './ical'
 
-// Who is invited and where the call is: what makes an event a meeting for the alarms.
+// Who is invited and where the call is, as the calendar says.
 
 const calendar = (...events: string[][]): string =>
   [
@@ -47,8 +46,6 @@ describe('meetings in a calendar', () => {
     expect(found['two'].attendees).toBe(2)
     expect(found['room'].attendees).toBeUndefined()
     expect(found['two'].uid).toBe('two')
-    expect(isMeetingEvent(found['two'])).toBe(true)
-    expect(isMeetingEvent(found['alone'])).toBe(false)
   })
 
   it('keeps the names of the invited: the one the calendar gives, else the address', () => {
@@ -107,7 +104,6 @@ describe('meetings in a calendar', () => {
     expect(found['teams'].meetingUrl).toBe('https://teams.microsoft.com/l/meetup-join/19%3ameeting_x%40thread.v2/0?context=%7b%7d&x=1')
     expect(found['url'].meetingUrl).toBe('https://teams.live.com/meet/9381234567')
     expect(found['none'].meetingUrl).toBeUndefined()
-    expect(isMeetingEvent(found['zoom'])).toBe(true)
     expect(found['none'].location).toBe('Room 4')
   })
 
