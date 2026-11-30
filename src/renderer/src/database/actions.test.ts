@@ -846,6 +846,40 @@ describe('new rows', () => {
     actions.moveRowBefore('db', 'missing', 'a')
     expect(store.batches).toHaveLength(before)
   })
+
+  it('a drop says what it did and offers "Desfazer", which puts the row back', () => {
+    seed([page('a', 'A'), page('b', 'B'), page('c', 'C')])
+    toasts.length = 0
+    expect(actions.runDrop(actions.moveRowBeforeOps('db', 'c', 'a'), 'Linha movida')).toBe(true)
+    expect(get('db').content).toEqual(['c', 'a', 'b'])
+    expect(toasts.at(-1)?.message).toBe('Linha movida')
+    expect(toasts.at(-1)?.action?.label).toBe('Desfazer')
+    toasts.at(-1)?.action?.run()
+    expect(get('db').content).toEqual(['a', 'b', 'c'])
+  })
+
+  it('a card dropped in another column takes its value, and "Desfazer" brings both back', () => {
+    seed([page('a', 'A', { sel: 'todo' }), page('b', 'B', { sel: 'done' })])
+    toasts.length = 0
+    const update = actions.cellUpdateOp('a', schema.sel, 'done')
+    if (!update) throw new Error('expected an update')
+    actions.runDrop([update, ...actions.moveRowAfterOps('db', 'a', 'b')], 'Movido para Done')
+    expect(valuesOf('a').sel).toBe('done')
+    expect(get('db').content).toEqual(['b', 'a'])
+    toasts.at(-1)?.action?.run()
+    expect(valuesOf('a').sel).toBe('todo')
+    expect(get('db').content).toEqual(['a', 'b'])
+  })
+
+  it('a drop that changes nothing writes nothing and says nothing', () => {
+    seed([page('a', 'A'), page('b', 'B')])
+    toasts.length = 0
+    const before = store.batches.length
+    expect(actions.runDrop(actions.moveRowAfterOps('db', 'b', 'a'), 'Linha movida')).toBe(false)
+    expect(actions.runDrop([], 'Linha movida')).toBe(false)
+    expect(store.batches).toHaveLength(before)
+    expect(toasts).toHaveLength(0)
+  })
 })
 
 describe('bulk edits', () => {

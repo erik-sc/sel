@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { KeyboardEvent } from 'react'
 import type { EditorController } from '../editor/controller'
 import { APP_SHORTCUTS } from '../../../shared/shortcuts'
-import { detectBlockShortcut, detectInlineShortcut } from '../editor/markdown'
+import { detectBlockShortcut, detectInlineShortcut, isTaskListShortcut } from '../editor/markdown'
 import { SHORTCUT_GROUPS, shownShortcuts } from './catalog'
 
 // The editor's key handler reads the caret from the DOM: it is stood in for.
@@ -93,7 +93,7 @@ describe('the Markdown group', () => {
   it('lists only what typing turns into formatting', () => {
     for (const e of group('markdown')) {
       const typed = e.typed ?? ''
-      const found = detectBlockShortcut(typed) ?? detectInlineShortcut(typed, typed.length)
+      const found = detectBlockShortcut(typed) ?? detectInlineShortcut(typed, typed.length) ?? (isTaskListShortcut(typed) || null)
       expect(found, e.id).not.toBeNull()
     }
   })

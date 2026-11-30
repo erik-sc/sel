@@ -1,13 +1,13 @@
-import { memo, useCallback, useMemo, useRef } from 'react'
-import type { JSX } from 'react'
+import { memo, useCallback, useMemo, useRef, useState } from 'react'
+import type { DragEvent, JSX } from 'react'
 import { agendaFields, type AgendaFields } from '@shared/database/agenda'
 import { readRecurrence } from '@shared/tasks/recur'
 import type { Block, PropertySchema } from '@shared/types'
-import { Close, Plus } from '@/ui/icons'
+import { Close, DragHandle, Plus } from '@/ui/icons'
 import * as L from '../logic'
 import * as actions from '../actions'
 import { CellDisplay, hasDisplayValue } from '../cells'
-import { colorName, RowTitleInput, rowTitle, type ViewProps } from '../common'
+import { beginDrag, colorName, draggedOf, endDrag, RowTitleInput, rowTitle, type ViewProps } from '../common'
 import { useRelated } from '../related'
 import { dayTone, shortDay } from './meta'
 import { QuickAddRow } from './QuickAddRow'
@@ -53,7 +53,14 @@ const ListRow = memo(function ListRow({
   measureRef,
   onDoneEditing,
   onOpen,
-  onRowMenu
+  onRowMenu,
+  canReorder,
+  dropEdge,
+  dragging,
+  onDragStartRow,
+  onDragOverRow,
+  onDropRow,
+  onDragEndRow
 }: {
   databaseId: string
   row: Block
@@ -67,6 +74,14 @@ const ListRow = memo(function ListRow({
   onDoneEditing: () => void
   onOpen: ViewProps['onOpen']
   onRowMenu: ViewProps['onRowMenu']
+  /** Rows keep a manual order only while the view has no sorts: then the grip shows. */
+  canReorder: boolean
+  dropEdge: 'before' | 'after' | null
+  dragging: boolean
+  onDragStartRow: (event: DragEvent, rowId: string) => void
+  onDragOverRow: (event: DragEvent, rowId: string) => void
+  onDropRow: (event: DragEvent) => void
+  onDragEndRow: () => void
 }): JSX.Element {
   // Reading the context re-renders the row when related rows change (it is memoised on its row).
   const { cells } = useRelated()
@@ -77,10 +92,17 @@ const ListRow = memo(function ListRow({
   const repeats = !done && !!agenda?.recurrence && readRecurrence(values[agenda.recurrence]) !== null
   const filled = props.filter((p) => hasDisplayValue(row, p, cells))
   const empty = props.filter((p) => !hasDisplayValue(row, p, cells))
+  const classes = ['db-list-row']
+  if (done) classes.push('is-done')
+  if (dragging) classes.push('is-dragging')
+  if (dropEdge) classes.push(`drop-${dropEdge}`)
   return (
     <div
       ref={measureRef}
-      className={done ? 'db-list-row is-done' : 'db-list-row'}
+      className={classes.join(' ')}
+      data-row-id={row.id}
+      onDragOver={(event) => onDragOverRow(event, row.id)}
+      onDrop={onDropRow}
       onClick={(event) => {
         if (!editing) onOpen(row.id, event)
       }}
@@ -89,6 +111,19 @@ const ListRow = memo(function ListRow({
       }}
       onContextMenu={(event) => onRowMenu(event, row.id)}
     >
+      {canReorder && (
+        <span
+          className="db-list-grip"
+          draggable
+          title="Arraste para mover"
+          aria-hidden="true"
+          onClick={(event) => event.stopPropagation()}
+          onDragStart={(event) => onDragStartRow(event, row.id)}
+          onDragEnd={onDragEndRow}
+        >
+          <DragHandle size={14} />
+        </span>
+      )}
       {check && (
         <button
           type="button"
@@ -156,7 +191,7 @@ const ListRow = memo(function ListRow({
 })
 
 export function ListView(p: ViewProps): JSX.Element {
-  const { schema, view, rows, editingRowId, setEditingRowId } = p
+  const { databaseId, schema, view, rows, canReorder, editingRowId, setEditingRowId } = p
   const visible = useMemo(() => L.visibleProps(view, schema), [view, schema])
   // The first visible checkbox is the row's circle; the other fields make its grey line.
   const check = useMemo(() => visible.find((prop) => prop.type === 'checkbox'), [visible])
@@ -175,6 +210,63 @@ export function ListView(p: ViewProps): JSX.Element {
     pinned,
     enabled: rows.length >= WINDOW_MIN_ITEMS
   })
+
+  // ---- drag & drop of rows (manual order; the handlers are stable and read the latest state) ----
+  const [rowDrop, setRowDrop] = useState<{ id: string; edge: 'before' | 'after' } | null>(null)
+  const [draggingId, setDraggingId] = useState<string | null>(null)
+  const latest = useRef({ rows, rowDrop, canReorder })
+  latest.current = { rows, rowDrop, canReorder }
+  const onDragStartRow = useCallback(
+    (event: DragEvent, rowId: string) => {
+      beginDrag(event, { kind: 'row', id: rowId, databaseId })
+      const rowEl = (event.currentTarget as HTMLElement).closest('.db-list-row')
+      if (rowEl) event.dataTransfer.setDragImage(rowEl, 20, rowEl.getBoundingClientRect().height / 2)
+      setDraggingId(rowId)
+    },
+    [databaseId]
+  )
+  const onDragOverRow = useCallback(
+    (event: DragEvent, rowId: string) => {
+      if (!latest.current.canReorder || !draggedOf('row', databaseId)) return
+      event.preventDefault()
+      event.dataTransfer.dropEffect = 'move'
+      const rect = event.currentTarget.getBoundingClientRect()
+      const edge = event.clientY < rect.top + rect.height / 2 ? 'before' : 'after'
+      setRowDrop((prev) => (prev && prev.id === rowId && prev.edge === edge ? prev : { id: rowId, edge }))
+    },
+    [databaseId]
+  )
+  const onDropRow = useCallback(
+    (event: DragEvent) => {
+      const dragged = draggedOf('row', databaseId)
+      const { rowDrop: drop, rows: rs, canReorder: allowed } = latest.current
+      setRowDrop(null)
+      setDraggingId(null)
+      if (!dragged || !drop || !allowed) return
+      event.preventDefault()
+      endDrag()
+      // The visible order may be filtered: the target is expressed relative to the visible rows.
+      const target = L.rowDropTarget(
+        rs.map((r) => r.id),
+        dragged.id,
+        drop.id,
+        drop.edge
+      )
+      if (!target) return
+      const ops =
+        'beforeId' in target
+          ? actions.moveRowBeforeOps(databaseId, dragged.id, target.beforeId)
+          : actions.moveRowAfterOps(databaseId, dragged.id, target.afterId)
+      actions.runDrop(ops, 'Linha movida')
+    },
+    [databaseId]
+  )
+  const onDragEndRow = useCallback(() => {
+    endDrag()
+    setRowDrop(null)
+    setDraggingId(null)
+  }, [])
+
   return (
     <div className="db-list" ref={listRef}>
       {agenda && <QuickAddRow databaseId={p.databaseId} schema={schema} view={view} />}
@@ -197,6 +289,13 @@ export function ListView(p: ViewProps): JSX.Element {
                 onDoneEditing={onDoneEditing}
                 onOpen={p.onOpen}
                 onRowMenu={p.onRowMenu}
+                canReorder={canReorder}
+                dropEdge={rowDrop?.id === row.id ? rowDrop.edge : null}
+                dragging={draggingId === row.id}
+                onDragStartRow={onDragStartRow}
+                onDragOverRow={onDragOverRow}
+                onDropRow={onDropRow}
+                onDragEndRow={onDragEndRow}
               />
             ))
         )

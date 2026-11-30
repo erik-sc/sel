@@ -73,7 +73,7 @@ export const TableRow = memo(function TableRow(p: TableRowProps): JSX.Element {
         <span
           className={p.canReorder ? 'db-drag-handle' : 'db-drag-handle is-disabled'}
           draggable={p.canReorder}
-          title={p.canReorder ? 'Drag to reorder' : 'Remove the sorts to reorder rows'}
+          title={p.canReorder ? 'Arraste para mover' : 'Tire a ordenação para mover as linhas'}
           onDragStart={(event) => {
             beginDrag(event, { kind: 'row', id: row.id, databaseId: p.databaseId })
             const rowEl = event.currentTarget.closest('.db-tr')

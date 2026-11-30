@@ -120,15 +120,40 @@ export function isAncestorOrSelf(ancestorId: string, id: string | null): boolean
 
 export type DropPosition = 'before' | 'after' | 'inside'
 
-/** Sidebar drag & drop: re-parent or reorder `dragId` relative to `targetId`. */
-export async function dropPage(dragId: string, targetId: string, position: DropPosition): Promise<void> {
+/** Where a page sits: its parent (null: the workspace root) and the sibling it follows (null: first). */
+export interface PagePlace {
+  parentId: string | null
+  afterId: string | null
+}
+
+/** The siblings of a page in order: its parent's content, or the tree's order at the root. */
+function siblingsOf(parentId: string | null, id: string): string[] {
+  const parent = getBlock(parentId)
+  return parent?.content.includes(id) ? parent.content : (useTree.getState().children[parentId ?? ROOT] ?? [])
+}
+
+/** Where `id` is now, to put it back after a move. */
+export function placeOf(id: string): PagePlace | null {
+  const block = getBlock(id)
+  if (!block) return null
+  const siblings = siblingsOf(block.parentId, id)
+  const index = siblings.indexOf(id)
+  return { parentId: block.parentId, afterId: index > 0 ? siblings[index - 1] : null }
+}
+
+/**
+ * Sidebar drag & drop: re-parent or reorder `dragId` relative to `targetId` — before or after it
+ * among its siblings, or inside it as its last subpage (a link row in it). Never into itself or one
+ * of its own subpages. Returns where the page was, or null when nothing moved.
+ */
+export async function dropPage(dragId: string, targetId: string, position: DropPosition): Promise<PagePlace | null> {
   const target = getBlock(targetId)
   const dragged = getBlock(dragId)
-  if (!target || !dragged || isAncestorOrSelf(dragId, targetId)) return
+  if (!target || !dragged || isAncestorOrSelf(dragId, targetId)) return null
   let parentId: string | null
   let afterId: string | null | undefined
   if (position === 'inside') {
-    if (target.type !== 'page') return
+    if (target.type !== 'page') return null
     parentId = targetId
     afterId = undefined
   } else {
@@ -136,17 +161,32 @@ export async function dropPage(dragId: string, targetId: string, position: DropP
     if (position === 'after') {
       afterId = targetId
     } else {
-      const parent = getBlock(parentId)
-      const siblings = parent?.content.includes(targetId) ? parent.content : (useTree.getState().children[parentId ?? ROOT] ?? [])
-      const withoutDragged = siblings.filter((s) => s !== dragId)
+      const withoutDragged = siblingsOf(parentId, targetId).filter((s) => s !== dragId)
       const index = withoutDragged.indexOf(targetId)
       afterId = index > 0 ? withoutDragged[index - 1] : null
     }
   }
   // A built-in database stays at the workspace root; it may only be reordered there.
-  if (parentId !== null && isSystemBlock(dragged)) return
+  if (parentId !== null && isSystemBlock(dragged)) return null
+  const from = placeOf(dragId)
+  if (!from) return null
+  // Dropped where it already is: nothing to do.
+  if (from.parentId === parentId && afterId === from.afterId) return null
+  if (position === 'inside' && from.parentId === parentId) {
+    const siblings = siblingsOf(parentId, dragId)
+    if (siblings[siblings.length - 1] === dragId) return null
+  }
   await applyOps([{ op: 'move', id: dragId, parentId, afterId }])
   if (position === 'inside') setExpanded(targetId, true)
+  await refreshTree()
+  return from
+}
+
+/** "Desfazer" of a sidebar drop: the page goes back where it was. */
+export async function movePageBack(id: string, place: PagePlace): Promise<void> {
+  if (!getBlock(id)) return
+  const after = place.afterId && getBlock(place.afterId) ? place.afterId : null
+  await applyOps([{ op: 'move', id, parentId: place.parentId, afterId: after }])
   await refreshTree()
 }
 

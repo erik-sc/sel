@@ -1,4 +1,3 @@
-import { playSound } from '@/sound/player'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { DragEvent, JSX, KeyboardEvent, PointerEvent as ReactPointerEvent } from 'react'
 import type { PropertySchema } from '@shared/types'
@@ -281,9 +280,11 @@ export function TableView(p: ViewProps): JSX.Element {
         drop.edge
       )
       if (!target) return
-      playSound('drop')
-      if ('beforeId' in target) actions.moveRowBefore(databaseId, dragged.id, target.beforeId)
-      else actions.moveRowAfter(databaseId, dragged.id, target.afterId)
+      const ops =
+        'beforeId' in target
+          ? actions.moveRowBeforeOps(databaseId, dragged.id, target.beforeId)
+          : actions.moveRowAfterOps(databaseId, dragged.id, target.afterId)
+      actions.runDrop(ops, 'Linha movida')
     },
     [databaseId]
   )

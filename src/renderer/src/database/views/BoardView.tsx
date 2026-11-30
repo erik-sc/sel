@@ -1,4 +1,3 @@
-import { playSound } from '@/sound/player'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { DragEvent, FocusEvent, JSX, KeyboardEvent } from 'react'
 import type { Block, Op, PropertySchema } from '@shared/types'
@@ -126,25 +125,29 @@ export function BoardView(p: ViewProps): JSX.Element {
     setDrop((prev) => (prev && prev.group === group.key && prev.before === before ? prev : { group: group.key, before }))
   }
 
-  /** Puts a card in `group`, before `before` (null: at the end of the column). Dropping and the keyboard both move cards so. */
-  const moveCard = (rowId: string, group: L.RowGroup, before: string | null): void => {
+  /**
+   * Puts a card in `group`, before `before` (null: at the end of the column). Dropping and the
+   * keyboard both move cards so; a drop says so with "Desfazer" (`drop` is its words).
+   */
+  const moveCard = (rowId: string, group: L.RowGroup, before: string | null, drop = false): void => {
     // Both ops are built from the row as it is in the store now, not as it was rendered.
     const ops: Op[] = []
     const update = actions.cellUpdateOp(rowId, groupProp, group.key)
     if (update) ops.push(update)
-    if (!canReorder) {
+    if (canReorder) {
+      if (before) ops.push(...actions.moveRowBeforeOps(databaseId, rowId, before))
+      else {
+        // End of the column: right after its last other card (not the end of the database).
+        const others = group.rows.filter((r) => r.id !== rowId)
+        const last = others[others.length - 1]
+        if (last) ops.push(...actions.moveRowAfterOps(databaseId, rowId, last.id))
+      }
+    }
+    if (!drop) {
       actions.runOps(ops)
       return
     }
-    if (before) {
-      actions.moveRowBefore(databaseId, rowId, before, ops)
-      return
-    }
-    // End of the column: right after its last other card (not the end of the database).
-    const others = group.rows.filter((r) => r.id !== rowId)
-    const last = others[others.length - 1]
-    if (last) actions.moveRowAfter(databaseId, rowId, last.id, ops)
-    else actions.runOps(ops)
+    actions.runDrop(ops, update && !actions.changesNothing([update]) ? `Movido para ${group.label}` : 'Cartão movido')
   }
 
   const onColumnDrop = (event: DragEvent<HTMLDivElement>, group: L.RowGroup): void => {
@@ -155,8 +158,7 @@ export function BoardView(p: ViewProps): JSX.Element {
     if (!dragged) return
     event.preventDefault()
     endDrag()
-    playSound('drop')
-    moveCard(dragged.id, group, target && target.group === group.key ? target.before : null)
+    moveCard(dragged.id, group, target && target.group === group.key ? target.before : null, true)
   }
 
   const focusCard = (id: string | undefined): void => {

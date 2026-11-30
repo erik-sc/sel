@@ -2,6 +2,8 @@ import { playSound } from '@/sound/player'
 import { memo, useEffect, useRef, useState } from 'react'
 import type { DragEvent, FocusEvent, KeyboardEvent, MouseEvent } from 'react'
 import type { Block } from '@shared/types'
+import { plainText } from '@shared/richtext'
+import { toast } from '@/ui/toast'
 import { getBlock, useBlock } from '@/store/blocks'
 import { a11yCopy, announce } from '@/a11y/announce'
 import { isMenuKeyEcho, keyboardAnchor, moveFocusAmong, takeMenuKey } from '@/a11y/keys'
@@ -14,7 +16,17 @@ import { IconButton } from '@/ui/Button'
 import { Menu } from '@/ui/Menu'
 import { Popover, type PopoverAnchor } from '@/ui/Popover'
 import { ChevronRight, MoreHorizontal, Plus } from '@/ui/icons'
-import { createPage, dropPage, isAncestorOrSelf, movePageToRoot, pageTitle, renamePage, reportError, type DropPosition } from './actions'
+import {
+  createPage,
+  dropPage,
+  isAncestorOrSelf,
+  movePageBack,
+  movePageToRoot,
+  pageTitle,
+  renamePage,
+  reportError,
+  type DropPosition
+} from './actions'
 import { usePageTitle } from './linked'
 import { PageIcon } from './PageIcon'
 import { sidebarPageMenu } from './pageMenu'
@@ -236,8 +248,17 @@ export const PageRow = memo(function PageRow({ id, depth, flat }: PageRowProps) 
     setDrop(null)
     setDragId(null)
     if (target?.id !== id) return
-    playSound('drop')
-    void dropPage(dragId, id, target.position).catch(reportError('move the page'))
+    void dropPage(dragId, id, target.position)
+      .then((from) => {
+        if (!from) return
+        playSound('drop')
+        const message =
+          target.position === 'inside' ? `Agora é subpágina de ${plainText(getBlock(id)?.props.title) || 'Sem título'}` : 'Nota movida'
+        toast(message, {
+          action: { label: 'Desfazer', run: () => void movePageBack(dragId, from).catch(reportError('move the page')) }
+        })
+      })
+      .catch(reportError('move the page'))
   }
 
   /** Alt+Shift+arrows: up or down among its siblings, inside the page above, or out of its parent. */

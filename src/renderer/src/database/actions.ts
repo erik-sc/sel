@@ -35,6 +35,7 @@ import { applyOps, getBlock, loadChildren, loadTree, newId, refreshBlocks, useBl
 import { notifyWriteFailed } from '../failures/notify'
 import { notifyError, toast } from '../ui/toast'
 import * as L from './logic'
+import { Overlay, invertOps } from '../editor/ops'
 
 /**
  * Every write of this module. A refused write is already rolled back by the store (it reads the
@@ -957,22 +958,67 @@ export function discardPristineRow(rowId: string): boolean {
 }
 
 /** Places a row right before `beforeId` in the database order (null = last). */
-export function moveRowBefore(databaseId: string, rowId: string, beforeId: string | null, extra: Op[] = []): void {
+/** The move that puts a row right before `beforeId` (null: at the end) in the database order. */
+export function moveRowBeforeOps(databaseId: string, rowId: string, beforeId: string | null): Op[] {
   const ownerId = rowsOwnerId(databaseId)
   const db = getBlock(ownerId)
-  if (!db || !getBlock(rowId)) return
+  if (!db || !getBlock(rowId)) return []
   const afterId = L.afterIdForInsert(L.contentOf(db), rowId, beforeId)
-  run([...extra, { op: 'move', id: rowId, parentId: ownerId, afterId }])
+  return [{ op: 'move', id: rowId, parentId: ownerId, afterId }]
+}
+
+/** The move that puts a row right after `afterId` in the database order. */
+export function moveRowAfterOps(databaseId: string, rowId: string, afterId: string): Op[] {
+  const ownerId = rowsOwnerId(databaseId)
+  if (rowId === afterId || !getBlock(ownerId) || !getBlock(rowId) || !getBlock(afterId)) return []
+  return [{ op: 'move', id: rowId, parentId: ownerId, afterId }]
+}
+
+/** Places a row right before `beforeId` (null: at the end) in the database order. */
+export function moveRowBefore(databaseId: string, rowId: string, beforeId: string | null, extra: Op[] = []): void {
+  const move = moveRowBeforeOps(databaseId, rowId, beforeId)
+  if (move.length) run([...extra, ...move])
 }
 
 /** Places a row right after `afterId` in the database order. */
 export function moveRowAfter(databaseId: string, rowId: string, afterId: string, extra: Op[] = []): void {
-  const ownerId = rowsOwnerId(databaseId)
-  if (rowId === afterId || !getBlock(ownerId) || !getBlock(rowId) || !getBlock(afterId)) {
-    run(extra)
-    return
+  run([...extra, ...moveRowAfterOps(databaseId, rowId, afterId)])
+}
+
+/** True when the ops would leave every block they touch as it is (a drop back where it was). */
+export function changesNothing(ops: Op[]): boolean {
+  const overlay = new Overlay(getBlock)
+  for (const op of ops) overlay.apply(op)
+  const touched = new Set<string>()
+  for (const op of ops) {
+    if (op.op === 'create') return false
+    const before = getBlock(op.id)
+    if (!before) continue
+    touched.add(op.id)
+    if (before.parentId) touched.add(before.parentId)
+    if (op.op === 'move' && op.parentId) touched.add(op.parentId)
   }
-  run([...extra, { op: 'move', id: rowId, parentId: ownerId, afterId }])
+  for (const id of touched) {
+    const a = getBlock(id)
+    const b = overlay.get(id)
+    if (!a || !b) return false
+    if (a.parentId !== b.parentId || a.content.join() !== b.content.join()) return false
+    if (JSON.stringify(a.props) !== JSON.stringify(b.props)) return false
+  }
+  return true
+}
+
+/**
+ * A drop: writes its ops, plays the drop sound once and says `message` with "Desfazer", which
+ * writes their inverse (database edits have no Ctrl+Z). A drop that changes nothing does nothing.
+ */
+export function runDrop(ops: Op[], message: string): boolean {
+  if (!ops.length || changesNothing(ops)) return false
+  const { inverse } = invertOps(ops, getBlock)
+  playSound('drop')
+  run(ops)
+  toast(message, { action: { label: 'Desfazer', run: () => run(inverse) } })
+  return true
 }
 
 /** Deep copy through the backend (keeps the page body), then resync the database. */
