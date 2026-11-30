@@ -23,8 +23,8 @@ features are vertical slices that exist once under `src/main/<feature>` and once
 
 ## Repository shape
 
-- 682 tracked files at 1.0.0 (stage 6, 2026-11-30); TypeScript 571, CSS 24 (`git ls-files`).
-- Top-level: `src` 596 files, `docs` 48, `scripts` 14, `.github` 5, `site` 2 (`git ls-files`).
+- 680 tracked files at 1.0.0 (stage 6, 2026-11-30); TypeScript 571, CSS 24 (`git ls-files`).
+- Top-level: `src` 596 files, `docs` 46, `scripts` 14, `.github` 5, `site` 2 (`git ls-files`).
 - `src/main` (Electron main process), `src/preload`, `src/renderer`, `src/shared` (README.md, "Desenvolver").
 - Each feature has a folder of its own in each process (`ls src/main src/renderer/src`); the
   registries are src/main/features.ts (sync, briefing, google, transfer, tasks, updates, mcp) and
