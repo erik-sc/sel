@@ -35,6 +35,7 @@ export function registerBriefingIpc({ repo, onCalendarsChanged }: BriefingIpcCon
     'briefing:completeTask': async ([id]) => (await briefing()).service.completeTask(id),
     'briefing:undoCompleteTask': async ([token]) => (await briefing()).service.undoCompleteTask(token),
     'briefing:today': async () => (await briefing()).service.today(),
+    'briefing:rows': async ([from, to]) => (await briefing()).service.rows(from, to),
     'briefing:skipTask': async ([id]) => (await briefing()).service.skipTask(id),
     'briefing:databases': async () => (await briefing()).service.databases(),
 

@@ -8,6 +8,7 @@
  * stale) belongs to the feature's main side: its `onSettingChanged` in src/main/features.ts.
  */
 import { BRIEFING_SETTINGS } from './briefing'
+import { GOOGLE_SETTINGS } from './google'
 import { HOME_SETTINGS } from './home'
 import { MCP_SETTINGS } from './mcp'
 import { SIDEBAR_SETTINGS } from './sidebar'
@@ -51,6 +52,7 @@ export const SETTINGS: readonly SettingsSpec[] = [
   SIDEBAR_SETTINGS,
   HISTORY_SETTINGS,
   BRIEFING_SETTINGS,
+  GOOGLE_SETTINGS,
   UPDATES_SETTINGS,
   MCP_SETTINGS,
   TASKS_FEED_SETTINGS

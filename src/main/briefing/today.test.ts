@@ -113,6 +113,20 @@ describe('Today', () => {
     expect(service().today()).toEqual({ date: '2026-11-30', late: [], today: [] })
   })
 
+  it('gives the Calendar the unticked rows of a span of days', () => {
+    const { rows } = chores()
+    const items = service().rows('2026-11-29', '2026-12-05')
+    expect(items.map((item) => item.id)).toEqual([rows.early, rows.today, rows.tomorrow])
+    expect(items.map((item) => item.late)).toEqual([false, false, false])
+    expect(
+      service()
+        .rows('2026-11-01', '2026-11-28')
+        .map((item) => [item.id, item.late])
+    ).toEqual([[rows.late, true]])
+    expect(() => service().rows('2026-12-05', '2026-11-29')).toThrow()
+    expect(() => service().rows('2026-01-01', '2026-12-31')).toThrow()
+  })
+
   it('moves a repeating row on when ticked, and takes it back', () => {
     const { rows } = chores()
     const briefing = service()

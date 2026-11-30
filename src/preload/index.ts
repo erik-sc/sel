@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { BRIEFING_CHANGED } from '@shared/briefing'
+import { GOOGLE_CHANGED } from '@shared/google'
 import { INVOKE, IPC, type Api, type AppNotice, type MenuCommand, type RendererLogEntry } from '@shared/api'
 import { buildInvokers, type Invokers } from '@shared/ipc'
 import { SYNC_CHANNEL, type SyncStatus } from '@shared/sync'
@@ -65,6 +66,14 @@ const api: Api = {
       const handler = (): void => listener()
       ipcRenderer.on(BRIEFING_CHANGED, handler)
       return () => ipcRenderer.removeListener(BRIEFING_CHANGED, handler)
+    }
+  },
+  google: {
+    ...invoke.google,
+    onChanged(listener) {
+      const handler = (): void => listener()
+      ipcRenderer.on(GOOGLE_CHANGED, handler)
+      return () => ipcRenderer.removeListener(GOOGLE_CHANGED, handler)
     }
   },
   updates: {

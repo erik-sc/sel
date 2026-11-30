@@ -252,6 +252,8 @@ export interface BriefingApi {
   undoCompleteTask(token: string): Promise<void>
   /** Today's rows from every database with a checkbox and a date (1.0.0). */
   today(): Promise<TodayList>
+  /** The unticked dated rows of those databases in the days `from` to `to` (`YYYY-MM-DD`, both included), for the Calendar. */
+  rows(from: string, to: string): Promise<TodayItem[]>
   /** Moves a repeating row on to its next date without ticking it ("Pular"). The token undoes it, as for completeTask. */
   skipTask(rowId: string): Promise<{ token: string; next: string }>
   /** Databases the task list can use, for the settings. */
@@ -340,6 +342,7 @@ export const BRIEFING_INVOKE = {
   'briefing:completeTask': true,
   'briefing:undoCompleteTask': true,
   'briefing:today': true,
+  'briefing:rows': true,
   'briefing:skipTask': true,
   'briefing:databases': true
 } as const satisfies Record<InvokeChannels<{ briefing: BriefingApi }>, true>

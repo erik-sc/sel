@@ -1,4 +1,5 @@
 import { briefingFeature } from './briefing/register'
+import { googleFeature } from './google/register'
 import { transferFeature } from './transfer/register'
 import { mcpFeature } from './external/register'
 import { syncFeature } from './sync/register'
@@ -11,7 +12,7 @@ import { updatesFeature } from './updates/register'
  * itself here, one line. Order matters only to a feature that uses another while registering:
  * that one comes after.
  */
-export const FEATURES = [syncFeature, briefingFeature, transferFeature, tasksFeature, updatesFeature, mcpFeature] as const
+export const FEATURES = [syncFeature, briefingFeature, googleFeature, transferFeature, tasksFeature, updatesFeature, mcpFeature] as const
 
 /** The namespace of a feature in the list. */
 export type FeatureName = (typeof FEATURES)[number]['namespace']

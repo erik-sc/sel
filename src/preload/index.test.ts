@@ -80,6 +80,7 @@ describe('the preload', () => {
       'sync.onStatus': 'on sync:status',
       'transfer.onProgress': 'on transfer:progress',
       'briefing.onChanged': 'on briefing:changed',
+      'google.onChanged': 'on google:changed',
       'updates.onStatus': 'on updates:status',
       'app.platform': 'string',
       'app.log': 'send log:error',

@@ -12,7 +12,7 @@ import {
   type TodayItem,
   type TodayList
 } from '../../shared/briefing'
-import { agendaFields, dateStartOf, todayStanding } from '../../shared/database/agenda'
+import { agendaFields, dateStartOf } from '../../shared/database/agenda'
 import { readRecurrence } from '../../shared/tasks/recur'
 import { CALENDAR_ERROR_TEXT } from '../../shared/briefing'
 import { plainText } from '../../shared/richtext'
@@ -331,13 +331,12 @@ export class BriefingService {
   }
 
   /**
-   * Today (1.0.0): every unticked row of every database that has a checkbox and a date, dated
-   * today or earlier; late first, then today, each in date order. Linked views, archived
-   * databases and those in the trash are not looked at (a source's rows are its own).
+   * Every unticked row of every database that has a checkbox and a date (1.0.0), for which `pick`
+   * says where it goes given its date (`YYYY-MM-DD…`). Linked views, archived databases and those in
+   * the trash are not looked at (a source's rows are its own).
    */
-  today(): TodayList {
-    const date = localDay(new Date(this.now()))
-    const out: TodayList = { date, late: [], today: [] }
+  private agendaRows<K extends string>(pick: (date: string) => K | null, today: string): Map<K, TodayItem[]> {
+    const out = new Map<K, TodayItem[]>()
     const databases = this.repo.listDatabases({ archived: false })
     const phrases = this.phrasesDatabase(databases)
     for (const database of databases) {
@@ -349,8 +348,10 @@ export class BriefingService {
       for (const row of this.repo.children(database.id)) {
         if (row.type !== 'page' || row.trashedAt !== null) continue
         const values = row.props.values
-        const standing = todayStanding(values, fields, date)
-        if (!standing || !values) continue
+        if (!values || values[fields.done] === true) continue
+        const date = dateStartOf(values[fields.date])
+        const where = date && /^\d{4}-\d{2}-\d{2}/.test(date) ? pick(date) : null
+        if (!date || where === null) continue
         place ??= {
           noteId: [...this.repo.ancestors(database.id)].reverse().find((block) => block.type === 'page')?.id ?? database.id,
           databaseTitle:
@@ -366,19 +367,49 @@ export class BriefingService {
           databaseId: database.id,
           databaseTitle: place.databaseTitle,
           noteId: place.noteId,
-          date: dateStartOf(values[fields.date]) ?? date,
-          late: standing === 'late',
+          date,
+          late: date.slice(0, 10) < today,
           repeats: !!fields.recurrence && readRecurrence(values[fields.recurrence]) !== null
         }
         const option = fields.project ? projectOptions.find((each) => each.id === values[fields.project as string]) : undefined
         if (option) item.project = { name: option.name.slice(0, 120), color: option.color }
-        out[standing].push(item)
+        const list = out.get(where)
+        if (list) list.push(item)
+        else out.set(where, [item])
       }
     }
     const byDate = (a: TodayItem, b: TodayItem): number => a.date.localeCompare(b.date) || a.title.localeCompare(b.title)
-    out.late.sort(byDate)
-    out.today.sort(byDate)
+    for (const list of out.values()) list.sort(byDate)
     return out
+  }
+
+  /**
+   * Today (1.0.0): every unticked row of every database that has a checkbox and a date, dated
+   * today or earlier; late first, then today, each in date order.
+   */
+  today(): TodayList {
+    const date = localDay(new Date(this.now()))
+    const rows = this.agendaRows((day) => {
+      const d = day.slice(0, 10)
+      return d < date ? 'late' : d === date ? 'today' : null
+    }, date)
+    return { date, late: rows.get('late') ?? [], today: rows.get('today') ?? [] }
+  }
+
+  /** The unticked dated rows of every agenda database in the days `from` to `to` (both included), for the Calendar. */
+  rows(rawFrom: unknown, rawTo: unknown): TodayItem[] {
+    const from = typeof rawFrom === 'string' ? localMidnight(rawFrom) : null
+    const last = typeof rawTo === 'string' ? localMidnight(rawTo) : null
+    if (from === null || last === null || last < from || last - from > BRIEFING_LIMITS.agendaDays * DAY_MS)
+      throw new Error('Dias inválidos')
+    const first = rawFrom as string
+    const end = rawTo as string
+    const today = localDay(new Date(this.now()))
+    const rows = this.agendaRows((day) => {
+      const d = day.slice(0, 10)
+      return d >= first && d <= end ? 'in' : null
+    }, today)
+    return (rows.get('in') ?? []).slice(0, AGENDA_CAP)
   }
 
   undoCompleteTask(rawToken: unknown): void {

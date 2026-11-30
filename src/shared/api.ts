@@ -1,5 +1,6 @@
 import { SYNC_INVOKE, type SyncApi } from './sync'
 import { BRIEFING_INVOKE, type BriefingApi } from './briefing'
+import { GOOGLE_INVOKE, type GoogleApi } from './google'
 import { TASKS_INVOKE, type TasksApi } from './tasks/api'
 import type { MenuCommand } from './commands'
 import type { InvokeChannels } from './ipc'
@@ -102,6 +103,8 @@ export interface Api {
    * See shared/briefing.ts. A calendar's address goes in once and never comes back.
    */
   briefing: BriefingApi
+  /** The Google account, read-only (1.0.0): its calendars and events. See shared/google.ts. No token crosses. */
+  google: GoogleApi
 
   /**
    * Importing a Notion export or an Obsidian vault (shown first, made under one page), and the
@@ -247,6 +250,7 @@ export const INVOKE = {
 
   ...SYNC_INVOKE,
   ...BRIEFING_INVOKE,
+  ...GOOGLE_INVOKE,
   ...TRANSFER_INVOKE,
   ...TASKS_INVOKE,
   ...UPDATES_INVOKE,
