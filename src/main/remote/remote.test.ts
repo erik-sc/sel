@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { AI_PRIVATE_MESSAGE } from '../../shared/aiPrivate'
 import { DEFAULT_REMOTE_CONFIG, cleanPublicUrl, cleanRemoteConfig, type RemoteConfig } from '../../shared/mcp'
 import { TASK_PROPS, TASKS_DATABASE_ID } from '../../shared/tasks'
-import { ToolError } from '../ai/tools'
+import { ToolError } from '../tools/tools'
 import type { Repository } from '../db/repository'
 import { ensureTasksDatabase } from '../db/tasks'
 import { openTestRepository } from '../db/testing'
@@ -504,7 +504,7 @@ describe('private projects', () => {
     const database = repo.get(TASKS_DATABASE_ID)
     const work = database?.props.schema?.[TASK_PROPS.project]?.options?.[0]?.id as string
     repo.update(TASKS_DATABASE_ID, { props: { aiPrivateProjects: [work] } })
-    const { callWriteTool } = await import('../ai/writes')
+    const { callWriteTool } = await import('../tools/writes')
     const markdown = await import('../markdown')
     expect(() =>
       callWriteTool({ repo, markdown }, 'add_database_row', { database: TASKS_DATABASE_ID, values: { Task: 'x', Project: 'Work' } })

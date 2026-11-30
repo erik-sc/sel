@@ -5,7 +5,7 @@ import { archivePage, canArchive, isArchived, unarchivePage } from '@/archive/ac
 import { archiveCopy } from '@/archive/locale'
 import { HOME_COPY } from '@/home/copy'
 import { setHome, useHome } from '@/home/store'
-import { CONTEXT_COPY } from '@/ai/contextCopy'
+import { PRIVACY_COPY } from '@/ai/privacyCopy'
 import { aiPrivacyNow, toggleAiPrivate } from '@/ai/privacy'
 import { notifyError, toast } from '@/ui/toast'
 import { openPage } from '@/store/tabs'
@@ -70,7 +70,7 @@ function homeItem(block: Block): MenuItem {
  * or its source database), checked and greyed out: the mark to take off is there.
  */
 function privateItem(block: Block): MenuItem {
-  const copy = CONTEXT_COPY[useHome.getState().locale]
+  const copy = PRIVACY_COPY[useHome.getState().locale]
   const privacy = aiPrivacyNow(block.id)
   const inherited = privacy !== null && privacy.reason !== 'self'
   return {

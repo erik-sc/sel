@@ -1,5 +1,5 @@
 import type { RemoteScope } from '../../shared/mcp'
-import { WORKSPACE_PACK, type ToolSpec } from '../ai/toolspecs'
+import { WORKSPACE_PACK, type ToolSpec } from './toolspecs'
 import { TASKS_PACK } from '../tasks/toolspecs'
 import type { PackTool } from './pack'
 

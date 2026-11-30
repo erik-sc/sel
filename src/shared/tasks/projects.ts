@@ -5,7 +5,6 @@
 //
 // Pure: blocks in, summaries out, so the Tasks screen, the weekly review (E1) and the day
 // planning (C2) read projects the same way, in the renderer or the main process.
-import { readScopeContext, type ScopeContext } from '../aiScope'
 import { isPlainObject, optionsOf, propOf, titleOf } from '../database/values'
 import type { Block, SelectOption } from '../types'
 import { TASK_PROPS } from './index'
@@ -33,8 +32,11 @@ export interface ProjectPlan {
   next: string | null
   /** In date order, undated last. */
   milestones: Milestone[]
-  /** What goes along to the AI with a request about the project's tasks (0.8.0 A4, see ../aiScope.ts); absent when none. */
-  context?: ScopeContext
+  /**
+   * What went along to the embedded AI about the project (0.8.0 A4), which 1.0.0 removed. Kept as
+   * stored, unread, so that rewriting the plan does not drop it; absent when none.
+   */
+  context?: unknown
 }
 
 export type ProjectPlans = Record<string, ProjectPlan>
@@ -77,12 +79,12 @@ export function readPlan(raw: unknown): ProjectPlan {
     : []
   const seen = new Set<string>()
   const unique = milestones.filter((item) => (seen.has(item.id) ? false : (seen.add(item.id), true)))
-  const context = readScopeContext(raw.context)
+  const context = raw.context
   return {
     objective: cleanObjective(raw.objective),
     next: typeof raw.next === 'string' && raw.next ? raw.next : null,
     milestones: sortMilestones(unique).slice(0, MILESTONES_MAX),
-    ...(context ? { context } : {})
+    ...(context !== undefined && context !== null ? { context } : {})
   }
 }
 

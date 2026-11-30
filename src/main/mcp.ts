@@ -21,7 +21,7 @@ import { readFileSync } from 'node:fs'
 import { createConnection, type Socket } from 'node:net'
 import { createInterface } from 'node:readline'
 import { defaultDiscoveryPath, EXTERNAL_MESSAGES, MAX_CALL_CHARS, parseDiscovery } from './external/protocol'
-import { TOOL_SERVER, TOOL_SPECS } from './ai/toolspecs'
+import { TOOL_SERVER, TOOL_SPECS } from './tools/toolspecs'
 import { BLOCKS_SUMMARY, EXTERNAL_TOOL_SPECS } from './tools/catalog'
 
 const GRANT_PIPE = process.env['SEL_TOOLS_PIPE'] ?? ''

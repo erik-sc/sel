@@ -1,5 +1,5 @@
-import { callTool, listTrash, repositorySource, ToolError } from '../ai/tools'
-import { callWriteTool } from '../ai/writes'
+import { callTool, listTrash, repositorySource, ToolError } from './tools'
+import { callWriteTool } from './writes'
 import type { Repository } from '../db/repository'
 import { callTaskTool } from '../tasks/tools'
 import { PACK_OF, type PackId } from './catalog'

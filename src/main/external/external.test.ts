@@ -8,11 +8,11 @@ import { ChangeFeed } from '../changes'
 import type { Repository } from '../db/repository'
 import { openTestRepository } from '../db/testing'
 import * as markdown from '../markdown'
-import { ToolHost } from '../ai/toolhost'
-import { ToolError } from '../ai/tools'
-import { TOOL_NAMES, WRITE_TOOL_NAMES } from '../ai/toolspecs'
+import { ToolHost } from '../tools/toolhost'
+import { ToolError } from '../tools/tools'
+import { TOOL_NAMES, WRITE_TOOL_NAMES } from '../tools/toolspecs'
 import { EXTERNAL_TOOL_SPECS } from '../tools/catalog'
-import { callWriteTool } from '../ai/writes'
+import { callWriteTool } from '../tools/writes'
 import { ExternalEndpoint, pipeName, type EndpointOptions } from './endpoint'
 import { DISCOVERY_FILE, EXTERNAL_MESSAGES, defaultDiscoveryPath, parseDiscovery } from './protocol'
 import { createEndpoint } from './service'
@@ -544,7 +544,7 @@ describe('the server script for other apps', () => {
   it('still gives Herman the reading tools only', async () => {
     const repo = openTestRepository()
     const page = markdown.importMarkdownText(repo, 'Body', null, 'Note')
-    const { repositorySource } = await import('../ai/tools')
+    const { repositorySource } = await import('../tools/tools')
     const host = new ToolHost({ source: () => repositorySource(repo, markdown), dir, execPath: process.execPath, script })
     try {
       const grant = await host.grant()

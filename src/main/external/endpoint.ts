@@ -4,8 +4,8 @@ import { createServer, type Server, type Socket } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { EXTERNAL_TOOL_SPECS } from '../tools/catalog'
-import { ToolError } from '../ai/tools'
-import { serveLines } from '../ai/toolhost'
+import { ToolError } from '../tools/tools'
+import { serveLines } from '../tools/toolhost'
 import { DISCOVERY_FILE, EXTERNAL_MESSAGES, MAX_CALL_CHARS, type Discovery } from './protocol'
 
 /**

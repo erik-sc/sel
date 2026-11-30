@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { AI_PRIVATE_MESSAGE } from '../../shared/aiPrivate'
 import { REMOTE_SCOPES } from '../../shared/mcp'
 import { TASKS_DATABASE_ID } from '../../shared/tasks'
-import { ToolError } from '../ai/tools'
-import { TOOL_NAMES } from '../ai/toolspecs'
+import { ToolError } from './tools'
+import { TOOL_NAMES } from './toolspecs'
 import type { Repository } from '../db/repository'
 import { ensureTasksDatabase } from '../db/tasks'
 import { openTestRepository } from '../db/testing'
@@ -23,6 +23,11 @@ describe('the catalog of blocks', () => {
     }
     expect(PACKS.map((pack) => pack.id)).toEqual(['tasks', 'workspace', 'finance', 'split'])
     for (const name of names) expect(PACK_OF.has(name)).toBe(true)
+  })
+
+  it('keeps the page, database and task tools', () => {
+    const names = EXTERNAL_TOOL_SPECS.map((spec) => spec.name)
+    for (const name of ['search', 'read_page', 'read_database', 'add_task', 'complete_task']) expect(names).toContain(name)
   })
 
   it('offers by scope: reading never brings a tool that writes', () => {
@@ -166,6 +171,12 @@ describe('running the tools of every block', () => {
     expect(row).toContain('Dune')
     expect(run('read_database', { id })).toMatch(/Dune .*Status: Done .*Pages: 600 .*Author: Herbert/u)
     expect(() => run('create_database', {})).toThrow(/title/)
+  })
+
+  it('keeps a private page private to MCP', () => {
+    const id = idOf(run('create_page', { title: 'Diary', markdown: 'Only mine' }))
+    repo.update(id, { props: { aiPrivate: true } })
+    expect(() => run('read_page', { id })).toThrow(new ToolError(AI_PRIVATE_MESSAGE))
   })
 
   it('leaves alone what is private from the AI', () => {

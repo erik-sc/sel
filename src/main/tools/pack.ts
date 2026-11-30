@@ -1,5 +1,5 @@
 import type { RemoteScope } from '../../shared/mcp'
-import type { ToolSpec } from '../ai/toolspecs'
+import type { ToolSpec } from './toolspecs'
 
 /**
  * A block's tools ("bloco", docs/codebase-knowledge/50-conventions.md, "Adicionar um bloco"): what

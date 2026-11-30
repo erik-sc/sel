@@ -1,4 +1,4 @@
-import type { ToolSpec } from '../ai/toolspecs'
+import type { ToolSpec } from '../tools/toolspecs'
 import { definePack, scoped } from '../tools/pack'
 
 /**

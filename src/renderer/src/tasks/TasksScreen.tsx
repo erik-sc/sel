@@ -15,7 +15,7 @@ import * as actions from '@/database/actions'
 import { chooseView, DatabaseView } from '@/database/DatabaseView'
 import { useTasksDatabase } from './data'
 import { useHome } from '@/home/store'
-import { CONTEXT_COPY } from '@/ai/contextCopy'
+import { PRIVACY_COPY } from '@/ai/privacyCopy'
 import { LockMark } from '@/ai/PrivateLock'
 import { toggleProjectPrivate, useProjectsPrivate } from '@/ai/privacy'
 import { Button } from '@/ui/Button'
@@ -182,7 +182,7 @@ export function TasksScreen(): JSX.Element {
   const { pending, complete, reopen } = useCompletion(today)
   const locale = useHome((state) => state.locale)
   const words = TASK_COPY[locale]
-  const aiWords = CONTEXT_COPY[locale]
+  const aiWords = PRIVACY_COPY[locale]
   // Projects kept private from the AI (shared/aiPrivate.ts): a lock in the list, a toggle on the project.
   const privateIds = useProjectsPrivate()
   const refining = useTasksGate((state) => state.refining)

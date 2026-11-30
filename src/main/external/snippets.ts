@@ -1,4 +1,4 @@
-import { TOOL_SERVER } from '../ai/toolspecs'
+import { TOOL_SERVER } from '../tools/toolspecs'
 
 const quote = (text: string): string => `"${text}"`
 
