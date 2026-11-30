@@ -2,10 +2,7 @@ import { BrowserWindow, ipcMain, nativeTheme, shell, type IpcMainEvent } from 'e
 import { INVOKE, IPC, type InvokeChannel } from '../shared/api'
 import { SETTINGS, type SettingsSpec, syncedAtOf } from '../shared/settings'
 import type { ChangeEvent, CreateBlockInput, Op, Theme, UpdateBlockInput } from '../shared/types'
-import type { AlarmsHooks } from './alarms/register'
 import type { Repository } from './db/repository'
-import type { MeetingsHooks } from './meetings/register'
-import { completionChanges, completionsBefore } from './tasks/completions'
 import { ChangeFeed } from './changes'
 import type { FeatureContext, Registered } from './feature'
 import { FEATURES, type FeatureName, type RegisteredOf } from './features'
@@ -49,10 +46,6 @@ export interface SyncHooks {
   start(): void
   /** A last upload on the way out, bounded to a few seconds; null when there is nothing to wait for. */
   beforeQuit(): Promise<void> | null
-  /** What the windows and the quit sequence need to know about a recording in progress. */
-  meetings: MeetingsHooks
-  /** Whether sel waits in the notification area, rather than quitting, when its windows close (alarms). */
-  alarms: Pick<AlarmsHooks, 'keepRunning' | 'startHidden'>
 }
 
 /** The shell's own namespaces, answered here; every other one belongs to a feature in ./features.ts. */
@@ -101,7 +94,8 @@ export function registerIpc({ repo, ready, createWindow }: IpcContext, lists: Ip
       if (ids.length && options?.local !== false) ctx.noteLocalChange()
     },
     noteLocalChange: () => ctx.feature('sync').noteLocalChange(),
-    recording: () => ctx.feature('meetings').recordingWindow() !== null,
+    // Meeting recording is gone (1.0.0); nothing holds updates or restores back any more.
+    recording: () => false,
     feature<N extends FeatureName>(namespace: N): RegisteredOf<N> {
       const found = registered.get(namespace)
       if (!found) throw new Error(`The feature ${namespace} is not registered yet`)
@@ -160,18 +154,9 @@ export function registerIpc({ repo, ready, createWindow }: IpcContext, lists: Ip
     'blocks:update': ([a, b]) => repo.update(arg.id(a), arg.plainObject(b, 'patch') as UpdateBlockInput),
     'blocks:move': ([a, b, c]) => repo.move(arg.id(a), arg.nullableId(b, 'parentId'), arg.afterId(c)),
     'blocks:delete': ([a]) => repo.delete(arg.id(a)),
-    'blocks:apply': ([a], event) => {
+    'blocks:apply': ([a]) => {
       const ops = arg.ops(a) as Op[]
-      // Done ticked in a view of the Tasks database (or taken back there) reaches Herman as from the Tasks screen.
-      const before = completionsBefore(ops, (id) => repo.get(id))
-      const blocks = repo.apply(ops)
-      if (before.size) {
-        const { completed, uncompleted } = completionChanges(before, (id) => repo.get(id))
-        const herman = ctx.feature('herman')
-        for (let i = 0; i < completed; i++) herman.taskCompleted(event.sender)
-        for (let i = 0; i < uncompleted; i++) herman.taskUncompleted()
-      }
-      return blocks
+      return repo.apply(ops)
     }
   }
 
@@ -199,16 +184,6 @@ export function registerIpc({ repo, ready, createWindow }: IpcContext, lists: Ip
       const parentId = arg.nullableId(a, 'parentId')
       const { importMarkdown } = await import('./markdown')
       return importMarkdown(repo, windowOf(event), parentId)
-    },
-    'pages:exportTex': async ([a], event) => {
-      const id = arg.id(a)
-      const { exportTex } = await import('./latex')
-      return exportTex(repo, windowOf(event), id)
-    },
-    'pages:exportPdf': async ([a, b], event) => {
-      const id = arg.id(a)
-      const { exportPdf, pdfPageSize } = await import('./latex')
-      return exportPdf(repo, windowOf(event), event.sender, id, pdfPageSize(b))
     }
   }
 
@@ -311,8 +286,6 @@ export function registerIpc({ repo, ready, createWindow }: IpcContext, lists: Ip
   })
 
   return {
-    meetings: ctx.feature('meetings'),
-    alarms: ctx.feature('alarms'),
     start() {
       for (const feature of registered.values()) feature.start?.()
     },

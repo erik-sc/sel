@@ -269,11 +269,6 @@ export interface BriefingApi {
   addPhrase(quoteId: string): Promise<{ id: string }>
   /** Databases the task list can use, for the settings. */
   databases(): Promise<BriefingDatabase[]>
-  /**
-   * Starts the optional spoken-style paragraph about the day. Its text arrives through
-   * `ai.onEvent` under the returned id; `ai.cancel` stops it. Never called automatically.
-   */
-  brief(): Promise<{ id: string }>
   /** `briefing:changed`: calendars were read again or their list changed. Returns an unsubscribe function. */
   onChanged(listener: () => void): () => void
 }
@@ -374,8 +369,7 @@ export const BRIEFING_INVOKE = {
   'briefing:undoCompleteTask': true,
   'briefing:ensurePhrasesDatabase': true,
   'briefing:addPhrase': true,
-  'briefing:databases': true,
-  'briefing:brief': true
+  'briefing:databases': true
 } as const satisfies Record<InvokeChannels<{ briefing: BriefingApi }>, true>
 
 /** The ways to Today and the calendar (see ./commands.ts). */

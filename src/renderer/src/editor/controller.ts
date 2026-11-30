@@ -69,8 +69,7 @@ export class EditorController {
     drop: null,
     menu: null,
     linkRequest: 0,
-    toolbarRequest: 0,
-    ai: null
+    toolbarRequest: 0
   }))
   readonly tree: Tree
   onOpenPage: (id: string, opts?: { newTab?: boolean }) => void = () => {}
@@ -92,8 +91,6 @@ export class EditorController {
   dispose(): void {
     this.selection.dispose()
     this.typing.dispose()
-    // An AI preview belongs to the page on screen: leaving the page ends it (and cancels its request).
-    if (this.ui.getState().ai) this.ui.setState({ ai: null })
   }
 
   // ---- focus and selection (see selection.ts) ---------------------------

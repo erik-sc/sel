@@ -1,21 +1,9 @@
-import { ACTIVITY_INVOKE, type ActivityApi } from './activity'
-import { FINANCE_INVOKE, type FinanceApi } from './finance/api'
-import { AI_INVOKE, type AiApi } from './ai'
-import { ALARMS_INVOKE, type AlarmsApi } from './alarms'
 import { SYNC_INVOKE, type SyncApi } from './sync'
 import { BRIEFING_INVOKE, type BriefingApi } from './briefing'
-import { FEEDBACK_INVOKE, type FeedbackApi } from './feedback'
 import { TASKS_INVOKE, type TasksApi } from './tasks/api'
-import { HERMAN_INVOKE, type HermanApi } from './herman'
 import type { MenuCommand } from './commands'
 import type { InvokeChannels } from './ipc'
 import { MCP_INVOKE, type McpApi } from './mcp'
-import { MEETINGS_INVOKE, type MeetingsApi } from './meetings'
-import { NOTEBOOK_INVOKE, type NotebookApi } from './notebook'
-import { POMODORO_INVOKE, type PomodoroApi } from './pomodoro'
-import { ROUTINES_INVOKE, type RoutinesApi } from './routines'
-import { SKY_INVOKE, type SkyApi } from './sky'
-import { TEMPLATES_INVOKE, type TemplatesApi } from './templates/model'
 import { DATA_INVOKE, type DataApi } from './data'
 import { TRANSFER_INVOKE, type TransferApi } from './transfer'
 import type { Block, ChangeEvent, CreateBlockInput, DatabaseLocation, Op, SearchResult, Theme, UpdateBlockInput } from './types'
@@ -73,10 +61,6 @@ export interface Api {
     duplicate(id: string): Promise<Block>
     exportMarkdown(id: string): Promise<{ saved: boolean; path?: string }>
     importMarkdown(parentId: string | null): Promise<Block | null>
-    /** A LaTeX document (`props.kind: 'latex'`): its source as a .tex file. */
-    exportTex(id: string): Promise<{ saved: boolean; path?: string }>
-    /** A LaTeX document: this window printed to PDF, its print stylesheet showing only the preview. */
-    exportPdf(id: string, pageSize: 'A4' | 'Letter'): Promise<{ saved: boolean; path?: string }>
   }
 
   databases: {
@@ -135,13 +119,6 @@ export interface Api {
   }
 
   /**
-   * AI workflows. sel drives the Claude Code program installed on this computer, signed in
-   * with the user's own account: no key is stored here and sel makes no network request.
-   * The prompt is built in the main process from the ids and options in the request.
-   */
-  ai: AiApi
-
-  /**
    * Sync between this person's devices through a private git repository they own. sel
    * drives the git installed on this computer, which signs in by itself: no token is stored
    * here. Every method resolves with the state afterwards; what went wrong is in `lastError`.
@@ -155,28 +132,6 @@ export interface Api {
   briefing: BriefingApi
 
   /**
-   * Meeting recording: microphone and computer audio into local files, a transcript made on this
-   * computer by whisper.cpp, and notes written up by the AI service. See shared/meetings.ts.
-   */
-  meetings: MeetingsApi
-
-  /**
-   * Herman, the face and the voice of the assistant: his settings as the main process reads
-   * them, and the short lines he offers unasked, which are composed locally and never by a
-   * model. See shared/herman.ts.
-   */
-  herman: HermanApi
-
-  /**
-   * The ink notebook: one line a day, written while the day lasts and kept as it is after, and
-   * the ritual that closes the day. Stored as blocks, so it syncs. See shared/notebook.ts.
-   */
-  notebook: NotebookApi
-
-  /** Templates of pages and databases (see shared/templates): making one is a single transaction. */
-  templates: TemplatesApi
-
-  /**
    * Backups of the database kept on this computer, restoring one, and the whole workspace as
    * Markdown files. Files are chosen in native dialogs; no path crosses over. See shared/data.ts.
    */
@@ -187,12 +142,6 @@ export interface Api {
    * workspace or a page as a zip. Files are chosen in native dialogs. See shared/transfer.ts.
    */
   transfer: TransferApi
-
-  /**
-   * Bug reports and suggestions the user writes in the app, kept as files on this computer for
-   * the nightly development agent to pick up. See shared/feedback.ts.
-   */
-  feedback: FeedbackApi
 
   /** The Tasks feature's calls beyond block edits: Todoist import, the system-wide quick add. See shared/tasks/api.ts. */
   tasks: TasksApi
@@ -208,38 +157,6 @@ export interface Api {
    * the user turned that on: the state of the endpoint, and a new token. See shared/mcp.ts.
    */
   mcp: McpApi
-
-  /**
-   * The times of day Herman briefs the user, aloud if they like, and the reminders of tasks
-   * that carry a time: kept by the main process's clock, said in a window. See shared/alarms.ts.
-   */
-  alarms: AlarmsApi
-
-  /**
-   * The pomodoro timer: kept by the main process, so it outlives a reload and every window shows
-   * the same; a phase never starts by itself. See shared/pomodoro.ts.
-   */
-  pomodoro: PomodoroApi
-  /**
-   * The Sky: each day written in Meditations lights a star, a month draws a constellation, a year
-   * is a sky. Derived from the notes, plus a few happenings written under `sel-sky`. See shared/sky.
-   */
-  sky: SkyApi
-  /**
-   * The local activity log: screens and pages a window shows go in, aggregates for the heatmaps
-   * come out. Never synced, never sent to AI. See shared/activity.ts.
-   */
-  activity: ActivityApi
-  /**
-   * The Finance and household blocks: a month added up for their screens, and what is entered in
-   * them, through the same tools an app connected over MCP has. See shared/finance/api.ts.
-   */
-  finance: FinanceApi
-  /**
-   * The persona's routines: answers prepared in the background at a few moments of the day, said
-   * in its corner and opened in the balloon; and how much AI was used. See shared/routines.ts.
-   */
-  routines: RoutinesApi
 
   app: {
     getTheme(): Promise<Theme>
@@ -343,8 +260,6 @@ export const INVOKE = {
   'pages:duplicate': true,
   'pages:exportMarkdown': true,
   'pages:importMarkdown': true,
-  'pages:exportTex': true,
-  'pages:exportPdf': true,
 
   'databases:list': true,
   'databases:locations': true,
@@ -374,25 +289,13 @@ export const INVOKE = {
   'app:notices': true,
   'app:window.isMaximized': true,
 
-  ...AI_INVOKE,
   ...SYNC_INVOKE,
   ...BRIEFING_INVOKE,
-  ...MEETINGS_INVOKE,
-  ...HERMAN_INVOKE,
-  ...NOTEBOOK_INVOKE,
-  ...TEMPLATES_INVOKE,
   ...DATA_INVOKE,
   ...TRANSFER_INVOKE,
-  ...FEEDBACK_INVOKE,
   ...TASKS_INVOKE,
   ...UPDATES_INVOKE,
-  ...MCP_INVOKE,
-  ...ALARMS_INVOKE,
-  ...POMODORO_INVOKE,
-  ...SKY_INVOKE,
-  ...ACTIVITY_INVOKE,
-  ...FINANCE_INVOKE,
-  ...ROUTINES_INVOKE
+  ...MCP_INVOKE
 } as const satisfies Record<InvokeChannel, true>
 
 export const FILE_PROTOCOL = 'sel-file'

@@ -1,19 +1,3 @@
-// The weekly review (0.8.0 E1): which week it looks back on, which it plans, and what it keeps.
-//
-// A week runs Monday to Sunday. The review looks back on the week that holds today, except on a
-// Monday, when the week that just ended is still the one to close; it plans the week after the one
-// it looks back on.
-//
-// What it keeps is the **week focus**: up to three tasks chosen for the week to come and an
-// optional note, stored on the built-in Tasks database block as `props.week` (by the week's
-// Monday; weeks that ended are dropped on the next write), beside the project
-// plans of E3 (`props.projects`). So it syncs with the tasks, needs no new block, and never
-// changes a task's own priority or date (those stay the user's, set by hand in the review if
-// wanted). The notebook (Meditations) holds one line a day and has no page for a week, so the
-// note lives here too.
-//
-// Pure: no Electron, React or store.
-import type { CommandSpec } from '../commands'
 import { isPlainObject } from '../database/values'
 import { addDays, isoOf, makeDay, weekdayOf } from './dates'
 
@@ -155,16 +139,3 @@ export function movedTo(due: string | null, monday: string): string {
   const time = due && due.length > 10 ? due.slice(10) : ''
   return `${monday}${time}`
 }
-
-/** The way into the review: the palette, the View menu, and Herman's routines later (C1). */
-export const WEEK_COMMANDS = [
-  {
-    id: 'week-review',
-    menu: { submenu: 'view', label: 'Weekly Review', order: 245 },
-    palette: {
-      title: 'Weekly review',
-      keywords: ['revisão da semana', 'revisao', 'week', 'semana', 'plan', 'planejar', 'priorities', 'prioridades'],
-      order: 97
-    }
-  }
-] as const satisfies readonly CommandSpec[]

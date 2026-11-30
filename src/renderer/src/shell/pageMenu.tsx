@@ -1,41 +1,16 @@
 import type { Block } from '@shared/types'
 import type { MenuItem } from '@/ui/Menu'
-import {
-  Archive,
-  ArrowUpRight,
-  Board,
-  Check,
-  Clock,
-  Copy,
-  Home,
-  Lock,
-  Page,
-  Plus,
-  Sigma,
-  Sparkle,
-  Star,
-  StarFilled,
-  Text,
-  Trash,
-  Type
-} from '@/ui/icons'
-import { isLatexDocument, newLatexDocument } from '@/latex/gate'
-import { latexShellCopy } from '@/latex/locale'
+import { Archive, ArrowUpRight, Check, Copy, Home, Lock, Page, Plus, Star, StarFilled, Text, Trash, Type } from '@/ui/icons'
+import { isLatexDocument } from '@/latex/gate'
 import { archivePage, canArchive, isArchived, unarchivePage } from '@/archive/actions'
 import { archiveCopy } from '@/archive/locale'
 import { HOME_COPY } from '@/home/copy'
 import { setHome, useHome } from '@/home/store'
-import { requestPageAi, toggleContextPage, useAiGate } from '@/ai/gate'
-import { aiPrivacyNow, toggleAiPrivate } from '@/ai/privacy'
 import { CONTEXT_COPY } from '@/ai/contextCopy'
-import { openScopeContext } from '@/ai/scopeContext'
-import { AI_CONTEXT_CAPS } from '@shared/aiContext'
+import { aiPrivacyNow, toggleAiPrivate } from '@/ai/privacy'
 import { notifyError, toast } from '@/ui/toast'
-import { IS_MAC } from '@/ui/platform'
 import { openPage } from '@/store/tabs'
-import { setHistoryPage, setRenaming } from '@/store/ui'
-import { preloadVersionHistory } from '@/versions/VersionHistory'
-import { openTemplates, templatesCopy } from '@/templates/gate'
+import { setRenaming } from '@/store/ui'
 import { isSystemBlock } from '@shared/system'
 import { sourceIdOf } from './linked'
 import { createPage, duplicatePage, exportMarkdown, reportError, toggleFavorite, toggleFullWidth, trashPage } from './actions'
@@ -88,37 +63,6 @@ function homeItem(block: Block): MenuItem {
     disabled: !isHome && !!block.trashedAt,
     onSelect: () => void setHome(isHome ? null : { kind: 'page', id: block.id })
   }
-}
-
-/** "Use as context for Claude": the page goes along with every request (Settings → AI → Context). */
-function contextItem(id: string): MenuItem {
-  const copy = CONTEXT_COPY[useHome.getState().locale]
-  const pinned = useAiGate.getState().contextPages.includes(id)
-  return {
-    id: 'ai-context',
-    label: pinned ? copy.unpinPage : copy.pin,
-    icon: pinned ? <Check /> : <Sparkle />,
-    onSelect: () =>
-      void toggleContextPage(id).then(
-        (result) => {
-          if (result === 'full') toast(copy.pinFull(AI_CONTEXT_CAPS.pages), { kind: 'info', duration: 4000 })
-          // A page private from the AI is never pinned: the toast says why.
-          else if (result === 'private') toast(copy.pinPrivate, { kind: 'info', duration: 6000 })
-        },
-        (error: unknown) => notifyError(copy.pinFailed, error)
-      )
-  }
-}
-
-/**
- * "Context for Claude…" on a database: its own context, sent with requests made from its rows
- * (shared/aiScope.ts). A linked view edits its source's. None while it is private from the AI.
- */
-function scopeItems(block: Block): MenuItem[] {
-  const target = sourceIdOf(block) ?? block.id
-  if (aiPrivacyNow(target)) return []
-  const copy = CONTEXT_COPY[useHome.getState().locale]
-  return [{ id: 'ai-scope', label: copy.scopeMenu, icon: <Sparkle />, onSelect: () => openScopeContext({ kind: 'database', id: target }) }]
 }
 
 /**
@@ -178,36 +122,21 @@ export function sidebarPageMenu(block: Block): MenuItem[] {
     homeItem(block),
     privateItem(block)
   ]
-  if (block.type === 'database' && !block.trashedAt && useAiGate.getState().enabled) items.push(...scopeItems(block))
   // A LaTeX document's content is its source: nothing goes inside it.
   if (block.type === 'page' && !isLatexDocument(block)) {
-    items.push(
-      {
-        id: 'add-subpage',
-        label: 'Add a page inside',
-        icon: <Page />,
-        onSelect: () => void createPage(id).catch(reportError('create the page'))
-      },
-      {
-        id: 'add-template',
-        label: templatesCopy().openInside,
-        icon: <Board />,
-        onSelect: () => openTemplates({ pageId: id, inside: true })
-      },
-      {
-        id: 'add-latex',
-        label: latexShellCopy().addInside,
-        icon: <Sigma />,
-        onSelect: () => newLatexDocument(id)
-      }
-    )
+    items.push({
+      id: 'add-subpage',
+      label: 'Add a page inside',
+      icon: <Page />,
+      onSelect: () => void createPage(id).catch(reportError('create the page'))
+    })
   }
   items.push(...archiveItems(block), ...removeItems(block))
   return items
 }
 
 /** Menu behind the "⋯" button in the top bar. */
-export function topBarPageMenu(block: Block, ai = false): MenuItem[] {
+export function topBarPageMenu(block: Block): MenuItem[] {
   const id = block.id
   const items: MenuItem[] = [...openSourceItems(block)]
   if (block.type === 'page') {
@@ -220,20 +149,9 @@ export function topBarPageMenu(block: Block, ai = false): MenuItem[] {
       },
       { separator: true }
     )
-    // AI actions run in the page's editor: the answer is previewed there and only goes in when accepted.
-    // A page private from the AI has none of them (they would be refused); "Private from AI" is there with AI off too: it also keeps connected apps out.
-    if (!block.trashedAt) {
-      if (ai && !aiPrivacyNow(id)) {
-        items.push(
-          { id: 'ai-summarize', label: 'Summarize page', icon: <Sparkle />, onSelect: () => requestPageAi(id, 'summarize') },
-          { id: 'ai-title', label: 'Suggest title', icon: <Sparkle />, onSelect: () => requestPageAi(id, 'title') }
-        )
-      }
-      if (ai) items.push(contextItem(id))
-      items.push(privateItem(block), { separator: true })
-    }
+    // "Private from AI" keeps connected apps (MCP) out of the page.
+    if (!block.trashedAt) items.push(privateItem(block), { separator: true })
   } else if (!block.trashedAt && block.type === 'database') {
-    if (ai) items.push(contextItem(id), ...scopeItems(block))
     items.push(privateItem(block), { separator: true })
   }
   items.push(
@@ -249,16 +167,6 @@ export function topBarPageMenu(block: Block, ai = false): MenuItem[] {
       label: 'Duplicate',
       icon: <Copy />,
       onSelect: () => void duplicatePage(id, { open: true }).catch(reportError('duplicate the page'))
-    },
-    {
-      id: 'history',
-      label: 'Version history',
-      icon: <Clock />,
-      hint: IS_MAC ? '⌥⇧⌘H' : 'Ctrl+Alt+Shift+H',
-      onSelect: () => {
-        preloadVersionHistory()
-        setHistoryPage(id)
-      }
     },
     {
       id: 'export',

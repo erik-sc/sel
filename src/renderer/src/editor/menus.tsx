@@ -16,12 +16,6 @@ import { TURN_INTO, filterSlashItems, isPlainTextType, isTextType, slashListId, 
 import { useA11yCopy } from '@/a11y/announce'
 import { COLOR_NAMES } from './richtext-dom'
 import { MAX_ALT_LENGTH } from './blocks'
-import { AI_LANGUAGES, AI_LANGUAGE_LABELS, AI_TONES, AI_TONE_LABELS } from '@shared/ai'
-import type { AiAction } from '@shared/ai'
-import { useAiGate } from '@/ai/gate'
-import { AI_GLYPH, aiOnBlocks, type AiOptions } from '@/ai/session'
-import type { EditorController } from './controller'
-import { preloadInlineAi } from '@/ai/slot'
 
 export function SlashMenu(): JSX.Element | null {
   const { ctrl } = useEditor()
@@ -34,13 +28,8 @@ export function SlashMenu(): JSX.Element | null {
     listRef.current?.querySelector('.is-active')?.scrollIntoView({ block: 'nearest' })
   }, [index, slash?.query])
 
-  const ai = useAiGate((state) => state.enabled)
-  const items = slash ? filterSlashItems(slash.query, ai, slash.columns) : []
+  const items = slash ? filterSlashItems(slash.query) : []
   const copy = useEditorCopy()
-  const offersAi = items.some((item) => item.kind === 'ai')
-  useEffect(() => {
-    if (offersAi) preloadInlineAi()
-  }, [offersAi])
   // The picker behind "Linked database view" is fetched as soon as the menu offers it.
   const offersLinked = items.some((item) => item.linked)
   useEffect(() => {
@@ -65,9 +54,8 @@ export function SlashMenu(): JSX.Element | null {
           </>
         )}
         {items.map((item, i) => {
-          const group = item.kind === 'ai' ? 'AI' : 'Blocks'
-          const previous = items[i - 1]
-          const first = !previous || (previous.kind === 'ai') !== (item.kind === 'ai')
+          const group = 'Blocks'
+          const first = i === 0
           return (
             <Fragment key={item.id}>
               {first && (
@@ -79,7 +67,7 @@ export function SlashMenu(): JSX.Element | null {
                 id={slashOptionId(slash.blockId, i)}
                 role="option"
                 aria-selected={i === index}
-                className={`pe-slash-item${i === index ? ' is-active' : ''}${item.kind === 'ai' ? ' is-ai' : ''}`}
+                className={`pe-slash-item${i === index ? ' is-active' : ''}`}
                 onMouseMove={() => {
                   const s = ctrl.ui.getState().slash
                   if (s && s.index !== i) ctrl.ui.setState({ slash: { ...s, index: i } })
@@ -148,43 +136,6 @@ export function SourcePickerPopover(): JSX.Element | null {
   )
 }
 
-/** "Ask AI" in the block menu: the actions that make sense for whole blocks. */
-function aiMenu(ctrl: EditorController, ids: string[]): MenuItem {
-  const run = (action: AiAction | null, options?: AiOptions) => (): void => aiOnBlocks(ctrl, action, ids, options)
-  return {
-    id: 'ai',
-    label: 'Ask AI',
-    icon: <span className="pe-menu-glyph is-ai">{AI_GLYPH}</span>,
-    submenu: [
-      { id: 'ai-improve', label: 'Improve writing', onSelect: run('improve') },
-      { id: 'ai-fix', label: 'Fix spelling and grammar', onSelect: run('fix') },
-      { id: 'ai-shorten', label: 'Shorter', onSelect: run('shorten') },
-      { id: 'ai-lengthen', label: 'Longer', onSelect: run('lengthen') },
-      { id: 'ai-expand', label: 'Expand with detail', onSelect: run('expand') },
-      { id: 'ai-simplify', label: 'Simplify', onSelect: run('simplify') },
-      {
-        id: 'ai-tone',
-        label: 'Change tone',
-        submenu: AI_TONES.map((tone) => ({ id: `ai-tone-${tone}`, label: AI_TONE_LABELS[tone], onSelect: run('tone', { tone }) }))
-      },
-      {
-        id: 'ai-translate',
-        label: 'Translate',
-        submenu: AI_LANGUAGES.map((language) => ({
-          id: `ai-lang-${language}`,
-          label: AI_LANGUAGE_LABELS[language],
-          onSelect: run('translate', { language })
-        }))
-      },
-      { separator: true },
-      { id: 'ai-summarize', label: 'Summarize', onSelect: run('summarize') },
-      { id: 'ai-actions', label: 'Action items', onSelect: run('actions') },
-      { id: 'ai-explain', label: 'Explain', onSelect: run('explain') },
-      { id: 'ai-custom', label: 'Custom…', onSelect: run(null) }
-    ]
-  }
-}
-
 function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
@@ -233,7 +184,6 @@ function AltTextField({ block, onDone }: { block: Block; onDone: () => void }): 
 export function BlockMenu(): JSX.Element | null {
   const { ctrl } = useEditor()
   const menu = useStore(ctrl.ui, (s) => s.menu)
-  const ai = useAiGate((state) => state.enabled)
   const copy = useEditorCopy()
   // The image whose alternative text is being written, in place of the menu.
   const [altFor, setAltFor] = useState<string | null>(null)
@@ -308,7 +258,6 @@ export function BlockMenu(): JSX.Element | null {
         }))
       ]
     },
-    ...(ai && convertible ? [aiMenu(ctrl, ids)] : []),
     ...(only?.type === 'image' && only.props.url
       ? [
           {

@@ -1,14 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import { AI_CHANNELS, type AiEvent } from '@shared/ai'
-import { ALARMS_CHANNEL } from '@shared/alarms'
 import { BRIEFING_CHANGED } from '@shared/briefing'
 import { INVOKE, IPC, type Api, type AppNotice, type MenuCommand, type RendererLogEntry } from '@shared/api'
-import { HERMAN_NUDGE_CHANNEL } from '@shared/herman'
 import { buildInvokers, type Invokers } from '@shared/ipc'
-import { MEETINGS_CHANNELS } from '@shared/meetings'
-import { POMODORO_CHANNELS } from '@shared/pomodoro'
-import { ROUTINES_READY_CHANNEL } from '@shared/routines'
-import { SKY_CHANGED_CHANNEL } from '@shared/sky'
 import { SYNC_CHANNEL, type SyncStatus } from '@shared/sync'
 import { TRANSFER_PROGRESS_CHANNEL } from '@shared/transfer'
 import type { ChangeEvent } from '@shared/types'
@@ -58,18 +51,6 @@ const subscribe =
 const api: Api = {
   ...invoke,
   clientId,
-  ai: {
-    ...invoke.ai,
-    onEvent(listener) {
-      const types = ['delta', 'done', 'error'] as const
-      const handlers = types.map((type) => {
-        const handler = (_: unknown, payload: object): void => listener({ type, ...payload } as AiEvent)
-        ipcRenderer.on(AI_CHANNELS[type], handler)
-        return handler
-      })
-      return () => types.forEach((type, index) => ipcRenderer.removeListener(AI_CHANNELS[type], handlers[index]))
-    }
-  },
   sync: {
     ...invoke.sync,
     onStatus(listener) {
@@ -86,47 +67,13 @@ const api: Api = {
       return () => ipcRenderer.removeListener(BRIEFING_CHANGED, handler)
     }
   },
-  meetings: {
-    ...invoke.meetings,
-    recording: {
-      ...invoke.meetings.recording,
-      // Fire-and-forget, binary: a hundred milliseconds of audio at a time must not wait for a reply.
-      frames: (token, seq, mic, system) => ipcRenderer.send(MEETINGS_CHANNELS.frames, token, seq, mic, system),
-      encoded: (token, stream, seq, bytes) => ipcRenderer.send(MEETINGS_CHANNELS.encoded, token, stream, seq, bytes)
-    },
-    onStatus: subscribe(MEETINGS_CHANNELS.status),
-    onProgress: subscribe(MEETINGS_CHANNELS.progress),
-    onStop: subscribe(MEETINGS_CHANNELS.stop)
-  },
-  herman: {
-    ...invoke.herman,
-    onNudge: subscribe(HERMAN_NUDGE_CHANNEL)
-  },
   updates: {
     ...invoke.updates,
     onStatus: subscribe(UPDATES_CHANNEL)
   },
-  alarms: {
-    ...invoke.alarms,
-    onAnnounce: subscribe(ALARMS_CHANNEL)
-  },
-  pomodoro: {
-    ...invoke.pomodoro,
-    onChanged: subscribe(POMODORO_CHANNELS.changed),
-    onEnded: subscribe(POMODORO_CHANNELS.ended),
-    onCompleted: subscribe(POMODORO_CHANNELS.completed)
-  },
   transfer: {
     ...invoke.transfer,
     onProgress: subscribe(TRANSFER_PROGRESS_CHANNEL)
-  },
-  sky: {
-    ...invoke.sky,
-    onChanged: subscribe(SKY_CHANGED_CHANNEL)
-  },
-  routines: {
-    ...invoke.routines,
-    onReady: subscribe(ROUTINES_READY_CHANNEL)
   },
   app: {
     ...invoke.app,

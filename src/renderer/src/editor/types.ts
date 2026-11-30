@@ -1,6 +1,5 @@
 // Types shared by the editor controller, its helper modules and the components.
 import type { UpdateBlockInput, ViewType } from '@shared/types'
-import type { AiSession } from '../ai/session'
 import type { Offsets } from './richtext-dom'
 
 /** Offset that every editable clamps to its end. */
@@ -87,8 +86,6 @@ export interface UIState {
   linkRequest: number
   /** Incremented to move the keyboard to the selection toolbar (Alt+F10). */
   toolbarRequest: number
-  /** The inline AI action whose prompt or preview is on screen, if any (see ai/session.ts). */
-  ai: AiSession | null
 }
 
 export interface CommitOptions {

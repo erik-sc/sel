@@ -1,5 +1,4 @@
-// Showing and hiding the sidebar and the conversation balloon, the same from a shortcut, the menu or a button.
-import { toggleAssistant, useAiGate } from '@/ai/gate'
+// Showing and hiding the sidebar, the same from a shortcut, the menu or a button.
 import { setFocusMode, toggleSidebar, useUi } from '@/store/ui'
 
 /**
@@ -10,10 +9,6 @@ function showOrToggle(open: boolean, toggle: () => void): void {
   if (!useUi.getState().focusMode) return toggle()
   setFocusMode(false)
   if (!open) toggle()
-}
-
-export function showOrHideAssistant(): void {
-  showOrToggle(useAiGate.getState().balloonOpen, toggleAssistant)
 }
 
 export function showOrHideSidebar(): void {

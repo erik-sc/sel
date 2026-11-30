@@ -2,13 +2,12 @@
 // Settings and the native dialogs of the main process say the same thing. The language is chosen
 // the way Herman's is (main/herman/service.ts hermanLocale): the language set for AI answers
 // when it is one of the two, else the system's. Pure: no Electron, no DOM.
-import { isAiLanguage } from './ai'
 import type { BackupFileProblem, BackupProblem } from './data'
 
 export type DataLocale = 'en' | 'pt-BR'
 
 export function dataLocale(aiLanguage: unknown, systemLocale: string | undefined): DataLocale {
-  if (isAiLanguage(aiLanguage)) return aiLanguage === 'pt-BR' ? 'pt-BR' : 'en'
+  if (aiLanguage === 'pt-BR' || aiLanguage === 'en') return aiLanguage
   return typeof systemLocale === 'string' && /^pt\b/i.test(systemLocale) ? 'pt-BR' : 'en'
 }
 

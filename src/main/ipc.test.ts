@@ -40,7 +40,6 @@ vi.mock('electron', () => ({
 }))
 
 import { INVOKE, IPC } from '../shared/api'
-import { MEETINGS_CHANNELS } from '../shared/meetings'
 import { openTestRepository } from './db/testing'
 import type { Handlers } from './invoke'
 import { registerIpc } from './ipc'
@@ -71,9 +70,7 @@ describe('ipc registration', () => {
   })
 
   it('listens to the fire-and-forget channels only', () => {
-    expect([...electron.on].sort()).toEqual(
-      [IPC.windowMinimize, IPC.windowToggleMaximize, IPC.windowClose, IPC.log, MEETINGS_CHANNELS.frames, MEETINGS_CHANNELS.encoded].sort()
-    )
+    expect([...electron.on].sort()).toEqual([IPC.windowMinimize, IPC.windowToggleMaximize, IPC.windowClose, IPC.log].sort())
   })
 
   it('refuses every channel to a sender that is not the app, and to a bad client id, before its handler runs', async () => {
@@ -94,17 +91,26 @@ describe('ipc registration', () => {
 describe('the handler map type', () => {
   it('wants every channel of a namespace, and no channel that is not declared', () => {
     const ok = (): null => null
-    const complete: Handlers<'feedback'> = {
-      'feedback:list': ok,
-      'feedback:create': ok,
-      'feedback:withdraw': ok,
-      'feedback:openFolder': ok,
-      'feedback:logTail': ok
+    const complete: Handlers<'mcp'> = {
+      'mcp:status': ok,
+      'mcp:rotateToken': ok,
+      'mcp:remoteStatus': ok,
+      'mcp:configureRemote': ok,
+      'mcp:revokeRemote': ok,
+      'mcp:pairRemote': ok,
+      'mcp:phone': ok
     }
-    // @ts-expect-error: `feedback:openFolder` has no handler
-    const missing: Handlers<'feedback'> = { 'feedback:list': ok, 'feedback:create': ok, 'feedback:withdraw': ok, 'feedback:logTail': ok }
-    // @ts-expect-error: no channel `feedback:nope` is declared
-    const extra: Handlers<'feedback'> = { ...complete, 'feedback:nope': ok }
-    expect(Object.keys({ ...complete, ...missing, ...extra })).toContain('feedback:list')
+    // @ts-expect-error: `mcp:phone` has no handler
+    const missing: Handlers<'mcp'> = {
+      'mcp:status': ok,
+      'mcp:rotateToken': ok,
+      'mcp:remoteStatus': ok,
+      'mcp:configureRemote': ok,
+      'mcp:revokeRemote': ok,
+      'mcp:pairRemote': ok
+    }
+    // @ts-expect-error: no channel `mcp:nope` is declared
+    const extra: Handlers<'mcp'> = { ...complete, 'mcp:nope': ok }
+    expect(Object.keys({ ...complete, ...missing, ...extra })).toContain('mcp:status')
   })
 })

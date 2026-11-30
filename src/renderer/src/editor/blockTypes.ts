@@ -52,15 +52,10 @@ export interface SlashItem {
   hint: string
   glyph: string
   keywords: string
-  /**
-   * `turn` converts the current block; `insert` adds a new block; `ai` starts an AI action;
-   * `meeting` opens a new meeting page; `columns` makes a row of `columns` empty text blocks.
-   */
-  kind: 'turn' | 'insert' | 'ai' | 'meeting' | 'columns'
+  /** `turn` converts the current block; `insert` adds a new block; `columns` makes a row of `columns` empty text blocks. */
+  kind: 'turn' | 'insert' | 'columns'
   /** `columns` only: how many columns the row has. Its label and hint come from editor/copy.ts. */
   columns?: number
-  /** `ai` only: which action. `ask` opens the prompt bar. */
-  ai?: 'continue' | 'summarize' | 'ask' | 'actions' | 'outline'
   type: BlockType
   view?: ViewType
   /** Opens the picker of source databases and inserts a linked view of the chosen one (showing it as `view`). */
@@ -154,15 +149,6 @@ export const SLASH_ITEMS: SlashItem[] = [
   },
   { id: 'code', label: 'Code', hint: 'Code snippet', glyph: '</>', keywords: 'code snippet pre', kind: 'turn', type: 'code' },
   {
-    id: 'equation',
-    label: 'Equation',
-    hint: 'Display math in LaTeX',
-    glyph: '√x',
-    keywords: 'equation equação equacao math matemática matematica formula fórmula latex tex katex $$',
-    kind: 'turn',
-    type: 'equation'
-  },
-  {
     id: 'divider',
     label: 'Divider',
     hint: 'Visually divide blocks',
@@ -170,26 +156,6 @@ export const SLASH_ITEMS: SlashItem[] = [
     keywords: 'divider line hr separator ---',
     kind: 'insert',
     type: 'divider'
-  },
-  {
-    id: 'columns-2',
-    label: '2 columns',
-    hint: 'Two blocks side by side',
-    glyph: 'II',
-    keywords: 'columns layout side',
-    kind: 'columns',
-    type: 'text',
-    columns: 2
-  },
-  {
-    id: 'columns-3',
-    label: '3 columns',
-    hint: 'Three blocks side by side',
-    glyph: 'III',
-    keywords: 'columns layout side',
-    kind: 'columns',
-    type: 'text',
-    columns: 3
   },
   { id: 'image', label: 'Image', hint: 'Upload an image', glyph: '▣', keywords: 'image picture photo img', kind: 'insert', type: 'image' },
   {
@@ -202,15 +168,6 @@ export const SLASH_ITEMS: SlashItem[] = [
     type: 'bookmark'
   },
   { id: 'page', label: 'Page', hint: 'Embed a sub-page', glyph: '□', keywords: 'page subpage document', kind: 'insert', type: 'page' },
-  {
-    id: 'meeting',
-    label: 'Meeting notes',
-    hint: 'Record a meeting and take notes',
-    glyph: '●',
-    keywords: 'meeting notes record recording transcript call',
-    kind: 'meeting',
-    type: 'page'
-  },
   {
     id: 'db-table',
     label: 'Database – table',
@@ -250,82 +207,6 @@ export const SLASH_ITEMS: SlashItem[] = [
     kind: 'insert',
     type: 'database',
     linked: true
-  },
-  {
-    id: 'chart',
-    label: 'Chart',
-    hint: 'Chart the rows of an existing database',
-    glyph: '◔',
-    keywords: 'chart graph plot bar line pie',
-    kind: 'insert',
-    type: 'database',
-    linked: true,
-    view: 'chart'
-  },
-  {
-    id: 'calc',
-    label: 'Calculations',
-    hint: 'Figures computed from an existing database',
-    glyph: 'Σ',
-    keywords: 'calculations calc formula sum total average figures',
-    kind: 'insert',
-    type: 'database',
-    linked: true,
-    view: 'calc'
-  }
-]
-
-/** The "AI" group of the slash menu; offered only while AI is turned on (see ai/gate.ts). */
-export const AI_SLASH_ITEMS: SlashItem[] = [
-  {
-    id: 'ai-continue',
-    label: 'Continue writing',
-    hint: 'Carry on from here in the same voice',
-    glyph: '✦',
-    keywords: 'ai continue writing write more',
-    kind: 'ai',
-    ai: 'continue',
-    type: 'text'
-  },
-  {
-    id: 'ai-summarize',
-    label: 'Summarize page',
-    hint: 'Key points and action items',
-    glyph: '✦',
-    keywords: 'ai summarize summary tldr',
-    kind: 'ai',
-    ai: 'summarize',
-    type: 'text'
-  },
-  {
-    id: 'ai-ask',
-    label: 'Ask AI…',
-    hint: 'Describe what to write',
-    glyph: '✦',
-    keywords: 'ai ask write draft generate prompt',
-    kind: 'ai',
-    ai: 'ask',
-    type: 'text'
-  },
-  {
-    id: 'ai-actions',
-    label: 'Action items',
-    hint: 'Extract tasks as a to-do list',
-    glyph: '✦',
-    keywords: 'ai action items tasks todo',
-    kind: 'ai',
-    ai: 'actions',
-    type: 'text'
-  },
-  {
-    id: 'ai-outline',
-    label: 'Outline',
-    hint: 'Turn the notes into a structured outline',
-    glyph: '✦',
-    keywords: 'ai outline structure',
-    kind: 'ai',
-    ai: 'outline',
-    type: 'text'
   }
 ]
 
@@ -349,23 +230,13 @@ export const SLASH_KEYWORDS_PT: Readonly<Record<string, string>> = {
   callout: 'destaque aviso nota dica observação',
   code: 'código trecho programa',
   divider: 'divisor linha separador',
-  'columns-2': '2 colunas lado a lado',
-  'columns-3': '3 colunas lado a lado',
   image: 'imagem foto figura',
   bookmark: 'favorito marcador link endereço site',
   page: 'página subpágina documento',
-  meeting: 'reunião notas gravar gravação transcrição chamada',
   'db-table': 'banco de dados tabela planilha',
   'db-board': 'banco de dados quadro kanban',
   'db-list': 'banco de dados lista',
-  'db-linked': 'banco de dados vinculado vinculada visão fonte',
-  chart: 'gráfico barras linhas pizza',
-  calc: 'cálculos cálculo fórmula soma total média números',
-  'ai-continue': 'ia continuar escrevendo escrever mais',
-  'ai-summarize': 'ia resumir resumo',
-  'ai-ask': 'ia perguntar pedir escrever rascunho gerar',
-  'ai-actions': 'ia itens de ação pendências',
-  'ai-outline': 'ia estrutura esboço roteiro'
+  'db-linked': 'banco de dados vinculado vinculada visão fonte'
 }
 
 /** Lower case without accents: `Citação` and `citacao` are the same query. */
@@ -380,9 +251,8 @@ export function foldSearch(text: string): string {
  * contain it. Only the column items get that second rank, so no other query changes its order.
  * `columns` false leaves out "2 columns" and "3 columns" (the block is nested or in a row already).
  */
-export function filterSlashItems(query: string, ai = false, columns = true): SlashItem[] {
-  const blocks = columns ? SLASH_ITEMS : SLASH_ITEMS.filter((item) => item.kind !== 'columns')
-  const all = ai ? [...AI_SLASH_ITEMS, ...blocks] : blocks
+export function filterSlashItems(query: string): SlashItem[] {
+  const all = SLASH_ITEMS
   const q = foldSearch(query.trim())
   if (!q) return all
   const label: SlashItem[] = []

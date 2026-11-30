@@ -2,12 +2,11 @@
 // palette commands), in English and in Brazilian Portuguese, and how the language is chosen: the
 // way the archive's is (archive/copy.ts), the language set for AI answers when it is one of the
 // two, else the system's. Pure. The rest of the words are in words.ts, loaded with the screen.
-import { isAiLanguage } from '../../../shared/ai'
 
 export type LatexLocale = 'en' | 'pt-BR'
 
 export function latexLocale(aiLanguage: unknown, systemLocale: string | undefined): LatexLocale {
-  if (isAiLanguage(aiLanguage)) return aiLanguage === 'pt-BR' ? 'pt-BR' : 'en'
+  if (aiLanguage === 'pt-BR' || aiLanguage === 'en') return aiLanguage
   return typeof systemLocale === 'string' && /^pt\b/i.test(systemLocale) ? 'pt-BR' : 'en'
 }
 

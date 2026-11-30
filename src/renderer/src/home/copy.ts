@@ -1,7 +1,6 @@
 // The words of the home, in English and in Brazilian Portuguese, chosen like the notebook's
 // and Herman's: the language set for AI answers when it is one of the two, else the system's.
 // Pure: no React, no DOM.
-import { isAiLanguage } from '../../../shared/ai'
 import type { HomeScreen, StartupMode } from '../../../shared/home'
 
 export type HomeLocale = 'en' | 'pt-BR'
@@ -77,6 +76,6 @@ export const HOME_COPY: Record<HomeLocale, HomeCopy> = {
 }
 
 export function homeLocale(aiLanguage: unknown, systemLocale: string | undefined): HomeLocale {
-  if (isAiLanguage(aiLanguage)) return aiLanguage === 'pt-BR' ? 'pt-BR' : 'en'
+  if (aiLanguage === 'pt-BR' || aiLanguage === 'en') return aiLanguage
   return typeof systemLocale === 'string' && /^pt\b/i.test(systemLocale) ? 'pt-BR' : 'en'
 }

@@ -7,19 +7,10 @@
  * What changing a setting does in the main process (a timer that follows, a cache that goes
  * stale) belongs to the feature's main side: its `onSettingChanged` in src/main/features.ts.
  */
-import { ACTIVITY_SETTINGS } from './activity'
-import { ALARMS_SETTINGS } from './alarms'
-import { AI_SETTINGS } from './ai'
 import { BRIEFING_SETTINGS } from './briefing'
-import { HERMAN_SETTINGS } from './herman'
 import { HOME_SETTINGS } from './home'
 import { MCP_SETTINGS } from './mcp'
-import { MEETINGS_SETTINGS } from './meetings'
-import { NOTEBOOK_SETTINGS } from './notebook'
-import { POMODORO_SETTINGS } from './pomodoro'
 import { SIDEBAR_SETTINGS } from './sidebar'
-import { SKY_SETTINGS } from './sky'
-import { ROUTINES_SETTINGS } from './routines'
 import { REFINE_SETTINGS } from './tasks/refine'
 import { cleanTasksFeedSetting, TASKS_FEED_KEY } from './tasks/ics'
 import { UPDATES_SETTINGS } from './updates'
@@ -60,19 +51,10 @@ export const SETTINGS: readonly SettingsSpec[] = [
   HOME_SETTINGS,
   SIDEBAR_SETTINGS,
   HISTORY_SETTINGS,
-  AI_SETTINGS,
   BRIEFING_SETTINGS,
-  MEETINGS_SETTINGS,
-  HERMAN_SETTINGS,
   UPDATES_SETTINGS,
   MCP_SETTINGS,
-  NOTEBOOK_SETTINGS,
-  ALARMS_SETTINGS,
-  POMODORO_SETTINGS,
-  SKY_SETTINGS,
   REFINE_SETTINGS,
-  ACTIVITY_SETTINGS,
-  ROUTINES_SETTINGS,
   TASKS_FEED_SETTINGS
 ]
 

@@ -1,7 +1,6 @@
 // The words of the sidebar and of its settings, in English and in Brazilian Portuguese, chosen
 // like the home's and the archive's: the language set for AI answers when it is one of the two,
 // else the system's. Pure: no React, no DOM.
-import { isAiLanguage } from '../../../shared/ai'
 import type { SidebarItemId, SidebarZone } from '../../../shared/sidebar'
 
 export type SidebarLocale = 'en' | 'pt-BR'
@@ -48,18 +47,11 @@ export const SIDEBAR_COPY: Record<SidebarLocale, SidebarCopy> = {
       today: 'Today',
       calendar: 'Calendar',
       tasks: 'Tasks',
-      finance: 'Finances',
-      split: 'Shared bills',
-      meditations: 'Meditations',
-      sky: 'Sky',
-      'close-day': 'Close the day',
       'new-page': 'New page',
-      'new-meeting': 'New meeting',
       favorites: 'Favorites',
       pages: 'Pages',
       trash: 'Trash',
       archive: 'Archive',
-      feedback: 'Feedback',
       settings: 'Settings',
       sync: 'Sync'
     },
@@ -101,18 +93,11 @@ export const SIDEBAR_COPY: Record<SidebarLocale, SidebarCopy> = {
       today: 'Hoje',
       calendar: 'Calendário',
       tasks: 'Tarefas',
-      finance: 'Finanças',
-      split: 'Divisão de contas',
-      meditations: 'Meditações',
-      sky: 'Céu',
-      'close-day': 'Fechar o dia',
       'new-page': 'Nova página',
-      'new-meeting': 'Nova reunião',
       favorites: 'Favoritos',
       pages: 'Páginas',
       trash: 'Lixeira',
       archive: 'Arquivo',
-      feedback: 'Feedback',
       settings: 'Configurações',
       sync: 'Sincronização'
     },
@@ -163,6 +148,6 @@ export const SIDEBAR_KEYWORDS = [
 ]
 
 export function sidebarLocale(aiLanguage: unknown, systemLocale: string | undefined): SidebarLocale {
-  if (isAiLanguage(aiLanguage)) return aiLanguage === 'pt-BR' ? 'pt-BR' : 'en'
+  if (aiLanguage === 'pt-BR' || aiLanguage === 'en') return aiLanguage
   return typeof systemLocale === 'string' && /^pt\b/i.test(systemLocale) ? 'pt-BR' : 'en'
 }

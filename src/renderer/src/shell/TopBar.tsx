@@ -4,17 +4,11 @@ import { canGoBack, canGoForward, goBack, goForward, openPage, tabPage, useActiv
 import { IconButton } from '@/ui/Button'
 import { Menu } from '@/ui/Menu'
 import { Popover } from '@/ui/Popover'
-import { ChevronLeft, ChevronRight, MoreHorizontal, Sparkle, Star, StarFilled } from '@/ui/icons'
-import { MOD_KEY } from '@/ui/platform'
-import { useAiGate } from '@/ai/gate'
-import { preloadAssistant } from '@/ai/Host'
-import { useHerman, usePersona } from '@/herman/gate'
-import { RecordingIndicator } from '@/meetings/slot'
+import { ChevronLeft, ChevronRight, MoreHorizontal, Star, StarFilled } from '@/ui/icons'
 import { logError, reportError, toggleFavorite } from './actions'
 import { usePageTitle } from './linked'
 import { PageIcon } from './PageIcon'
 import { topBarPageMenu } from './pageMenu'
-import { showOrHideAssistant } from './panels'
 import { WordCount } from './WordCount'
 
 function Crumb({ id, current }: { id: string; current?: boolean }) {
@@ -117,10 +111,6 @@ export const TopBar = memo(function TopBar() {
   const moreRef = useRef<HTMLButtonElement>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const isPage = !!block && (block.type === 'page' || block.type === 'database')
-  const ai = useAiGate((state) => state.enabled)
-  const assistantOpen = useAiGate((state) => state.balloonOpen)
-  const herman = useHerman((state) => state.on)
-  const { name } = usePersona()
 
   return (
     <div className="topbar">
@@ -134,7 +124,6 @@ export const TopBar = memo(function TopBar() {
       </div>
       {pageId && isPage ? <Breadcrumb pageId={pageId} /> : <div className="breadcrumb" />}
       {pageId && block?.type === 'page' && <WordCount pageId={pageId} />}
-      <RecordingIndicator />
       {pageId && isPage && block && (
         <div className="topbar-actions">
           <IconButton
@@ -155,23 +144,8 @@ export const TopBar = memo(function TopBar() {
             <MoreHorizontal />
           </IconButton>
           <Popover open={menuOpen} anchor={moreRef.current} placement="bottom-end" role="none" onClose={() => setMenuOpen(false)}>
-            <Menu items={topBarPageMenu(block, ai)} onClose={() => setMenuOpen(false)} autoFocus />
+            <Menu items={topBarPageMenu(block)} onClose={() => setMenuOpen(false)} autoFocus />
           </Popover>
-        </div>
-      )}
-      {ai && (
-        <div className="topbar-actions">
-          <IconButton
-            label={herman ? (assistantOpen ? `Hide ${name}` : name) : assistantOpen ? 'Hide assistant' : 'Assistant'}
-            shortcut={`${MOD_KEY}J`}
-            active={assistantOpen}
-            aria-pressed={assistantOpen}
-            onPointerEnter={preloadAssistant}
-            onFocus={preloadAssistant}
-            onClick={showOrHideAssistant}
-          >
-            <Sparkle />
-          </IconButton>
         </div>
       )}
     </div>

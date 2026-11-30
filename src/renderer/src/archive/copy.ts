@@ -1,7 +1,6 @@
 // The words of the archive, in English and in Brazilian Portuguese, chosen the way Herman's
 // are (main/herman/service.ts hermanLocale): the language set for AI answers when it is one of
 // the two, else the system's. Pure: no React, no DOM.
-import { isAiLanguage } from '../../../shared/ai'
 
 export type ArchiveLocale = 'en' | 'pt-BR'
 
@@ -91,6 +90,6 @@ export const ARCHIVE_KEYWORDS: readonly string[] = [
 
 /** The language of the archive's words: the AI answer language when it is one of the two, else the system's. */
 export function archiveLocale(aiLanguage: unknown, systemLocale: string | undefined): ArchiveLocale {
-  if (isAiLanguage(aiLanguage)) return aiLanguage === 'pt-BR' ? 'pt-BR' : 'en'
+  if (aiLanguage === 'pt-BR' || aiLanguage === 'en') return aiLanguage
   return typeof systemLocale === 'string' && /^pt\b/i.test(systemLocale) ? 'pt-BR' : 'en'
 }

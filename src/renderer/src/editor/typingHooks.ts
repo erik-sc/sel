@@ -10,9 +10,6 @@ import { editorCopy } from './copy'
 import { announce } from '@/a11y/announce'
 import { applyPendingMarks, blockShortcutOps, inlineShortcut, toggleMarkIn, type PendingMarks } from './typing'
 import { textSel, type Sel } from './types'
-import { aiEnabled } from '../ai/gate'
-import { aiFromSlash } from '../ai/session'
-import { newMeeting } from '../meetings/gate'
 
 /** The slash menu closes once the query is this long... */
 const SLASH_MAX_QUERY = 24
@@ -108,7 +105,7 @@ export class TypingHooks {
     const qStart = s.from + (s.hasSlash ? 1 : 0)
     if (caret < qStart || (s.hasSlash && text[s.from] !== '/')) return this.closeSlash()
     const query = text.slice(qStart, caret)
-    const none = filterSlashItems(query, aiEnabled(), s.columns).length === 0
+    const none = filterSlashItems(query).length === 0
     if (query.includes('\n') || query.length > SLASH_MAX_QUERY || (none && (query.length > SLASH_MAX_UNMATCHED || !s.hasSlash))) {
       return this.closeSlash()
     }
@@ -119,7 +116,7 @@ export class TypingHooks {
   slashKey(key: string): boolean {
     const s = this.ctrl.ui.getState().slash
     if (!s) return false
-    const items = filterSlashItems(s.query, aiEnabled(), s.columns)
+    const items = filterSlashItems(s.query)
     if (key === 'Escape') {
       this.closeSlash()
       return true
@@ -148,18 +145,6 @@ export class TypingHooks {
     if (!b || !b.parentId) return
     const cut = s.from + (s.hasSlash ? 1 : 0) + s.query.length
     const cleaned = replaceRange(b.props.title, s.from, cut, [])
-    if (item.kind === 'ai') {
-      // The slash text goes (its own undo step); what the action writes waits for the user's Accept.
-      if (rtLength(cleaned) !== rtLength(b.props.title)) ctrl.update(id, { title: cleaned }, { after: textSel(id, s.from) })
-      if (item.ai) aiFromSlash(ctrl, item.ai, id, s.from)
-      return
-    }
-    if (item.kind === 'meeting') {
-      // The slash text goes; the meeting is a page of its own in the Meetings database.
-      if (rtLength(cleaned) !== rtLength(b.props.title)) ctrl.update(id, { title: cleaned }, { after: textSel(id, s.from) })
-      void newMeeting()
-      return
-    }
     if (item.kind === 'columns') {
       // One step: the slash text goes and the row comes, the caret in its first column.
       const made = columnsOps(ctrl.tree, id, cleaned, item.columns ?? 2, newId)

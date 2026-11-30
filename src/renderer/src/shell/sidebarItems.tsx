@@ -7,36 +7,10 @@ import type { ComponentType, ReactNode } from 'react'
 import type { SidebarItemId } from '@shared/sidebar'
 import { setQuickFindOpen, setSettingsOpen } from '@/store/ui'
 import { IconButton } from '@/ui/Button'
-import {
-  Archive,
-  Calendar,
-  Check,
-  Clock,
-  Coins,
-  Feedback,
-  Home,
-  Mic,
-  Moon,
-  Pen,
-  Plus,
-  Search,
-  Settings,
-  Sky,
-  Split,
-  Star,
-  Page,
-  Trash
-} from '@/ui/icons'
-import { openFeedback } from '@/feedback/gate'
-import { openFinance } from '@/finance/route'
-import { openSplit } from '@/split/route'
-import { preloadFeedback } from '@/feedback/Host'
+import { Archive, Calendar, Check, Clock, Home, Plus, Search, Settings, Star, Page, Trash } from '@/ui/icons'
 import { openCalendar, openToday } from '@/briefing/route'
-import { openCloseDay, openNotebook } from '@/notebook/route'
-import { openSky, useSkyEnabled } from '@/sky/route'
 import { openTasks, preloadTasks } from '@/tasks/gate'
 import { initRefining, useRefining } from '@/tasks/refining'
-import { newMeeting } from '@/meetings/gate'
 import { MOD_KEY } from '@/ui/platform'
 import { useTree } from '@/store/tree'
 import { SyncIndicator } from '@/sync/SyncIndicator'
@@ -173,27 +147,11 @@ export const SIDEBAR_ITEM_DEFS: Record<SidebarItemId, SidebarItemDef> = {
   today: { id: 'today', icon: <Clock />, Render: () => <Action id="today" icon={<Clock />} onClick={openToday} /> },
   calendar: { id: 'calendar', icon: <Calendar />, Render: () => <Action id="calendar" icon={<Calendar />} onClick={openCalendar} /> },
   tasks: { id: 'tasks', icon: <Check />, Render: TasksItem },
-  finance: { id: 'finance', icon: <Coins />, Render: () => <Action id="finance" icon={<Coins />} onClick={openFinance} /> },
-  split: { id: 'split', icon: <Split />, Render: () => <Action id="split" icon={<Split />} onClick={openSplit} /> },
-  meditations: { id: 'meditations', icon: <Pen />, Render: () => <Action id="meditations" icon={<Pen />} onClick={openNotebook} /> },
-  // Gone while the Sky is turned off (see useAvailableItem).
-  sky: { id: 'sky', icon: <Sky />, Render: () => <Action id="sky" icon={<Sky />} onClick={openSky} /> },
-  'close-day': { id: 'close-day', icon: <Moon />, Render: () => <Action id="close-day" icon={<Moon />} onClick={openCloseDay} /> },
   'new-page': { id: 'new-page', icon: <Plus />, Render: NewPageButton },
-  'new-meeting': {
-    id: 'new-meeting',
-    icon: <Mic />,
-    Render: () => <Action id="new-meeting" icon={<Mic />} onClick={() => void newMeeting()} />
-  },
   favorites: { id: 'favorites', icon: <Star />, Render: FavoritesItem },
   pages: { id: 'pages', icon: <Page />, Render: PagesItem },
   trash: { id: 'trash', icon: <Trash />, Render: TrashItem },
   archive: { id: 'archive', icon: <Archive />, Render: ArchiveButton },
-  feedback: {
-    id: 'feedback',
-    icon: <Feedback />,
-    Render: () => <Action id="feedback" icon={<Feedback />} onClick={() => openFeedback()} preload={preloadFeedback} />
-  },
   settings: { id: 'settings', icon: <Settings />, Render: SettingsItem },
   // Nothing at all until this device syncs; then a quiet icon that says how it is going.
   sync: { id: 'sync', icon: <SyncDone />, Render: SyncIndicator }
@@ -204,6 +162,5 @@ export const SIDEBAR_ITEM_DEFS: Record<SidebarItemId, SidebarItemDef> = {
  * its settings, whatever the layout says.
  */
 export function useAvailableItem(): (id: SidebarItemId) => boolean {
-  const skyEnabled = useSkyEnabled((state) => state.enabled)
-  return (id) => id !== 'sky' || skyEnabled
+  return () => true
 }

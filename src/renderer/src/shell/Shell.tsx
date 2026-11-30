@@ -1,13 +1,10 @@
-import { Fragment, Suspense, useEffect } from 'react'
+import { Fragment, Suspense } from 'react'
 import type { ComponentType, CSSProperties } from 'react'
 import type { Overlay } from '@/feature'
 import { FEATURES } from '@/features'
 import { tabPage, useActiveTab, useTabs } from '@/store/tabs'
-import { setFocusMode, useUi } from '@/store/ui'
+import { useUi } from '@/store/ui'
 import { Toaster } from '@/ui/Toaster'
-import { VersionHistory } from '@/versions/VersionHistory'
-import { useAiGate } from '@/ai/gate'
-import { RecordingIndicator } from '@/meetings/slot'
 import { screenOf } from '@/screens'
 import { CommandPalette } from '@/commands/Palette'
 import { ShortcutsHost } from '@/shortcuts/Host'
@@ -37,7 +34,6 @@ const WINDOW_OVERLAYS = overlays('window', [
   { order: 30, Overlay: CommandPalette },
   { order: 40, Overlay: ShortcutsHost },
   { order: 50, Overlay: SettingsModal },
-  { order: 60, Overlay: VersionHistory },
   { order: 110, Overlay: Toaster }
 ])
 
@@ -71,15 +67,6 @@ export function Shell() {
   if (focus) classes.push('is-focus')
   if (focus && focusDim) classes.push('is-focus-dim')
 
-  // Focus mode hides the conversation balloon; whatever opens it (a page action, a shortcut) ends focus mode.
-  useEffect(
-    () =>
-      useAiGate.subscribe((state, previous) => {
-        if (state.balloonOpen && !previous.balloonOpen) setFocusMode(false)
-      }),
-    []
-  )
-
   // A width the user dragged wins over the `--sidebar-width` appearance token; without one
   // the token (and so a theme or preset) decides.
   const style = sidebarWidth === null ? undefined : ({ '--sidebar-width': `${sidebarWidth}px` } as CSSProperties)
@@ -92,12 +79,6 @@ export function Shell() {
           <TabBar />
           <TopBar />
         </MainBars>
-        {/* The bars are hidden in focus mode; that a meeting is being recorded is not. */}
-        {focus && (
-          <div className="focus-indicators">
-            <RecordingIndicator />
-          </div>
-        )}
         <div className="content-row">
           <main className="content">
             {!ready ? null : screen ? (

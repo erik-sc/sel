@@ -8,21 +8,10 @@
  * `menu` handler (src/renderer/src/features.ts), and every command must have one.
  * Pure data: free of Electron and the DOM.
  */
-import { ACTIVITY_COMMANDS } from './activity'
-import { FINANCE_COMMANDS } from './finance/api'
-import { AI_COMMANDS, AI_ONBOARDING_COMMANDS } from './ai'
 import { BRIEFING_COMMANDS } from './briefing'
-import { FEEDBACK_COMMANDS } from './feedback'
 import { HOME_COMMANDS } from './home'
-import { MEETINGS_COMMANDS } from './meetings'
-import { NOTEBOOK_COMMANDS } from './notebook'
-import { POMODORO_COMMANDS } from './pomodoro'
-import { ROUTINES_COMMANDS } from './routines'
 import type { AppShortcut } from './shortcuts'
-import { SKY_COMMANDS } from './sky'
 import { TASKS_COMMANDS } from './tasks/api'
-import { WEEK_COMMANDS } from './tasks/week'
-import { TEMPLATES_COMMANDS } from './templates/model'
 
 /** The menus of the menu bar a command can sit in; `app` is macOS's application menu. */
 export type MenuSubmenu = 'app' | 'file' | 'edit' | 'view' | 'help'
@@ -191,21 +180,9 @@ export const CORE_COMMANDS = [
 /** Every command. A feature adds its specs here, one line. */
 export const COMMANDS = [
   ...CORE_COMMANDS,
-  ...TEMPLATES_COMMANDS,
   ...HOME_COMMANDS,
   ...BRIEFING_COMMANDS,
-  ...TASKS_COMMANDS,
-  ...WEEK_COMMANDS,
-  ...NOTEBOOK_COMMANDS,
-  ...SKY_COMMANDS,
-  ...ACTIVITY_COMMANDS,
-  ...FINANCE_COMMANDS,
-  ...POMODORO_COMMANDS,
-  ...MEETINGS_COMMANDS,
-  ...AI_COMMANDS,
-  ...AI_ONBOARDING_COMMANDS,
-  ...ROUTINES_COMMANDS,
-  ...FEEDBACK_COMMANDS
+  ...TASKS_COMMANDS
 ] as const satisfies readonly CommandSpec[]
 
 /** A command a window runs when main sends it (the menu, a shortcut) or the palette picks it. */

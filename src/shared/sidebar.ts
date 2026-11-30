@@ -21,18 +21,11 @@ export const SIDEBAR_ITEMS = [
   'today',
   'calendar',
   'tasks',
-  'finance',
-  'split',
-  'meditations',
-  'sky',
-  'close-day',
   'new-page',
-  'new-meeting',
   'favorites',
   'pages',
   'trash',
   'archive',
-  'feedback',
   'settings',
   'sync'
 ] as const

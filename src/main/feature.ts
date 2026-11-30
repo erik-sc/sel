@@ -19,7 +19,7 @@ export interface FeatureContext {
   changes(origin: string, options?: { local?: boolean }): void
   /** Something changed on this device: sync uploads it once things have been quiet for a moment. */
   noteLocalChange(): void
-  /** True while a meeting is recorded: whatever would ring or restart stays quiet. */
+  /** True while something would be cut short by a restart. Nothing sets it since 1.0.0 removed meeting recording. */
   recording(): boolean
   /**
    * Another feature's main side, as its `register` returned it. Reach for it when it is used, not

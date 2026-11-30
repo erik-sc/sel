@@ -3,7 +3,6 @@ import type { ClipboardEvent, KeyboardEvent, MouseEvent } from 'react'
 import { useStore } from 'zustand'
 import type { RichText } from '@shared/types'
 import { getBlock } from '@/store/blocks'
-import { useAiGate } from '@/ai/gate'
 import { filterSlashItems, slashListId, slashOptionId } from './blockTypes'
 import { useEditor } from './context'
 import { MIME_RICHTEXT } from './clipboard'
@@ -90,7 +89,7 @@ export const EditableText = memo(function EditableText({
   const slashOption = useStore(ctrl.ui, (s) => {
     const slash = mode === 'block' && s.slash?.blockId === blockId ? s.slash : null
     if (!slash) return -1
-    const count = filterSlashItems(slash.query, useAiGate.getState().enabled, slash.columns).length
+    const count = filterSlashItems(slash.query).length
     return slash.index < count ? slash.index : -1
   })
   const st = useRef({

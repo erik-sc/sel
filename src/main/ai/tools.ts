@@ -3,7 +3,7 @@ import { plainText } from '../../shared/richtext'
 import type { Block, PropertySchema } from '../../shared/types'
 import type { Repository } from '../db/repository'
 import { describeSchema, type WorkspaceSource } from './context'
-import { truncateMiddle } from './prompts'
+import { truncateMiddle } from './context'
 import { TOOL_CAPS } from './toolspecs'
 
 /**

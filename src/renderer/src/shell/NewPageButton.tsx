@@ -2,14 +2,10 @@
 // the other kinds of page, such as a LaTeX document.
 import { useState } from 'react'
 import type { JSX } from 'react'
-import { latexShellCopy } from '@/latex/locale'
-import { newLatexDocument } from '@/latex/gate'
 import type { MenuItem } from '@/ui/Menu'
 import { Menu } from '@/ui/Menu'
 import { Popover, type PopoverAnchor } from '@/ui/Popover'
-import { Board, ChevronDown, Page, Plus, Sigma } from '@/ui/icons'
-import { openTemplates, templatesCopy } from '@/templates/gate'
-import { preloadTemplates } from '@/templates/Host'
+import { ChevronDown, Page, Plus } from '@/ui/icons'
 import { useSidebarCopy } from './sidebarLayout'
 import { createPage, reportError } from './actions'
 import './newPage.css'
@@ -22,13 +18,6 @@ export function newPageItems(parentId: string | null): MenuItem[] {
       label: 'Page',
       icon: <Page />,
       onSelect: () => void createPage(parentId).catch(reportError('create the page'))
-    },
-    { id: 'new-page-latex', label: latexShellCopy().newDocument, icon: <Sigma />, onSelect: () => newLatexDocument(parentId) },
-    {
-      id: 'new-page-template',
-      label: templatesCopy().open,
-      icon: <Board />,
-      onSelect: () => (parentId ? openTemplates({ pageId: parentId, inside: true }) : openTemplates())
     }
   ]
 }
@@ -57,7 +46,6 @@ export function NewPageButton(): JSX.Element {
         aria-label="New page of another kind"
         aria-haspopup="menu"
         aria-expanded={!!anchor}
-        onPointerEnter={preloadTemplates}
         onClick={(e) => setAnchor(e.currentTarget)}
       >
         <ChevronDown size={12} />

@@ -1,6 +1,3 @@
-import type { WebContents } from 'electron'
-import type { BriefingPromptData } from '../ai/prompts'
-import type { PromptBuilder } from '../ai/service'
 import type { Briefing, BriefingEvent } from '../../shared/briefing'
 import type { Repository } from '../db/repository'
 import type { Handlers } from '../invoke'
@@ -17,11 +14,6 @@ import { defineFeature, type Registered } from '../feature'
 
 export interface BriefingIpcContext {
   repo: Repository
-  /** The AI bridge, for the optional "Brief me" paragraph. */
-  ai: () => Promise<{ runPrompt(build: PromptBuilder, sender: WebContents): { id: string } }>
-  /** A task was marked done from a window, or that was taken back (Herman notices a streak). */
-  onTaskCompleted?: (sender: WebContents) => void
-  onTaskUncompleted?: () => void
   /** A calendar was connected, changed or removed here: sync carries it (to an encrypted repository only). */
   onCalendarsChanged?: () => void
 }
@@ -29,8 +21,6 @@ export interface BriefingIpcContext {
 export interface BriefingAccess {
   /** The briefing from what is stored: no calendar is read for it. */
   stored(): Promise<Briefing>
-  /** The same, as the lines a prompt about the day is written from. */
-  promptData(): Promise<BriefingPromptData>
   /** The calendars for sync. Loads the briefing, so it is asked for only by an encrypted repository. */
   calendarSync(): Promise<CalendarSync>
   /** Stored events overlapping [from, to), for the alarms; a calendar that is due is read in the background. */
@@ -39,13 +29,7 @@ export interface BriefingAccess {
   occurrence(uid: string, start: number): Promise<BriefingEvent | null>
 }
 
-export function registerBriefingIpc({
-  repo,
-  ai,
-  onTaskCompleted,
-  onTaskUncompleted,
-  onCalendarsChanged
-}: BriefingIpcContext): BriefingAccess & { handlers: Handlers<'briefing'> } {
+export function registerBriefingIpc({ repo, onCalendarsChanged }: BriefingIpcContext): BriefingAccess & { handlers: Handlers<'briefing'> } {
   let bridge: BriefingBridge | null = null
   const briefing = async (): Promise<BriefingBridge> => (bridge ??= new (await import('./index')).BriefingBridge(repo))
 
@@ -53,15 +37,8 @@ export function registerBriefingIpc({
     'briefing:get': async ([force]) => (await briefing()).service.get(force === true),
     'briefing:agenda': async ([from, to, force]) => (await briefing()).service.agenda(from, to, force === true),
     'briefing:anotherPhrase': async () => (await briefing()).service.anotherPhrase(),
-    'briefing:completeTask': async ([id], event) => {
-      const result = (await briefing()).service.completeTask(id)
-      onTaskCompleted?.(event.sender)
-      return result
-    },
-    'briefing:undoCompleteTask': async ([token]) => {
-      ;(await briefing()).service.undoCompleteTask(token)
-      onTaskUncompleted?.()
-    },
+    'briefing:completeTask': async ([id]) => (await briefing()).service.completeTask(id),
+    'briefing:undoCompleteTask': async ([token]) => (await briefing()).service.undoCompleteTask(token),
     'briefing:ensurePhrasesDatabase': async () => (await briefing()).service.ensurePhrasesDatabase(),
     'briefing:addPhrase': async ([id]) => (await briefing()).service.addPhrase(id),
     'briefing:databases': async () => (await briefing()).service.databases(),
@@ -90,39 +67,24 @@ export function registerBriefingIpc({
       b.changed()
       onCalendarsChanged?.()
     },
-    'briefing:calendars.test': async ([id]) => (await briefing()).service.testCalendar(id),
-
-    // The prompt is written here from the agenda and tasks this process reads: the window only asks.
-    'briefing:brief': async (_args, event) => {
-      const b = await briefing()
-      const { buildBriefingPrompt } = await import('../ai/prompts')
-      // With Herman on, he is the one who answers ("Ask Herman about today"): the same request, in his voice (or Hermine's).
-      return (await ai()).runPrompt(
-        (language, voice, _tools, persona) => buildBriefingPrompt(b.service.promptData(), { defaultLanguage: language, voice, persona }),
-        event.sender
-      )
-    }
+    'briefing:calendars.test': async ([id]) => (await briefing()).service.testCalendar(id)
   }
 
   return {
     handlers,
     stored: async () => (await briefing()).service.build(),
-    promptData: async () => (await briefing()).service.promptData(),
     calendarSync: async () => (await briefing()).calendarSync,
     upcoming: async (from, to) => (await briefing()).service.upcoming(from, to),
     occurrence: async (uid, start) => (await briefing()).service.occurrence(uid, start)
   }
 }
 
-/** The briefing's main side: Today's calendars, tasks and phrase. Herman notices tasks done here; calendars sync. */
+/** The briefing's main side: Today's calendars, tasks and phrase. Calendars sync. */
 export const briefingFeature = defineFeature({
   namespace: 'briefing',
   register: (ctx): BriefingAccess & Registered<'briefing'> =>
     registerBriefingIpc({
       repo: ctx.repo,
-      ai: () => ctx.feature('ai').bridge(),
-      onTaskCompleted: (sender) => ctx.feature('herman').taskCompleted(sender),
-      onTaskUncompleted: () => ctx.feature('herman').taskUncompleted(),
       // Calendars are synced (into an encrypted repository only): a change here is one to upload.
       onCalendarsChanged: () => ctx.noteLocalChange()
     })

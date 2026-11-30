@@ -10,6 +10,15 @@ import { DEV_URL, RENDERER_FILE } from '../security'
  * the shortcut pressed again brings it back to the front.
  */
 
+/** Whether a window shows the quick add (its address carries `quickadd=1`). */
+export function isQuickAddUrl(address: string): boolean {
+  try {
+    return new URL(address).searchParams.get('quickadd') === '1'
+  } catch {
+    return false
+  }
+}
+
 const SIZE = { width: 620, height: 260 }
 
 let current: BrowserWindow | null = null

@@ -2,16 +2,10 @@
 // "Settings: …" commands (commands/builtin.ts) both read this. Each feature describes its own
 // (`<feature>/settingsSection.ts`); this lists them, one line each. Leaf data: a section's panel
 // is fetched the first time it is shown.
-import { AI_SECTION } from '@/ai/settingsSection'
-import { NOTIFICATIONS_SECTION } from '@/alarms/settingsSection'
 import { TODAY_SECTION } from '@/briefing/settingsSection'
 import { MCP_SECTION } from '@/external/settingsSection'
-import { HERMAN_SECTION } from '@/herman/settingsSection'
-import { MEETINGS_SECTION } from '@/meetings/settingsSection'
-import { POMODORO_SECTION } from '@/pomodoro/settingsSection'
 import { SYNC_SECTION } from '@/sync/settingsSection'
 import { lazyPanel } from '@/ui/lazyPanel'
-import { HISTORY_SECTION } from '@/versions/settingsSection'
 import { settingsSection, type SettingsSectionSpec } from './sectionSpec'
 import { SIDEBAR_KEYWORDS } from './sidebarCopy'
 
@@ -33,19 +27,7 @@ const SIDEBAR_SECTION = settingsSection({
   Section: lazyPanel(() => import('./SidebarSettings').then((module) => module.SidebarSection))
 })
 
-const LISTED = [
-  GENERAL_SECTION,
-  SIDEBAR_SECTION,
-  HISTORY_SECTION,
-  AI_SECTION,
-  HERMAN_SECTION,
-  NOTIFICATIONS_SECTION,
-  SYNC_SECTION,
-  TODAY_SECTION,
-  MEETINGS_SECTION,
-  POMODORO_SECTION,
-  MCP_SECTION
-] as const
+const LISTED = [GENERAL_SECTION, SIDEBAR_SECTION, SYNC_SECTION, TODAY_SECTION, MCP_SECTION] as const
 
 /** A section of Settings, by its id. */
 export type SettingsSection = (typeof LISTED)[number]['id']

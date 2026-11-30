@@ -4,12 +4,6 @@
 // can read this list (store/tabs.ts) without importing any feature.
 import type { ComponentType } from 'react'
 import { BRIEFING_SCREENS } from './briefing/screens'
-import { FINANCE_SCREENS } from './finance/screens'
-import { FLOWS_SCREENS } from './flows/screens'
-import { NOTEBOOK_SCREENS } from './notebook/screens'
-import { REVIEW_SCREENS } from './review/screens'
-import { SKY_SCREENS } from './sky/screens'
-import { SPLIT_SCREENS } from './split/screens'
 import { TASKS_SCREENS } from './tasks/screens'
 
 export interface Screen {
@@ -26,12 +20,6 @@ export interface Screen {
 export const SCREENS: readonly Screen[] = [
   ...BRIEFING_SCREENS,
   ...TASKS_SCREENS,
-  ...NOTEBOOK_SCREENS,
-  ...REVIEW_SCREENS,
-  ...SKY_SCREENS,
-  ...FLOWS_SCREENS,
-  ...FINANCE_SCREENS,
-  ...SPLIT_SCREENS
 ]
 
 /** The screen a tab showing `pageId` shows: by its route, or by the page it stands for. */

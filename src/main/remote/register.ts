@@ -1,7 +1,6 @@
 import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { app } from 'electron'
-import { ALARMS_SETTING } from '../../shared/alarms'
 import {
   cleanPublicUrl,
   cleanRemoteConfig,
@@ -139,7 +138,7 @@ export function registerRemote({ repo, ready, changed }: { repo: Repository; rea
       grants: loaded?.auth.list() ?? [],
       calls: loaded?.server.calls ?? [],
       pairingUntil: loaded?.server.running ? loaded.auth.pairingUntil : null,
-      staysRunning: repo.getSetting(ALARMS_SETTING.tray) === true,
+      staysRunning: false,
       tunnelStatus: current.enabled && current.tunnel === 'tailscale' ? tunnel : { state: 'off', address: '', approveUrl: null }
     }
   }

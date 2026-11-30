@@ -12,18 +12,15 @@ import {
   type BriefingDatabase,
   type BriefingEvent,
   type BriefingPhrase,
-  type BriefingTask,
   type CalendarTestResult,
   type OwnPhrases,
   type Tradition
 } from '../../shared/briefing'
 import { CALENDAR_ERROR_TEXT } from '../../shared/briefing'
-import { privacyChecker } from '../../shared/aiPrivate'
 import { plainText } from '../../shared/richtext'
 import { systemKindOf } from '../../shared/system'
 import { completeTaskValues } from '../../shared/tasks/recur'
 import type { Block, BlockProps, DatabaseView, PropertySchema, PropertyValue } from '../../shared/types'
-import type { BriefingPromptData } from '../ai/prompts'
 import type { Repository } from '../db/repository'
 import * as arg from '../validate'
 import { localMidnight, type CalendarService } from './calendars'
@@ -508,37 +505,5 @@ export class BriefingService {
 
   testCalendar(rawId: unknown): Promise<CalendarTestResult> {
     return this.deps.calendars.test(arg.id(rawId, 'calendar'))
-  }
-
-  // ---- "Brief me" -----------------------------------------------------------
-
-  /** What the optional AI paragraph is written from: the agenda and the tasks, as lines of text. */
-  promptData(): BriefingPromptData {
-    const briefing = this.build()
-    const now = new Date(this.now())
-    const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' })
-    const eventLine = (event: BriefingEvent): string => {
-      const when = event.allDay
-        ? 'All day'
-        : event.end > event.start
-          ? `${time.format(event.start)}–${time.format(event.end)}`
-          : time.format(event.start)
-      return `${when}: ${event.title || 'Untitled'}${event.location ? ` (${event.location})` : ''}`
-    }
-    const taskLine = (task: BriefingTask): string =>
-      `${task.title}${task.due ? ` (due ${task.due})` : ''}${task.priority ? ` [${task.priority.name}]` : ''}`
-    // This goes to the AI (the question about the day, "Brief me", the alarms' briefing): a task
-    // that is private from it (its page, database or project) is left out (shared/aiPrivate.ts).
-    const hidden = privacyChecker({ get: (id) => this.repo.get(id) })
-    const shared = (tasks: readonly BriefingTask[]): string[] => tasks.filter((task) => !hidden(task.id)).map(taskLine)
-    const data: BriefingPromptData = {
-      date: new Intl.DateTimeFormat('en', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now),
-      time: time.format(now),
-      events: briefing.events.today.map(eventLine),
-      overdue: shared(briefing.tasks.overdue),
-      today: shared([...briefing.tasks.today, ...(briefing.tasks.noDate ?? [])])
-    }
-    if (briefing.events.tomorrowFirst) data.tomorrow = eventLine(briefing.events.tomorrowFirst)
-    return data
   }
 }

@@ -4,15 +4,11 @@ import { createPortal } from 'react-dom'
 import { useStore } from 'zustand'
 import type { Mark } from '@shared/types'
 import { getBlock } from '@/store/blocks'
-import { Code as CodeIcon, Link as LinkIcon, ChevronDown, ChevronRight } from '@/ui/icons'
+import { Code as CodeIcon, Link as LinkIcon, ChevronDown } from '@/ui/icons'
 import { useEditor } from './context'
 import { LinkPanel } from './LinkPanel'
 import { TURN_INTO } from './blockTypes'
 import { COLOR_NAMES, markValueAt, rangeHasMark, selectionRect } from './richtext-dom'
-import { AI_LANGUAGES, AI_LANGUAGE_LABELS, AI_TONES, AI_TONE_LABELS, type AiAction } from '@shared/ai'
-import { useAiGate } from '@/ai/gate'
-import { AI_GLYPH, aiOnRange, type AiOptions } from '@/ai/session'
-import { preloadInlineAi } from '@/ai/slot'
 import { useA11yCopy } from '@/a11y/announce'
 import { moveFocusAmong } from '@/a11y/keys'
 
@@ -22,23 +18,6 @@ const TOOLBAR_OFFSET = 44
 const TOOLBAR_GAP = 8
 /** Half the toolbar's width: keeps the centred bar inside the viewport. */
 const TOOLBAR_HALF_WIDTH = 190
-/** The same with the AI button in the bar. */
-const TOOLBAR_HALF_WIDTH_AI = 220
-
-/** The AI menu of the toolbar, in order. `tone` and `translate` open a second list. */
-const AI_ITEMS: { action: AiAction | null; label: string }[] = [
-  { action: 'improve', label: 'Improve' },
-  { action: 'fix', label: 'Fix spelling and grammar' },
-  { action: 'shorten', label: 'Shorter' },
-  { action: 'lengthen', label: 'Longer' },
-  { action: 'expand', label: 'Expand with detail' },
-  { action: 'simplify', label: 'Simplify' },
-  { action: 'tone', label: 'Change tone' },
-  { action: 'translate', label: 'Translate' },
-  { action: 'explain', label: 'Explain' },
-  { action: null, label: 'Custom…' }
-]
-
 interface Target {
   id: string
   start: number
@@ -46,7 +25,7 @@ interface Target {
   rect: DOMRect
 }
 
-type Panel = 'link' | 'color' | 'turn' | 'ai' | 'ai-tone' | 'ai-translate' | null
+type Panel = 'link' | 'color' | 'turn' | null
 
 function sameTarget(a: Target, b: Target): boolean {
   return (
@@ -75,9 +54,6 @@ export function SelectionToolbar(): JSX.Element | null {
   // What the keyboard is to land on once the bar (or a menu of it) is drawn: its first button,
   // the first item of the menu just opened, or the item a submenu was opened from.
   const focusNext = useRef<string | null>(null)
-  const ai = useAiGate((state) => state.enabled)
-  // While an AI preview is open the toolbar stays out of the way.
-  const aiBusy = useStore(ctrl.ui, (s) => s.ai !== null)
 
   const read = useCallback((): Target | null => {
     const key = ctrl.focusedKey()
@@ -171,16 +147,15 @@ export function SelectionToolbar(): JSX.Element | null {
     el.focus({ preventScroll: true })
   })
 
-  if (!target || aiBusy) return null
+  if (!target) return null
   const title = getBlock(target.id)?.props.title
   const has = (kind: string): boolean => rangeHasMark(title, target.start, target.end, kind)
   const range = { id: target.id, start: target.start, end: target.end }
   const above = target.rect.top - TOOLBAR_OFFSET
   const top = above < TOOLBAR_GAP ? target.rect.bottom + TOOLBAR_GAP : above
   const centre = target.rect.left + target.rect.width / 2
-  const half = ai ? TOOLBAR_HALF_WIDTH_AI : TOOLBAR_HALF_WIDTH
+  const half = TOOLBAR_HALF_WIDTH
   const left = Math.max(half, Math.min(centre, window.innerWidth - half))
-  const aiOpen = panel === 'ai' || panel === 'ai-tone' || panel === 'ai-translate'
 
   /** Back to the text the bar is for, its selection as it was. */
   const backToText = (): void => {
@@ -199,22 +174,15 @@ export function SelectionToolbar(): JSX.Element | null {
     const menu = target.closest<HTMLElement>('[role="menu"]')
     let handled = true
     if (menu) {
-      // Up and Down in a menu; Right opens a second list, Left and Escape come back from it.
-      const sub = panel === 'ai-tone' || panel === 'ai-translate'
+      // Up and Down in a menu; Escape comes back from it.
       if (moveFocusAmong(menu, '[role="menuitem"]', e.key, 'vertical')) {
         /* moved */
-      } else if (e.key === 'ArrowRight' && target.dataset.opens) {
-        openPanel(target.dataset.opens as Panel, '[role="menu"] [role="menuitem"]')
-      } else if ((e.key === 'ArrowLeft' || e.key === 'Escape') && sub) {
-        openPanel('ai', `[data-opens="${panel}"]`)
       } else if (e.key === 'Escape') {
-        openPanel(null, '.pe-tb-ai')
+        openPanel(null, '.pe-tb-row > .pe-tb-btn')
       } else handled = false
     } else if (target.parentElement?.classList.contains('pe-tb-row')) {
       if (moveFocusAmong(target.parentElement, ':scope > .pe-tb-btn', e.key, 'horizontal')) {
         /* moved */
-      } else if (e.key === 'ArrowDown' && target.classList.contains('pe-tb-ai')) {
-        openPanel('ai', '[role="menu"] [role="menuitem"]')
       } else if (e.key === 'Escape') {
         backToText()
       } else handled = false
@@ -225,11 +193,6 @@ export function SelectionToolbar(): JSX.Element | null {
       e.preventDefault()
       e.stopPropagation()
     }
-  }
-
-  const runAi = (action: AiAction | null, options?: AiOptions): void => {
-    setPanel(null)
-    aiOnRange(ctrl, action, range, options)
   }
 
   const markButton = (kind: string, mark: Mark, label: string, content: ReactNode, cls = ''): JSX.Element => (
@@ -264,26 +227,6 @@ export function SelectionToolbar(): JSX.Element | null {
       }}
     >
       <div className="pe-tb-row">
-        {ai && (
-          <>
-            <button
-              type="button"
-              title="Ask AI about the selection"
-              aria-haspopup="menu"
-              aria-expanded={aiOpen}
-              className={`pe-tb-btn pe-tb-wide pe-tb-ai${aiOpen ? ' is-active' : ''}`}
-              onPointerEnter={preloadInlineAi}
-              onClick={(e) => {
-                // From the keyboard (Enter or Space), the menu takes the focus as it opens.
-                if (!aiOpen && e.detail === 0) openPanel('ai', '[role="menu"] [role="menuitem"]')
-                else setPanel(aiOpen ? null : 'ai')
-              }}
-            >
-              <span aria-hidden="true">{AI_GLYPH}</span> AI
-            </button>
-            <span className="pe-tb-sep" />
-          </>
-        )}
         <button type="button" className="pe-tb-btn pe-tb-wide" onClick={() => setPanel(panel === 'turn' ? null : 'turn')}>
           Turn into <ChevronDown size={12} />
         </button>
@@ -359,69 +302,6 @@ export function SelectionToolbar(): JSX.Element | null {
               </button>
             ))}
           </div>
-        </div>
-      )}
-      {panel === 'ai' && (
-        <div className="pe-tb-panel pe-tb-turn pe-tb-ai-menu" role="menu" aria-label="AI">
-          {AI_ITEMS.map((item) => {
-            const opens = item.action === 'tone' ? 'ai-tone' : item.action === 'translate' ? 'ai-translate' : undefined
-            return (
-              <button
-                key={item.label}
-                type="button"
-                role="menuitem"
-                tabIndex={-1}
-                className="pe-tb-turn-item"
-                data-opens={opens}
-                aria-haspopup={opens ? 'menu' : undefined}
-                onClick={(e) => {
-                  if (opens) openPanel(opens, e.detail === 0 ? '[role="menu"] [role="menuitem"]' : '')
-                  else runAi(item.action)
-                }}
-              >
-                <span className="pe-tb-ai-label">{item.label}</span>
-                {opens && <ChevronRight size={12} />}
-              </button>
-            )
-          })}
-        </div>
-      )}
-      {panel === 'ai-tone' && (
-        <div className="pe-tb-panel pe-tb-turn pe-tb-ai-menu" role="menu" aria-label="Change tone">
-          <div className="pe-tb-heading" aria-hidden="true">
-            Change tone
-          </div>
-          {AI_TONES.map((tone) => (
-            <button
-              key={tone}
-              type="button"
-              role="menuitem"
-              tabIndex={-1}
-              className="pe-tb-turn-item"
-              onClick={() => runAi('tone', { tone })}
-            >
-              {AI_TONE_LABELS[tone]}
-            </button>
-          ))}
-        </div>
-      )}
-      {panel === 'ai-translate' && (
-        <div className="pe-tb-panel pe-tb-turn pe-tb-ai-menu" role="menu" aria-label="Translate to">
-          <div className="pe-tb-heading" aria-hidden="true">
-            Translate to
-          </div>
-          {AI_LANGUAGES.map((language) => (
-            <button
-              key={language}
-              type="button"
-              role="menuitem"
-              tabIndex={-1}
-              className="pe-tb-turn-item"
-              onClick={() => runAi('translate', { language })}
-            >
-              {AI_LANGUAGE_LABELS[language]}
-            </button>
-          ))}
         </div>
       )}
       {panel === 'turn' && (

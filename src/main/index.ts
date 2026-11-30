@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, dialog, nativeTheme, screen, session, shell, type Session } from 'electron'
-import { isQuickAddUrl } from './alarms/windows'
+import { isQuickAddUrl } from './tasks/window'
 import { APPEARANCE_KEY, windowBackground } from './background'
 import { DEFAULT_SIZE, fitBounds, MIN_SIZE, type SavedBounds } from './bounds'
 import { keepZoomIn, restoreZoom } from './zoom'
@@ -10,14 +10,11 @@ import { isValidId } from './db/blocks'
 import { ensureTasksDatabase } from './db/tasks'
 import { handleFileProtocol, registerFileScheme } from './files'
 import { readTheme, registerIpc, type SyncHooks } from './ipc'
-import { recordingGrants } from './meetings/grant'
-import { handleDisplayMedia } from './meetings/register'
 import { adoptLegacyProfile, DB_FILE } from './legacy'
 import { copyBeforeOne } from './data/beforeOne'
 import { LOGS_DIR, startLog } from './log'
 import { attachShortcuts, buildMenu } from './menu'
 import { raiseNotice } from './notices'
-import { migrateNotebookTitle } from './notebook/title'
 import { DEV_URL, isAllowedRequest, isAppUrl, isDevServerUrl, RENDERER_FILE, toExternalUrl } from './security'
 import { flushTrace, mark } from './trace'
 
@@ -141,13 +138,6 @@ function createWindow(pageId?: string): BrowserWindow {
   recoverFromCrashes(win)
   trackBounds(win)
   restoreZoom(win)
-  // Closing the window that records a meeting would cut the recording short: ask first.
-  win.on('close', (event) => {
-    const meetings = syncHooks?.meetings
-    if (!meetings?.holdsRecording(win)) return
-    event.preventDefault()
-    meetings.askToStop(win, 'close')
-  })
 
   // The startup trace ends with the first window: loaded and painted, in whichever order.
   let milestones = others === 0 ? 2 : 0
@@ -219,29 +209,17 @@ function hardenWebContents(): void {
 
 /** Session-wide rules: permissions and the network policy. Must run after `app` is ready. */
 function hardenSession(ses: Session): void {
-  // No camera, geolocation, notifications, etc. — and only for the app's own top frame.
-  // The one exception is made for recording a meeting, and it is narrow: audio only (never
-  // camera video; `getDisplayMedia` arrives as a `media` request that names no type and is
-  // answered by the display-media handler with loopback audio), only for the window that just asked the main process to begin a recording
-  // through a validated ipc call, only for a few seconds after that, and gone the moment the
-  // recording stops. The rules are in ./meetings/grant.ts.
+  // No camera, microphone, geolocation, notifications, etc. — and only for the app's own top frame.
   ses.setPermissionRequestHandler((contents, permission, callback, details) => {
     const trusted = details.isMainFrame && isAppUrl(details.requestingUrl) && isAppUrl(contents.getURL())
-    if (permission === 'media' || permission === 'display-capture') {
-      const mediaTypes = (details as { mediaTypes?: readonly string[] }).mediaTypes
-      return callback(recordingGrants.allowRequest({ permission, owner: contents.id, trusted, mediaTypes }))
-    }
     callback(trusted && ALLOWED_PERMISSIONS.has(permission))
   })
-  ses.setPermissionCheckHandler((contents, permission, requestingOrigin, details) => {
+  ses.setPermissionCheckHandler((_contents, permission, requestingOrigin, details) => {
     if (details.isMainFrame === false) return false
     const trusted = isAppUrl(details.requestingUrl ?? requestingOrigin)
-    if (permission === 'media')
-      return recordingGrants.allowCheck({ permission, owner: contents?.id ?? null, trusted, mediaType: details.mediaType })
     return ALLOWED_PERMISSIONS.has(permission) && trusted
   })
   ses.setDevicePermissionHandler(() => false)
-  handleDisplayMedia(ses)
 
   // Network policy on top of the page's CSP (see isAllowedRequest).
   ses.webRequest.onBeforeRequest((details, callback) => {
@@ -361,8 +339,7 @@ function recoverStore(): void {
  * First run only: the welcome content. Kept off the path to the first window
  * (the module is not even loaded on later runs); ipc handlers wait for it, so
  * the renderer can never observe the workspace half-seeded or still empty.
- * Then, on every run, the built-in Tasks database (one read when it is there) and the
- * new name of the notebook page, Meditations, when it still has its old default one.
+ * Then, on every run, the built-in Tasks database (one read when it is there).
  */
 async function seedWorkspace(store: Repository): Promise<void> {
   if (store.isEmpty()) {
@@ -380,11 +357,6 @@ async function seedWorkspace(store: Repository): Promise<void> {
     ensureTasksDatabase(store)
   } catch (err) {
     console.error('[main] could not create the Tasks database', err)
-  }
-  try {
-    migrateNotebookTitle(store)
-  } catch (err) {
-    console.error('[main] could not rename the notebook page', err)
   }
 }
 
@@ -413,17 +385,11 @@ function start(store: Repository): void {
       handleFileProtocol()
       const hooks = registerIpc({ repo: store, ready: seedWorkspace(store), createWindow: (pageId) => void createWindow(pageId) })
       syncHooks = hooks
-      if (hooks.alarms.startHidden(process.argv)) {
-        // Started by the system at login to wait in the notification area: no window until asked.
-        setTimeout(() => hooks.start(), SYNC_START_DELAY_MS).unref()
-      } else {
-        const first = createWindow()
-        // Sync never competes with the first paint: it starts once the window is on screen.
-        first.once('show', () => setTimeout(() => hooks.start(), SYNC_START_DELAY_MS).unref())
-      }
+      const first = createWindow()
+      // Sync never competes with the first paint: it starts once the window is on screen.
+      first.once('show', () => setTimeout(() => hooks.start(), SYNC_START_DELAY_MS).unref())
       mark('window created')
       scheduleHistoryMaintenance(store)
-      hooks.meetings.prune()
       // On macOS the menu is the menu bar and owns the app shortcuts. Elsewhere it is never
       // shown (frameless window) and only carries role accelerators (reload, zoom, full
       // screen), so it is built once the window is already loading.
@@ -441,8 +407,7 @@ function start(store: Repository): void {
     })
 
   app.on('window-all-closed', () => {
-    // With the notification-area icon on, sel keeps running so that its alarms still ring.
-    if (process.platform !== 'darwin' && !syncHooks?.alarms.keepRunning()) app.quit()
+    if (process.platform !== 'darwin') app.quit()
   })
 
   // What is still to upload goes out on the way out, when that takes a few seconds at most.
@@ -450,13 +415,6 @@ function start(store: Repository): void {
   let leaving = false
   app.on('before-quit', (event) => {
     if (leaving) return
-    // A recording in progress is not ended by quitting without a word.
-    const recording = syncHooks?.meetings.recordingWindow()
-    if (recording) {
-      event.preventDefault()
-      syncHooks?.meetings.askToStop(recording, 'quit')
-      return
-    }
     const upload = syncHooks?.beforeQuit()
     if (!upload) return
     leaving = true
