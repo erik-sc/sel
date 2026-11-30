@@ -50,7 +50,7 @@ export interface TaskCopy {
   notes: string
   openAsPage: string
   gone: string
-  /** Herman offered to date tasks that have a date, are done or are gone by the time the verb is used. */
+  /** Asked to date tasks that have a date, are done or are gone by the time the verb is used. */
   nothingToDate: string
   /** A field's chip, for the screen reader: "Date: Tomorrow. Change". */
   change: (field: string, value: string) => string

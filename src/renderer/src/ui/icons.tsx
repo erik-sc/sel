@@ -26,23 +26,6 @@ function make(body: ReactNode, filled = false) {
 
 export const Plus = make(<path d="M8 3v10M3 8h10" />)
 
-/** Two coins, one over the other: Finances. */
-export const Coins = make(
-  <>
-    <ellipse cx="8" cy="5" rx="4.5" ry="2" />
-    <path d="M3.5 5v3c0 1.1 2 2 4.5 2s4.5-.9 4.5-2V5" />
-    <path d="M3.5 8v3c0 1.1 2 2 4.5 2s4.5-.9 4.5-2V8" />
-  </>
-)
-
-/** A circle halved: what is shared between two. */
-export const Split = make(
-  <>
-    <circle cx="8" cy="8" r="5.5" />
-    <path d="M8 2.5v11" />
-  </>
-)
-
 /** A column (the line) with a new one added on its left, or on its right. */
 export const InsertLeft = make(<path d="M12 3v10M2 8h6M5 5v6" />)
 export const InsertRight = make(<path d="M4 3v10M8 8h6M11 5v6" />)
@@ -163,15 +146,6 @@ export const List = make(
   </>
 )
 
-export const Gallery = make(
-  <>
-    <rect x="2.2" y="2.2" width="4.8" height="4.8" rx="1" />
-    <rect x="9" y="2.2" width="4.8" height="4.8" rx="1" />
-    <rect x="2.2" y="9" width="4.8" height="4.8" rx="1" />
-    <rect x="9" y="9" width="4.8" height="4.8" rx="1" />
-  </>
-)
-
 export const Calendar = make(
   <>
     <rect x="2.2" y="3.2" width="11.6" height="10.3" rx="1.5" />
@@ -252,28 +226,8 @@ export const Home = make(
   </>
 )
 
-export const Mic = make(
-  <>
-    <rect x="6" y="2" width="4" height="7.5" rx="2" />
-    <path d="M3.8 7.6a4.2 4.2 0 0 0 8.4 0M8 11.8v2.2" />
-  </>
-)
-
-/** A dip pen's nib: the ink notebook. */
+/** A dip pen's nib. */
 export const Pen = make(<path d="M8 1.8 11.6 6 8 14.2 4.4 6zM8 6.2v3.4M4.4 6h7.2" />)
-/** A four-pointed star, drawn like the glint in the Sky: the Sky. */
-export const Sky = make(<path d="M8 1.6Q8.8 7.2 14.4 8Q8.8 8.8 8 14.4Q7.2 8.8 1.6 8Q7.2 7.2 8 1.6Z" />)
-
-/** A crescent moon: closing the day. */
-export const Moon = make(<path d="M12.8 10.2A5.4 5.4 0 0 1 5.8 3.2a5.4 5.4 0 1 0 7 7z" />)
-
-/** A speech bubble: bug reports and suggestions. */
-export const Feedback = make(
-  <path d="M3.2 3h9.6c.7 0 1.2.5 1.2 1.2v5.6c0 .7-.5 1.2-1.2 1.2H8.2L5 13.4V11H3.2C2.5 11 2 10.5 2 9.8V4.2C2 3.5 2.5 3 3.2 3zM8 5v2.6M8 9.2v.01" />
-)
-
-/** The mark of the AI features: a four-pointed star with a small one beside it. */
-export const Sparkle = make(<path d="M7 2.2l1.3 3.5 3.5 1.3-3.5 1.3L7 11.8 5.7 8.3 2.2 7l3.5-1.3zM12.3 10.6v3M10.8 12.1h3" />)
 
 export const Type = make(<path d="M3 4.4V3h10v1.4M8 3v10M6.2 13h3.6" />)
 
@@ -286,31 +240,3 @@ export const Columns = make(
 )
 
 // ---- charts (the view type and its kinds) ----
-export const ChartColumn = make(<path d="M2.5 13.5h11M4.5 13.5V8.5M8 13.5V3.5M11.5 13.5V6.5" />)
-export const ChartBar = make(<path d="M2.5 2.5v11M2.5 4.5h6M2.5 8h10.5M2.5 11.5h8" />)
-export const ChartLine = make(<path d="M2.5 13.5h11M3 10.5l3.2-3.6 2.6 2.2L13 4" />)
-export const ChartArea = make(
-  <>
-    <path d="M2.5 13.5h11" />
-    <path d="M3 11.5V9.8l3.2-3.4 2.6 2.2L13 4v7.5z" />
-  </>
-)
-export const ChartPie = make(
-  <>
-    <circle cx="8" cy="8" r="5.5" />
-    <path d="M8 2.5V8l4.2 3.5" />
-  </>
-)
-export const ChartDonut = make(
-  <>
-    <circle cx="8" cy="8" r="5.5" />
-    <circle cx="8" cy="8" r="2.3" />
-    <path d="M8 2.5v3.2M10 9.2l2.6 1.9" />
-  </>
-)
-export const ChartNumber = make(
-  <>
-    <rect x="2.5" y="3.5" width="11" height="9" rx="2" />
-    <path d="M6 10V6l-1 .8M8.6 6.4c.5-.6 1.9-.5 1.9.5 0 .8-1.9 1.8-1.9 3.1h2.1" />
-  </>
-)

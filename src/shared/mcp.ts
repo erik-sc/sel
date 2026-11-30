@@ -205,7 +205,7 @@ export interface RemoteStatus extends RemoteConfig {
   calls: McpCall[]
   /** Until when new apps may register (after "Connect a new app"), or null: registration is closed. */
   pairingUntil: number | null
-  /** sel stays running in the notification area when its windows close (alarms.tray): the server needs it. */
+  /** Whether sel stays running when its windows close. Never since 1.0.0 (the tray went with the alarms). */
   staysRunning: boolean
   /** The tunnel sel keeps by itself, when it does. */
   tunnelStatus: TunnelStatus

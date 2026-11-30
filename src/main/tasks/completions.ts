@@ -3,7 +3,7 @@ import { TASK_PROPS, TASKS_DATABASE_ID } from '../../shared/tasks'
 
 /**
  * Completions of the built-in Tasks database that a window writes as an ordinary edit: the Done
- * checkbox in one of its views, or Ctrl+Z there. Herman hears of them as he does of a task ticked
+ * checkbox in one of its views, or Ctrl+Z there. They are counted as a task ticked
  * on the Today or the Tasks screen (`briefing:completeTask`). Read from `Completed at` before and
  * after the write; nothing is written here.
  */

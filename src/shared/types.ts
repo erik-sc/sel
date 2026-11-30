@@ -19,7 +19,7 @@ export type BlockType =
   | 'image'
   | 'bookmark'
   | 'database'
-  /** Display math in LaTeX, drawn by KaTeX; the source is `props.title` as plain text, like code. */
+  /** Display math in LaTeX from before 1.0.0: shown as its source, `props.title` as plain text, like code. */
   | 'equation'
 
 /** Inline formatting: bold, italic, underline, strike, code, link(url), color(name). */

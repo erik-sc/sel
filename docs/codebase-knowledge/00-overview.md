@@ -22,13 +22,13 @@ features are vertical slices that exist once under `src/main/<feature>` and once
 
 ## Repository shape
 
-- 1486 tracked files at the 0.9.0 close; TypeScript 944, CSS 50 (`git ls-files`).
-- Top-level: `src` 1313 files, `docs` 105,
-  `scripts` 14, `.github` 4, `site` 2 (`git ls-files`).
+- 740 tracked files after the 1.0.0 removal (stage 1, 2026-11-30); TypeScript 576, CSS 30 (`git ls-files`).
+- Top-level: `src` 616 files, `docs` 86,
+  `scripts` 14, `.github` 5, `site` 2 (`git ls-files`).
 - `src/main` (Electron main process), `src/preload`, `src/renderer`, `src/shared` (README.md:73-76).
 - Since 0.7.0 each feature has a folder of its own in each process (`ls src/main src/renderer/src`);
   see "Adicionar uma feature" in [Conventions](50-conventions.md).
-- 246 test files under `src` (`*.test.ts`, `*.test.tsx`) (`git ls-files`).
+- 167 test files under `src` (`*.test.ts`, `*.test.tsx`) after the 1.0.0 removal (`git ls-files`).
 - Two runtime dependencies, `better-sqlite3` and `electron-updater` (package.json:22-25); React,
   zustand, Electron, Vite 8 (Rolldown, through electron-vite 6), vitest, happy-dom, Biome and
   Playwright are dev dependencies, and what the app runs is bundled at build time

@@ -11,7 +11,7 @@ import { TOOL_CAPS } from './toolspecs'
 
 /**
  * The workspace tools that write (see ./toolspecs.ts, WRITE_TOOL_SPECS), for the apps the user
- * connected in Settings (../external). Herman never gets them: what he changes is a proposal the
+ * connected in Settings (../external). Nothing else gets them: what else changes is a proposal the
  * user applies in the window.
  *
  * Every change goes through the repository's public methods, as an edit made in the window

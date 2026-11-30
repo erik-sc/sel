@@ -108,7 +108,7 @@ const MARKDOWN = {
 
 /**
  * The tools that write, offered only to the apps the user connected in Settings (see
- * ../external): never to Herman, whose changes are proposals the user applies. None of them
+ * ../external): only to the apps the user connected. None of them
  * deletes or overwrites anything but the values it is asked to set.
  */
 export const WRITE_TOOL_SPECS: readonly ToolSpec[] = [
@@ -167,7 +167,7 @@ const PROPERTY = {
 }
 
 /**
- * What only the apps the user connected read, beyond what Herman has (TOOL_SPECS stays his
+ * What only the apps the user connected read, beyond the reading tools (TOOL_SPECS stays the reading
  * list): the trash, to put something back.
  */
 export const EXTRA_READ_SPECS: readonly ToolSpec[] = [

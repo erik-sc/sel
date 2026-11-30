@@ -15,13 +15,13 @@ import { DISCOVERY_FILE, EXTERNAL_MESSAGES, MAX_CALL_CHARS, type Discovery } fro
  * server script (../mcp.ts), started by the client, reads that file and asks over the pipe. The
  * database is opened by this process only.
  *
- * Unlike Herman's grants (../ai/toolhost.ts), which end with a request and only read, the token
+ * Unlike a per-request grant (../tools/toolhost.ts), which ends with a request and only reads, the token
  * here lasts until the user generates a new one, and it may write: the tools of every block
  * (../tools/catalog.ts). So calls
  * are bounded by rate and size instead of by count, and the last few are listed in Settings:
  * which tool, when, whether it worked. Never what was asked or answered.
  *
- * Protocol: the same as Herman's. One JSON object per line, {token, id, name, args} in and
+ * Protocol: the same as the tool host's. One JSON object per line, {token, id, name, args} in and
  * {id, text} or {id, error} out.
  */
 

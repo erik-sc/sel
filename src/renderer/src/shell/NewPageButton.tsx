@@ -1,5 +1,5 @@
 // "New page" in the sidebar: a click makes a blank page; the chevron (or a right click) offers
-// the other kinds of page, such as a LaTeX document.
+// the other kinds of page.
 import { useState } from 'react'
 import type { JSX } from 'react'
 import type { MenuItem } from '@/ui/Menu'

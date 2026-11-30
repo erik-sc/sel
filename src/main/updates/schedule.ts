@@ -1,7 +1,7 @@
 /**
  * When sel looks for a new version by itself: only when the user turned it on, at most once a
  * day (every half hour on a computer that takes test builds), never in the first minutes after start (the app is busy opening), and never while a
- * meeting is being recorded. Check now is the user asking and does not go through here.
+ * restart would cut something short (nothing does since 1.0.0). Check now is the user asking and does not go through here.
  *
  * Pure: no Electron, no clock of its own. Unit-tested.
  */
@@ -25,7 +25,7 @@ export interface ScheduleInput {
   preview?: unknown
   /** This build can be updated (installed app, or a development feed). */
   supported: boolean
-  /** A meeting is being recorded in some window. */
+  /** Something would be cut short by a restart (nothing since 1.0.0 removed meeting recording). */
   recording: boolean
   /** A version is being downloaded or waits to be installed: there is nothing to ask. */
   pending: boolean

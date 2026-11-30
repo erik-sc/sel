@@ -8,8 +8,8 @@ import { updatesFeature } from './updates/register'
 /**
  * Every feature's main side, the one list of them: ./ipc.ts registers each with the same context
  * (./feature.ts), in this order, and answers its channels with what it returns. A feature adds
- * itself here, one line. Order matters only to a feature that uses another while registering
- * (the Sky listens to the pomodoro): that one comes after.
+ * itself here, one line. Order matters only to a feature that uses another while registering:
+ * that one comes after.
  */
 export const FEATURES = [syncFeature, briefingFeature, transferFeature, tasksFeature, updatesFeature, mcpFeature] as const
 

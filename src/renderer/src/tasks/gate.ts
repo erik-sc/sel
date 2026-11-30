@@ -53,7 +53,7 @@ export function openTasks(): void {
   openScreen(TASKS_ROUTE)
 }
 
-/** Opens Tasks on the list and starts the refine mode over it (from Herman, a notification, Today, the palette). */
+/** Opens Tasks on the list and starts the refine mode over it (from Today, the palette). */
 export function startRefine(from: RefineFrom = 'refine'): void {
   openTasks()
   useTasksGate.setState({ list: { kind: from }, refining: from })

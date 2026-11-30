@@ -113,7 +113,7 @@ export interface RefineSummary {
   waiting: number
   /** The one of them that has waited longest. */
   oldest: { id: string; title: string; days: number } | null
-  /** Of the waiting ones, those still without a date, oldest first (at most `UNDATED_CAP`): what Herman offers to date. */
+  /** Of the waiting ones, those still without a date, oldest first (at most `UNDATED_CAP`): the ones worth dating first. */
   undated: { id: string; title: string }[]
 }
 

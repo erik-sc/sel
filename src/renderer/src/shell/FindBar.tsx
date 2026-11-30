@@ -13,8 +13,8 @@ import './find.css'
 const HIGHLIGHT = 'sel-find'
 const HIGHLIGHT_CURRENT = 'sel-find-current'
 
-/** Text in these is not part of the page: the bar itself, Herman, anything marked to be skipped. */
-const SKIP = '.find-bar, .herman-dock, [data-find-skip], [aria-hidden="true"], [hidden], script, style, template, select, option, datalist'
+/** Text in these is not part of the page: the bar itself, anything marked to be skipped. */
+const SKIP = '.find-bar, [data-find-skip], [aria-hidden="true"], [hidden], script, style, template, select, option, datalist'
 
 /** Elements that only format text: a run of text goes on through them. */
 const INLINE = new Set([
@@ -320,7 +320,7 @@ function selectMatch(range: Range): boolean {
   return true
 }
 
-/** A change in text that is not searched (the bar's own count, Herman talking) needs no new search. */
+/** A change in text that is not searched (the bar's own count) needs no new search. */
 function isSkipped(node: Node): boolean {
   const element = node instanceof Element ? node : node.parentElement
   return !!element?.closest(SKIP)

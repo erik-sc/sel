@@ -17,7 +17,7 @@ export interface ToastOptions {
   /** Milliseconds on screen; 0 keeps the toast until it is dismissed. */
   duration?: number
   action?: ToastAction
-  /** Several things to do about it (an alarm: open it, snooze it). Shown after `action`. */
+  /** Several things to do about it (open it, or put it off). Shown after `action`. */
   actions?: ToastAction[]
 }
 

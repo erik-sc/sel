@@ -23,7 +23,7 @@ export interface MenuPlace {
 }
 
 /** The groups of the shortcuts screen (see SHORTCUT_GROUPS in src/renderer/src/shortcuts/catalog.ts). */
-export type ShortcutGroupId = 'general' | 'navigation' | 'pages' | 'editor' | 'blocks' | 'markdown' | 'databases' | 'herman'
+export type ShortcutGroupId = 'general' | 'navigation' | 'pages' | 'editor' | 'blocks' | 'markdown' | 'databases'
 
 export interface CommandSpec {
   /** Stable: what main sends a window, and the palette's id for it. */

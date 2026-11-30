@@ -13,7 +13,7 @@ export interface MenuHandler {
   when?(): boolean
 }
 
-/** Something a feature draws over the window whatever the tab shows (Herman, the pomodoro, a dialog). */
+/** Something a feature draws over the window whatever the tab shows (a dialog). */
 export interface Overlay {
   /** `content`: over the page, inside the main area; `window`: over everything. */
   slot: 'content' | 'window'

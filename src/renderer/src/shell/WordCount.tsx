@@ -23,7 +23,7 @@ import {
 const RECOUNT_MS = 250
 /** A drag across text fires many selection changes; one count when it settles is enough. */
 const SELECTION_MS = 120
-/** Text selected here is not the page's own (an embedded database, the AI and meeting slots). */
+/** Text selected here is not the page's own (an embedded database). */
 const FOREIGN = '.blk-database-box, .pe-rowprops, .ai-slot, .mt-slot'
 
 /** The counts of the text selected in the page editor, or of the blocks selected in it; null when nothing is. */

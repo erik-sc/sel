@@ -28,11 +28,9 @@ asarUnpack:
 # Electron fuses: switches written into sel.exe at packaging time, which nothing at run time can
 # flip back (release 0.7.0, item 6). Check them with `npx @electron/fuses read --app release/win-unpacked/sel.exe`.
 electronFuses:
-  # On: sel runs its own executable as Node for the tools script mcp.js, which serves Herman's tools
-  # (src/main/ai/toolhost.ts) and the apps the user connects (src/main/external/snippets.ts); in
-  # development also for a script AI program or transcription program (src/main/ai/command.ts,
-  # src/main/meetings/whisper/run.ts). Those children get allow-listed environments, without
-  # NODE_OPTIONS, and no --inspect. Anyone who can start sel.exe as Node can run any script with it,
+  # On: sel runs its own executable as Node for the tools script mcp.js, which serves the apps the
+  # user connects (src/main/external/snippets.ts). That child gets an allow-listed environment,
+  # without NODE_OPTIONS, and no --inspect. Anyone who can start sel.exe as Node can run any script with it,
   # and Node's --inspect flags still work in that mode: that is what keeping this fuse costs.
   runAsNode: true
   # The cookie store is encrypted with the OS key store.

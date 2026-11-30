@@ -206,7 +206,7 @@ const OWN: [number, Command][] = [
       run: () => openSettings(id)
     }
   ])
-  // 900: keyboard-shortcuts, 910: send-feedback
+  // 900: keyboard-shortcuts
 ]
 
 export const BUILTIN_COMMANDS: readonly Command[] = [

@@ -43,7 +43,7 @@ export type Invokers<T> = {
 
 const SEGMENT = /^[A-Za-z][A-Za-z0-9]*$/
 
-/** Where a channel's method sits on the api: `meetings:recording.begin` gives `['meetings', 'recording', 'begin']`. */
+/** Where a channel's method sits on the api: `briefing:calendars.add` gives `['briefing', 'calendars', 'add']`. */
 export function channelPath(channel: string): string[] {
   const colon = channel.indexOf(':')
   const path = colon > 0 ? [channel.slice(0, colon), ...channel.slice(colon + 1).split('.')] : []

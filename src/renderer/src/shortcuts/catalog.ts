@@ -2,7 +2,7 @@
 // a filter, free of React, the DOM and the store.
 //
 // App shortcuts are their commands' lines (`catalog` in src/shared/commands.ts) and take the keys
-// from APP_SHORTCUTS, so the menu, the palette and this list cannot disagree. The keys pages, tables and Herman handle themselves are
+// from APP_SHORTCUTS, so the menu, the palette and this list cannot disagree. The keys pages and tables handle themselves are
 // written here; catalog.test.ts checks the editor's against editor/keyboard.ts and editor/markdown.ts.
 import { COMMANDS, type CommandSpec, type MenuCommand } from '../../../shared/commands'
 import { acceleratorOf, formatAccelerator } from '../../../shared/shortcuts'
@@ -34,7 +34,7 @@ export interface ShortcutGroup {
 }
 
 /**
- * The lines written here: keys that pages, tables and Herman handle themselves. In a group that
+ * The lines written here: keys that pages and tables handle themselves. In a group that
  * also lists commands (their `catalog` in src/shared/commands.ts), each has an `order` to sit among them.
  */
 const OWN_GROUPS: readonly ShortcutGroup[] = [
@@ -218,7 +218,6 @@ const OWN_GROUPS: readonly ShortcutGroup[] = [
       { id: 'task-priority', label: 'Priority 1 to 4; the same again takes it away', keys: ['1…4'], keywords: ['p1', 'urgent'] },
       { id: 'task-project', label: 'Change the project of the task', keys: ['#'] },
       { id: 'task-labels', label: 'Change the labels of the task', keys: ['@'], keywords: ['tags'] },
-      { id: 'task-remind', label: 'Remind about the task', keys: ['L'], keywords: ['reminder', 'alarm'] },
       { id: 'task-complete', label: 'Complete the task', keys: ['Space'], keywords: ['done', 'check'] },
       { id: 'task-delete', label: 'Delete the task (Undo on the message)', keys: ['Delete'], keywords: ['remove', 'trash'] },
       {

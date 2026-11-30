@@ -7,7 +7,7 @@ import { truncateMiddle } from './context'
 import { TOOL_CAPS } from './toolspecs'
 
 /**
- * The workspace as tools: what Herman may look up while he answers, beyond
+ * The workspace as tools: what an app connected through MCP may look up, beyond
  * what the prompt already carries. Every tool reads; none writes. A change is still only ever
  * proposed (shared/actions.ts) and made by the window when the user presses Apply.
  *
@@ -269,7 +269,7 @@ function audit(source: ToolSource, now: number, hidden: Hidden): string {
   return sections.join('\n\n')
 }
 
-/** What is in the trash, the latest first. Not one of Herman's tools: the apps the user connected get it (see toolspecs, EXTRA_READ_SPECS). */
+/** What is in the trash, the latest first. Only the apps the user connected get it (see toolspecs, EXTRA_READ_SPECS). */
 export function listTrash(repo: Pick<Repository, 'listTrash' | 'get'>, rawArgs: unknown): string {
   const args = rawArgs !== null && typeof rawArgs === 'object' && !Array.isArray(rawArgs) ? (rawArgs as Record<string, unknown>) : {}
   const limit = clamp(args['limit'], 1, TOOL_CAPS.trash, 20)

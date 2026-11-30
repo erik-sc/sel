@@ -1,7 +1,7 @@
 /**
  * sel's own icons for pages and databases, stored as `icon:<name>`.
  *
- * Each one is a single unbroken line, the way Herman is drawn: the pen goes down once and
+ * Each one is a single unbroken line: the pen goes down once and
  * comes up once. So every entry is one path with one starting point, laid out on a 24 by 24
  * box and stroked, never filled. The subjects are the quiet things the app is about: paper,
  * ink, a desk, and what is outside the window. Pure: no DOM, so it runs in node tests.

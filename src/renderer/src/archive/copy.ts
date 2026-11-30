@@ -1,6 +1,5 @@
-// The words of the archive, in English and in Brazilian Portuguese, chosen the way Herman's
-// are (main/herman/service.ts hermanLocale): the language set for AI answers when it is one of
-// the two, else the system's. Pure: no React, no DOM.
+// The words of the archive, in English and in Brazilian Portuguese: the stored language when it
+// is one of the two (the AI's answer language, until 1.0.0), else the system's. Pure: no React, no DOM.
 
 export type ArchiveLocale = 'en' | 'pt-BR'
 

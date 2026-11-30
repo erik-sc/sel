@@ -1,5 +1,5 @@
-// The words of the home, in English and in Brazilian Portuguese, chosen like the notebook's
-// and Herman's: the language set for AI answers when it is one of the two, else the system's.
+// The words of the home, in English and in Brazilian Portuguese: the stored language when it is
+// one of the two (the AI's answer language, until 1.0.0), else the system's.
 // Pure: no React, no DOM.
 import type { HomeScreen, StartupMode } from '../../../shared/home'
 

@@ -5,7 +5,7 @@ import { lazyPanel } from '@/ui/lazyPanel'
 export const TODAY_SECTION = settingsSection({
   id: 'today',
   label: 'Today',
-  keywords: ['calendar', 'briefing', 'bell', 'close the day', 'sky', 'céu', 'hemisphere', 'rare nights'],
+  keywords: ['calendar', 'briefing'],
   order: 90,
   Section: lazyPanel(() => import('./TodaySettings').then((module) => module.TodaySection)),
   withDialog: true

@@ -23,7 +23,7 @@ import './editor.css'
 export interface PageEditorProps {
   pageId: string
   onOpenPage: (id: string, opts?: { newTab?: boolean }) => void
-  /** The page's blocks only, without its title, properties, meeting and backlinks: a task's notes in the task panel. */
+  /** The page's blocks only, without its title, properties and backlinks: a task's notes in the task panel. */
   bodyOnly?: boolean
 }
 

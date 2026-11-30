@@ -44,7 +44,7 @@ export interface UpdatesDeps {
   supported: boolean
   getSetting(key: string): unknown
   setSetting(key: string, value: unknown): void
-  /** A meeting is being recorded. */
+  /** Something would be cut short by a restart (nothing since 1.0.0 removed meeting recording). */
   recording(): boolean
   now(): number
   /**
