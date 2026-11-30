@@ -108,7 +108,7 @@ const MIGRATIONS: (string | ((db: SqlDriver) => void))[] = [
     const rows = db.prepare(`SELECT id, props FROM blocks WHERE instr(props, 'sel://page/') > 0`).all() as { id: string; props: string }[]
     for (const row of rows) for (const to of linkTargets(row.props)) insert.run(row.id, to)
   },
-  // Release 0.8.0: the local activity log (see ./activity.ts and shared/activity.ts). Light rows,
+  // Release 0.8.0: the local activity log, removed in 1.0.0 (the table stays, unwritten). Light rows,
   // no text: what was opened, edited, done, and when. Not a table sync reads; pruned to 12 months.
   // `edit` rows are one per page per minute, which the partial unique index lets an upsert keep.
   // Written so that it can run again over its own result (a test rewinds `user_version`).
