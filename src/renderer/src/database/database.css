@@ -2197,14 +2197,6 @@ button.db-formula-item:hover {
   color: var(--text-menu-active);
 }
 
-.db-option-button:focus-visible::before {
-  content: '>';
-  position: absolute;
-  left: 2px;
-  color: var(--accent);
-  font-family: var(--font-mono);
-}
-
 .db-option-button .db-tag {
   min-width: 0;
   flex-shrink: 1;
@@ -2487,7 +2479,6 @@ button.db-formula-item:hover {
   font-weight: var(--weight-semibold);
   line-height: 24px;
   text-align: center;
-  text-transform: uppercase;
 }
 
 /* square cells, so 50% is a circle */

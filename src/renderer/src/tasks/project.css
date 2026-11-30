@@ -22,10 +22,8 @@
 
 .project-label {
   color: var(--text-tertiary);
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-2xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .project-value {
@@ -73,7 +71,7 @@
 /* No next action: said plainly, in the danger ink, without a badge. */
 .project-flag {
   color: var(--danger);
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-sm);
 }
 
@@ -112,7 +110,7 @@
 }
 
 .project-count {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-sm);
 }
 
@@ -157,7 +155,7 @@
 }
 
 .project-late {
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-2xs);
 }
 

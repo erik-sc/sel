@@ -44,6 +44,13 @@ src/main/ipc.ts:119-140, src/renderer/index.html:19).
 
 Also worth knowing:
 
+- **Sounds are not in the repository.** src/renderer/src/sound/files/ is git-ignored (their
+  licence forbids publishing them); the build bundles whatever is there (`import.meta.glob`) and
+  is silent without it. Names are `<event>-<n>.mp3` (README.md beside it). "Sons" is off by
+  default and syncs inside the `appearance` setting (src/shared/sound.ts).
+- **Note icons are identicons of the note's id** (src/renderer/src/ui/identicon.ts, ported from
+  the 1.0.0 POC); a stored `props.icon` is no longer drawn for pages or databases.
+
 - An invoke call is declared once, as a `namespace:method` line in its feature's fragment of
   `INVOKE` next to the `Api` type (src/shared/api.ts:316); the preload builds `window.api` from
   that table (src/preload/index.ts:45) and main must give every line a handler, or typecheck

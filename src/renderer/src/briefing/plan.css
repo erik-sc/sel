@@ -13,7 +13,7 @@
 
 .plan {
   --plan-gutter: 44px;
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .plan-heads,
@@ -27,8 +27,6 @@
   padding-bottom: 6px;
   color: var(--text-tertiary);
   font-size: var(--text-2xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .plan-body {
@@ -195,7 +193,7 @@
   margin: 0 0 16px;
   padding: 12px;
   border: 1px solid var(--frame);
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .plan-field {
@@ -212,8 +210,6 @@
 .plan-field-label {
   color: var(--text-tertiary);
   font-size: var(--text-2xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .plan-field select,

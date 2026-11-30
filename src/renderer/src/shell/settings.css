@@ -71,8 +71,9 @@
 }
 
 .settings2-nav-item.is-selected {
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-weight: var(--weight-medium);
 }
 
 .settings2-nav-item:focus-visible,

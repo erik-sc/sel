@@ -20,7 +20,7 @@
 
 .refine-progress {
   color: var(--text-tertiary);
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-sm);
 }
 
@@ -82,7 +82,7 @@
   display: inline-block;
   min-width: 2.4em;
   color: var(--text-tertiary);
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   text-align: center;
 }
 
@@ -93,7 +93,7 @@
 .refine-keys {
   margin: 14px 0 0;
   color: var(--text-tertiary);
-  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-xs);
   line-height: var(--leading-ui);
 }

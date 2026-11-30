@@ -5,11 +5,8 @@
 
 .shell {
   display: flex;
-  gap: var(--panel-gap);
   height: 100%;
   min-width: 0;
-  padding: var(--panel-gap);
-  transition: padding var(--duration) var(--ease);
 }
 
 body.is-resizing {
@@ -79,8 +76,6 @@ body.is-resizing .sidebar {
 
 .sidebar.is-collapsed {
   width: 0;
-  /* Swallow the flex gap so the content sheet reaches the window inset. */
-  margin-right: calc(-1 * var(--panel-gap));
   border-width: 0;
   opacity: 0;
   overflow: hidden;
@@ -281,8 +276,8 @@ body.is-resizing .sidebar {
   position: absolute;
   top: var(--radius-l);
   bottom: var(--radius-l);
-  right: calc(-1 * max(var(--panel-gap), 6px));
-  width: max(var(--panel-gap), 6px);
+  right: -4px;
+  width: 8px;
   z-index: 5;
   cursor: col-resize;
   -webkit-app-region: no-drag;
