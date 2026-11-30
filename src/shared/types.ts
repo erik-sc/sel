@@ -277,6 +277,8 @@ export interface DatabaseView {
   sorts: ViewSort[]
   /** board: select property id; calendar: date property id */
   groupBy?: string
+  /** table (1.0.0): the calculation under each column, by property id (shared/database/footer.ts). */
+  footer?: Record<string, 'sum' | 'average' | 'min' | 'max' | 'count' | 'empty' | 'filled'>
 }
 
 // ---- Operations ----

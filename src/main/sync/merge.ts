@@ -333,7 +333,7 @@ const VIEW: Spec = {
       ? CHART
       : key === 'calcs'
         ? CALCS
-        : key === 'propertyWidths'
+        : key === 'propertyWidths' || key === 'footer'
           ? { kind: 'record', of: atom }
           : key === 'visibleProperties'
             ? { kind: 'ids' }

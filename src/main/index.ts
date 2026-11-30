@@ -12,7 +12,7 @@ import { readTheme, registerIpc, type SyncHooks } from './ipc'
 import { adoptLegacyProfile, DB_FILE } from './legacy'
 import { copyBeforeOne } from './data/beforeOne'
 import { revealFinance } from './data/financeLegacy'
-import { ensureFinanceNote, ensureTasksNote } from './data/notepad'
+import { ensureBudgetSum, ensureFinanceNote, ensureTasksNote } from './data/notepad'
 import { startsHidden, startStayRunning, type StayRunning } from './stayRunning'
 import { LOGS_DIR, startLog } from './log'
 import { attachShortcuts, buildMenu } from './menu'
@@ -370,6 +370,11 @@ async function seedWorkspace(store: Repository): Promise<void> {
     if (ensureFinanceNote(store)) mark('Finanças note made')
   } catch (err) {
     console.error('[main] could not make the Finanças note', err)
+  }
+  try {
+    if (ensureBudgetSum(store)) mark('Soma under the budget')
+  } catch (err) {
+    console.error('[main] could not add the budget sum', err)
   }
 }
 

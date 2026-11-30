@@ -950,6 +950,16 @@ describe('mergeWorkspace: databases', () => {
     expect(out.conflicts.map((c) => c.field)).toEqual(['props.views[v2].chart.kind'])
   })
 
+  it('merges the footer of a table column by column', () => {
+    const { base, a, b } = db()
+    const v = base.blocks.get('db')?.props['views'] as Props[]
+    a.edit('db', { views: [{ ...v[0], footer: { title: 'count' } }, v[1]] })
+    b.edit('db', { views: [{ ...v[0], footer: { due: 'filled' } }, v[1]] })
+    const out = merge(base, a.ws, b.ws)
+    expect(views(out.result)[0]['footer']).toEqual({ title: 'count', due: 'filled' })
+    expect(out.conflicts).toEqual([])
+  })
+
   it('merges the views of a linked view and keeps what it points at', () => {
     const { base, a, b } = db()
     const v = base.blocks.get('linked')?.props['views'] as Props[]

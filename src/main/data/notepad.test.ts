@@ -11,7 +11,9 @@ import { FINANCE_DB, FINANCE_PAGE_ID } from './financeLegacy'
 import {
   BUDGET_DATABASE_ID,
   BUDGET_PROPS,
+  BUDGET_SUM_MARK,
   budgetGroupOf,
+  ensureBudgetSum,
   ensureFinanceNote,
   ensureTasksNote,
   FINANCE_NOTE_ID,
@@ -173,6 +175,31 @@ describe('the Finanças note', () => {
     const ids = repo.children(FINANCE_DB.budget).map((row) => `orc-${row.id}`)
     ensureFinanceNote(repo)
     expect(repo.children(BUDGET_DATABASE_ID).map((row) => row.id)).toEqual(ids)
+  })
+
+  it('sums Valor mensal in the footer, from the start', () => {
+    ensureFinanceNote(repo)
+    const view = (repo.get(BUDGET_DATABASE_ID)?.props.views as DatabaseView[])[0]
+    expect(view.footer).toEqual({ [BUDGET_PROPS.amount]: 'sum' })
+    expect(ensureBudgetSum(repo)).toBe(false)
+    expect(repo.getSetting(BUDGET_SUM_MARK)).not.toBeNull()
+  })
+
+  it('adds the sum once to a budget made before the footer existed', () => {
+    ensureFinanceNote(repo)
+    const views = repo.get(BUDGET_DATABASE_ID)?.props.views as DatabaseView[]
+    repo.update(BUDGET_DATABASE_ID, { props: { views: views.map(({ footer: _gone, ...view }) => view) } })
+    expect(ensureBudgetSum(repo)).toBe(true)
+    expect((repo.get(BUDGET_DATABASE_ID)?.props.views as DatabaseView[])[0].footer).toEqual({ [BUDGET_PROPS.amount]: 'sum' })
+    // Taken away by the user: it stays away.
+    repo.update(BUDGET_DATABASE_ID, { props: { views: views.map((view) => ({ ...view, footer: {} })) } })
+    expect(ensureBudgetSum(repo)).toBe(false)
+    expect((repo.get(BUDGET_DATABASE_ID)?.props.views as DatabaseView[])[0].footer).toEqual({})
+  })
+
+  it('waits for a budget that is not here yet', () => {
+    expect(ensureBudgetSum(repo)).toBe(false)
+    expect(repo.getSetting(BUDGET_SUM_MARK)).toBeNull()
   })
 
   it('reads old group names', () => {

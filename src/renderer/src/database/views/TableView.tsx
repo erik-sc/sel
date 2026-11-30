@@ -11,6 +11,7 @@ import { isTextLike, type EditMove } from '../cells'
 import { Floating, TypeIcon, beginDrag, draggedOf, endDrag, type ViewProps } from '../common'
 import { useDatabaseCopy } from '../copy'
 import { AddPropertyMenu, PropertyMenu, TypeMenu, isTypeLocked } from '../propertyMenus'
+import { TableFooter } from './TableFooter'
 import { TableRow, cellId, cellKey } from './TableRow'
 import { WINDOW_THRESHOLD, scrollToRow, useRowHeight, useWindowedRange } from './tableWindow'
 
@@ -765,10 +766,7 @@ export function TableView(p: ViewProps): JSX.Element {
         <button type="button" className="db-new-row" onClick={() => p.onNewRow()}>
           <Plus size={14} /> Nova linha
         </button>
-      </div>
-      <div className="db-table-footer">
-        <span className="db-count-label">Count</span>
-        <span className="db-count-value">{rows.length}</span>
+        <TableFooter databaseId={databaseId} view={view} schema={schema} props={props} widths={widths} rows={rows} />
       </div>
 
       {editAnchor && selected.size > 0 && (

@@ -18,11 +18,13 @@ import { FINANCE_DB } from './financeLegacy'
 
 export const TASKS_NOTE_MARK = 'notepad.tasksNoteAt'
 export const FINANCE_NOTE_MARK = 'notepad.financeNoteAt'
+export const BUDGET_SUM_MARK = 'notepad.budgetSumAt'
 
 export const FINANCE_NOTE_ID = 'f17a2ce0-f17a-4f17-8f17-f17a2ce00010'
 export const BUDGET_DATABASE_ID = 'f17a2ce0-f17a-4f17-8f17-f17a2ce00011'
 
 export const BUDGET_PROPS = { title: 'title', group: 'orcamento.grupo', amount: 'orcamento.valor' } as const
+export const BUDGET_VIEW_ID = 'orcamento.view.table'
 
 /** The groups of the budget, in their order: income first, then where the money goes. */
 export const BUDGET_GROUPS = [
@@ -145,13 +147,14 @@ export function ensureFinanceNote(repo: Repository, now: () => number = Date.now
           schema: budgetSchema(),
           views: [
             {
-              id: 'orcamento.view.table',
+              id: BUDGET_VIEW_ID,
               name: 'Tabela',
               type: 'table',
               visibleProperties: [BUDGET_PROPS.title, BUDGET_PROPS.group, BUDGET_PROPS.amount],
               filters: [],
-              sorts: []
-            }
+              sorts: [],
+              footer: { [BUDGET_PROPS.amount]: 'sum' }
+            } satisfies DatabaseView
           ]
         }
       }
@@ -165,4 +168,28 @@ export function ensureFinanceNote(repo: Repository, now: () => number = Date.now
   ])
   repo.setSetting(FINANCE_NOTE_MARK, now())
   return true
+}
+
+/**
+ * "Soma" under "Valor mensal" in the budget's table, for a budget made before the footer existed.
+ * Once per device (the mark): a sum the user takes away later is not put back. True when it
+ * changed the view.
+ */
+export function ensureBudgetSum(repo: Repository, now: () => number = Date.now): boolean {
+  if (repo.getSetting(BUDGET_SUM_MARK) != null) return false
+  const budget = repo.get(BUDGET_DATABASE_ID)
+  // Not here (yet): it may come with a sync, so the mark waits for it.
+  if (!budget || budget.type !== 'database') return false
+  const views = Array.isArray(budget.props.views) ? (budget.props.views as DatabaseView[]) : []
+  const table = views.find((view) => view?.id === BUDGET_VIEW_ID)
+  let changed = false
+  if (budget.trashedAt === null && table && table.footer?.[BUDGET_PROPS.amount] === undefined) {
+    const next = views.map((view) =>
+      view === table ? { ...view, footer: { ...(view.footer ?? {}), [BUDGET_PROPS.amount]: 'sum' as const } } : view
+    )
+    repo.update(BUDGET_DATABASE_ID, { props: { views: next } })
+    changed = true
+  }
+  repo.setSetting(BUDGET_SUM_MARK, now())
+  return changed
 }

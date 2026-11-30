@@ -39,6 +39,7 @@ import {
   type Schema
 } from './values'
 import { clampWidth, createDefaultView, firstPropertyOfType, groupTypeOf } from './views'
+import { cleanFooter } from './footer'
 
 const NUMBER_FORMATS: readonly unknown[] = ['number', 'percent', 'currency']
 
@@ -229,6 +230,12 @@ export function sanitizeViews(views: DatabaseView[], schema: Schema): DatabaseVi
       v.propertyWidths = widths
     } else {
       delete v.propertyWidths
+    }
+
+    if (raw.footer !== undefined) {
+      const footer = cleanFooter(raw.footer, schema)
+      if (footer) v.footer = footer
+      else delete v.footer
     }
 
     const group = propOf(schema, raw.groupBy)
