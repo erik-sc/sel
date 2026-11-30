@@ -6,6 +6,16 @@ Desenho: `docs/superpowers/specs/2026-11-30-sel-1.0-notepad-design.md`. Plano e 
 etapa: `docs/superpowers/plans/2026-11-30-sel-1.0-stage-1-removal.md` a
 `…-stage-6-docs-release.md` (cada um termina com as suas decisões, "Rulings").
 
+> **Antes de sincronizar.** Atualize todos os dispositivos para a 1.0.0 antes de sincronizar: uma versão 0.15 não entende o banco de Tarefas dentro da nota 'Tarefas' e pode recusar edições ou apagá-lo ao esvaziar a lixeira.
+>
+> **MCP.** As ferramentas `finance_*` e `split_*` saíram. O orçamento é um banco de dados comum,
+> "Orçamento mensal" (colunas Nome, Grupo, Valor mensal), que se lê e muda com `read_database`,
+> `add_database_row` e `update_database_row`. Os dados antigos ficam na nota "Finanças (antigo)".
+>
+> **Divisão de contas.** Quem divide as contas com você e a parte de cada um ficavam no ajuste
+> local `finance.household`, que continua no banco de dados mas não aparece mais em lugar nenhum.
+> As despesas divididas continuam como linhas do livro-caixa antigo, em "Finanças (antigo)".
+
 O sel 1.0.0 é um bloco de notas: tudo é nota, listas e tabelas são blocos dentro das notas, e o
 que tem data aparece em Hoje e no Calendário. O app inteiro fala português.
 

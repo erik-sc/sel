@@ -7,6 +7,7 @@ import { Button } from '@/ui/Button'
 import { notifyError, toast } from '@/ui/toast'
 import { SyncAlert, SyncBusy, SyncDone, SyncOff, SyncPending } from './icons'
 import {
+  UPDATE_ALL_FIRST,
   conflictCount,
   conflictWhere,
   describeActivity,
@@ -60,6 +61,7 @@ export function SyncSection(): JSX.Element {
 
   return (
     <div className="settings2-scroll sync">
+      <p className="ap-note sync-warning">{UPDATE_ALL_FIRST}</p>
       {!loaded ? <div aria-busy="true" /> : status.configured ? <Connected status={status} /> : <Setup status={status} />}
     </div>
   )

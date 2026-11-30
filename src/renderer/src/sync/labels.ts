@@ -105,3 +105,7 @@ export function passphraseProblem(value: string, repeat: string | null): string 
   if (repeat !== null && repeat !== '' && repeat !== value) return 'As duas frases secretas não são iguais.'
   return null
 }
+
+/** Shown at the top of Ajustes → Sincronização: a 0.15 device mishandles the Tasks database inside the note "Tarefas". */
+export const UPDATE_ALL_FIRST =
+  "Atualize todos os dispositivos para a 1.0.0 antes de sincronizar: uma versão 0.15 não entende o banco de Tarefas dentro da nota 'Tarefas' e pode recusar edições ou apagá-lo ao esvaziar a lixeira."

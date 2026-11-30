@@ -10,6 +10,18 @@ outras notas dentro. O que tem data e uma caixinha para marcar aparece em **Hoje
 
 ![Uma nota no sel: texto, um título e uma lista de tarefas com datas, a árvore de notas à esquerda](docs/screens/nota.webp)
 
+## Vindo da 0.15
+
+> **Antes de sincronizar.** Atualize todos os dispositivos para a 1.0.0 antes de sincronizar: uma versão 0.15 não entende o banco de Tarefas dentro da nota 'Tarefas' e pode recusar edições ou apagá-lo ao esvaziar a lixeira.
+>
+> **MCP.** As ferramentas `finance_*` e `split_*` saíram. O orçamento é um banco de dados comum,
+> "Orçamento mensal" (colunas Nome, Grupo, Valor mensal), que se lê e muda com `read_database`,
+> `add_database_row` e `update_database_row`. Os dados antigos ficam na nota "Finanças (antigo)".
+>
+> **Divisão de contas.** Quem divide as contas com você e a parte de cada um ficavam no ajuste
+> local `finance.household`, que continua no banco de dados mas não aparece mais em lugar nenhum.
+> As despesas divididas continuam como linhas do livro-caixa antigo, em "Finanças (antigo)".
+
 ## O que ele faz
 
 - **Tudo é nota.** As notas ficam numa árvore na barra lateral, como no Notes: uma nota dentro de
@@ -70,7 +82,10 @@ sair.
   como 1.0.0, o sel guarda uma cópia do banco de dados, `sel-before-1.0.0.db`, na mesma pasta.
 - **Sincronizar.** Em **Ajustes → Sincronização**, o sel mantém as notas iguais em todos os seus
   dispositivos através de um repositório git privado seu (no GitHub, por exemplo), com
-  criptografia opcional por frase secreta. Mudanças feitas em dois dispositivos são mescladas.
+  criptografia opcional por frase secreta. Mudanças feitas em dois dispositivos são mescladas;
+  quando os dois mudaram o mesmo bloco, a versão que não ficou vai para a Lixeira, como uma nota
+  "Conflito: …", de onde pode ser restaurada. Atualize todos os dispositivos para a 1.0.0 antes de
+  sincronizar.
 - **Importar e exportar.** Markdown de uma nota (menu da nota) e importação do Notion ou do
   Obsidian.
 - **MCP.** Em **Ajustes → MCP**, o Claude Desktop, o Claude Code e outros apps MCP deste computador
