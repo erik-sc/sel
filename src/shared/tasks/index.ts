@@ -12,6 +12,24 @@ import type { BlockProps, DatabaseView, PropertySchema, PropertyType } from '../
 
 export const TASKS_DATABASE_ID = '7a5c5e1d-7a5c-4a5c-8a5c-7a5c5e1d0001'
 
+/** The note "Tarefas" that holds the Tasks database since 1.0.0 (main/data/notepad.ts). */
+export const TASKS_NOTE_ID = '7a5c5e1d-7a5c-4a5c-8a5c-7a5c5e1d0002'
+
+/** The Tasks database's list view, where its quick add ("Novo item") is; added once to older databases. */
+export const TASKS_LIST_VIEW_ID = 'tasks.view.list'
+
+/** The list view of the Tasks database: what a row shows under its title, as in Reminders. */
+export function tasksListView(): DatabaseView {
+  return {
+    id: TASKS_LIST_VIEW_ID,
+    name: 'Lista',
+    type: 'list',
+    visibleProperties: [TASK_PROPS.title, TASK_PROPS.done, TASK_PROPS.due, TASK_PROPS.project],
+    filters: [],
+    sorts: []
+  }
+}
+
 export const TASK_PROPS = {
   title: 'title',
   done: 'tasks.done',
@@ -73,31 +91,32 @@ const VISIBLE = [TASK_PROPS.title, TASK_PROPS.done, TASK_PROPS.due, TASK_PROPS.p
 /** The block the seed creates. A function: callers may change what they are given. */
 export function tasksDatabaseProps(): BlockProps {
   const schema: Record<string, PropertySchema> = {
-    [TASK_PROPS.title]: { id: TASK_PROPS.title, name: 'Task', type: 'title' },
-    [TASK_PROPS.done]: { id: TASK_PROPS.done, name: 'Done', type: 'checkbox' },
-    [TASK_PROPS.due]: { id: TASK_PROPS.due, name: 'Due', type: 'date' },
+    [TASK_PROPS.title]: { id: TASK_PROPS.title, name: 'Tarefa', type: 'title' },
+    [TASK_PROPS.done]: { id: TASK_PROPS.done, name: 'Feito', type: 'checkbox' },
+    [TASK_PROPS.due]: { id: TASK_PROPS.due, name: 'Data', type: 'date' },
     [TASK_PROPS.priority]: {
       id: TASK_PROPS.priority,
-      name: 'Priority',
+      name: 'Prioridade',
       type: 'select',
       options: TASK_PRIORITIES.map((option) => ({ ...option }))
     },
-    [TASK_PROPS.project]: { id: TASK_PROPS.project, name: 'Project', type: 'select', options: [] },
-    [TASK_PROPS.labels]: { id: TASK_PROPS.labels, name: 'Labels', type: 'multi_select', options: [] },
-    [TASK_PROPS.recurrence]: { id: TASK_PROPS.recurrence, name: 'Recurrence', type: 'text' },
-    [TASK_PROPS.completedAt]: { id: TASK_PROPS.completedAt, name: 'Completed at', type: 'date' },
+    [TASK_PROPS.project]: { id: TASK_PROPS.project, name: 'Projeto', type: 'select', options: [] },
+    [TASK_PROPS.labels]: { id: TASK_PROPS.labels, name: 'Etiquetas', type: 'multi_select', options: [] },
+    [TASK_PROPS.recurrence]: { id: TASK_PROPS.recurrence, name: 'Repetição', type: 'text' },
+    [TASK_PROPS.completedAt]: { id: TASK_PROPS.completedAt, name: 'Concluída em', type: 'date' },
     [TASK_PROPS.parent]: {
       id: TASK_PROPS.parent,
-      name: 'Parent task',
+      name: 'Tarefa mãe',
       type: 'relation',
       relation: { databaseId: TASKS_DATABASE_ID, limit: 'one' }
     }
   }
   const views: DatabaseView[] = [
-    { id: 'tasks.view.table', name: 'All tasks', type: 'table', visibleProperties: [...VISIBLE], filters: [], sorts: [] },
+    tasksListView(),
+    { id: 'tasks.view.table', name: 'Tabela', type: 'table', visibleProperties: [...VISIBLE], filters: [], sorts: [] },
     {
       id: 'tasks.view.board',
-      name: 'By project',
+      name: 'Por projeto',
       type: 'board',
       visibleProperties: [...VISIBLE],
       filters: [{ propertyId: TASK_PROPS.done, operator: 'unchecked' }],
@@ -105,7 +124,7 @@ export function tasksDatabaseProps(): BlockProps {
       groupBy: TASK_PROPS.project
     }
   ]
-  return { title: [['Tasks']], icon: '✅', system: 'tasks', schema, views }
+  return { title: [['Tarefas']], icon: '✅', system: 'tasks', schema, views }
 }
 
 /** A local wall-clock moment, `YYYY-MM-DDTHH:mm`: how dates with a time are stored. */

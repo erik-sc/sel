@@ -350,7 +350,45 @@ export class Repository {
     if (!isNew && before === null) throw new Error('An existing block cannot become a built-in database')
     if (!isNew && kind !== before) throw new Error('A built-in database cannot change its kind')
     if (!isPageLike(type)) throw new Error('A built-in block must be a page or database')
-    if (parentId !== null) throw new Error('A built-in database lives at the workspace root')
+    this.checkSystemHome(parentId)
+  }
+
+  /**
+   * Where a built-in database may live (1.0.0): at the workspace root, or in a note — a page
+   * that is neither a row of a database nor in the trash ("Tarefas" holds the Tasks database).
+   */
+  private checkSystemHome(parentId: string | null): void {
+    if (parentId === null) return
+    const parent = this.head(parentId)
+    const parentOfParent = parent?.parent_id ? this.head(parent.parent_id) : undefined
+    if (!parent || parent.type !== 'page' || parent.trashed_at != null || parentOfParent?.type === 'database') {
+      throw new Error('A built-in database lives at the workspace root or in a page')
+    }
+  }
+
+  /**
+   * The live built-in databases below `id` (not `id` itself), found from their side: there are
+   * few of them, and each one's line of parents is short.
+   */
+  private systemBelow(id: string): string[] {
+    const rows = this.stmt(
+      "SELECT id, json_extract(props, '$.system') AS kind FROM blocks WHERE type IN ('page', 'database') AND trashed_at IS NULL AND json_extract(props, '$.system') IS NOT NULL"
+    ).all() as { id: string; kind: unknown }[]
+    const out: string[] = []
+    for (const r of rows) {
+      if (!isSystemKind(r.kind) || r.id === id) continue
+      const seen = new Set<string>()
+      let cur = this.head(r.id)?.parent_id ?? null
+      while (cur !== null && !seen.has(cur)) {
+        if (cur === id) {
+          out.push(r.id)
+          break
+        }
+        seen.add(cur)
+        cur = this.head(cur)?.parent_id ?? null
+      }
+    }
+    return out
   }
 
   /** True for a database row that is a linked view (it owns no rows and is never trashed). */
@@ -810,8 +848,8 @@ export class Repository {
     const b = this.head(id)
     if (!b) throw new Error(`Block not found: ${id}`)
     if (b.trashed_at != null) throw new Error('Cannot move a block that is in the trash')
-    // Reordering among the root pages is fine; leaving the root is not.
-    if (parentId !== null && isPageLike(b.type)) this.assertNotSystem(b, 'moved into a page')
+    // A built-in database moves among the root pages and into notes, never into a row or the trash.
+    if (isPageLike(b.type) && this.systemOf(b.rid) !== null) this.checkSystemHome(parentId)
     if (parentId === null) {
       if (!isPageLike(b.type)) throw new Error('Only pages and databases can live at the workspace root')
     } else {
@@ -849,8 +887,12 @@ export class Repository {
     const b = this.head(id)
     if (!b) return
     if (isPageLike(b.type)) this.assertNotSystem(b, 'deleted')
-    const page = this.dirty(b.parent_id)
     // A linked view holds no data: it is removed like an ordinary block, and its source is not touched.
+    if (isPageLike(b.type) && !this.isLinked(b) && b.trashed_at == null) {
+      // A built-in database inside goes out first, to where the page was: it never goes to the trash.
+      for (const system of this.systemBelow(id)) this.moveOne(system, b.parent_id, id)
+    }
+    const page = this.dirty(b.parent_id)
     if (isPageLike(b.type) && !this.isLinked(b)) {
       if (b.trashed_at != null) return
       this.touchPage(b.parent_id)

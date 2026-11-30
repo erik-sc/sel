@@ -12,6 +12,7 @@ import { readTheme, registerIpc, type SyncHooks } from './ipc'
 import { adoptLegacyProfile, DB_FILE } from './legacy'
 import { copyBeforeOne } from './data/beforeOne'
 import { revealFinance } from './data/financeLegacy'
+import { ensureFinanceNote, ensureTasksNote } from './data/notepad'
 import { startsHidden, startStayRunning, type StayRunning } from './stayRunning'
 import { LOGS_DIR, startLog } from './log'
 import { attachShortcuts, buildMenu } from './menu'
@@ -338,7 +339,8 @@ function recoverStore(): void {
  * First run only: the welcome content. Kept off the path to the first window
  * (the module is not even loaded on later runs); ipc handlers wait for it, so
  * the renderer can never observe the workspace half-seeded or still empty.
- * Then, on every run, the built-in Tasks database (one read when it is there).
+ * Then, on every run, the built-in Tasks database (one read when it is there) and, once, the
+ * notes 1.0.0 makes.
  */
 async function seedWorkspace(store: Repository): Promise<void> {
   if (store.isEmpty()) {
@@ -356,6 +358,18 @@ async function seedWorkspace(store: Repository): Promise<void> {
     ensureTasksDatabase(store)
   } catch (err) {
     console.error('[main] could not create the Tasks database', err)
+  }
+  // 1.0.0 is a notepad (./data/notepad.ts): Tasks is a note, and the budget is a table in a note.
+  // Each is made once; one that fails is tried again at the next start.
+  try {
+    if (ensureTasksNote(store)) mark('Tarefas note made')
+  } catch (err) {
+    console.error('[main] could not make the Tarefas note', err)
+  }
+  try {
+    if (ensureFinanceNote(store)) mark('Finanças note made')
+  } catch (err) {
+    console.error('[main] could not make the Finanças note', err)
   }
 }
 

@@ -89,6 +89,26 @@ export function nextOccurrence(rule: string, from: 'due' | 'completion', due: st
   return next === undefined ? null : isoOf(next, current?.time ?? null)
 }
 
+/**
+ * The properties a repeating row is read and written through: its box to tick, its date, its
+ * repetition and (the Tasks database only) when it was last completed. The Tasks database's are
+ * the default; any database with a checkbox and a date has its own (../database/agenda.ts).
+ */
+export interface RepeatFields {
+  done: string
+  date: string
+  recurrence?: string
+  completedAt?: string
+}
+
+/** The Tasks database's fields. */
+export const TASK_FIELDS: RepeatFields = {
+  done: TASK_PROPS.done,
+  date: TASK_PROPS.due,
+  recurrence: TASK_PROPS.recurrence,
+  completedAt: TASK_PROPS.completedAt
+}
+
 /** A date value's start, from what a cell holds. */
 function startOf(value: PropertyValue | undefined): string | null {
   if (typeof value === 'string') return value
@@ -111,20 +131,26 @@ export interface TaskCompletion {
  * notes what was there in `previous`. Null, and nothing touched, when the task does not repeat or
  * this is its last time.
  */
-function moveOn(current: Record<string, PropertyValue>, previous: Record<string, PropertyValue | undefined>, at: string): string | null {
+function moveOn(
+  current: Record<string, PropertyValue>,
+  previous: Record<string, PropertyValue | undefined>,
+  at: string,
+  fields: RepeatFields
+): string | null {
   const own = (id: string): PropertyValue | undefined => (Object.hasOwn(current, id) ? current[id] : undefined)
-  const recurrence = readRecurrence(own(TASK_PROPS.recurrence))
+  if (!fields.recurrence) return null
+  const recurrence = readRecurrence(own(fields.recurrence))
   if (!recurrence) return null
-  const due = startOf(own(TASK_PROPS.due))
+  const due = startOf(own(fields.date))
   // "N times": the occurrences left, this one included. The last one has no next.
   const left = readRule(recurrence.rule).rule?.count
   const next = left === undefined || left > 1 ? nextOccurrence(recurrence.rule, recurrence.from, due, at) : null
   if (!next) return null
-  previous[TASK_PROPS.due] = own(TASK_PROPS.due)
-  current[TASK_PROPS.due] = { start: next }
+  previous[fields.date] = own(fields.date)
+  current[fields.date] = { start: next }
   if (left !== undefined) {
-    previous[TASK_PROPS.recurrence] = own(TASK_PROPS.recurrence)
-    current[TASK_PROPS.recurrence] = JSON.stringify({ ...recurrence, rule: recurrence.rule.replace(/COUNT=\d+/i, `COUNT=${left - 1}`) })
+    previous[fields.recurrence] = own(fields.recurrence)
+    current[fields.recurrence] = JSON.stringify({ ...recurrence, rule: recurrence.rule.replace(/COUNT=\d+/i, `COUNT=${left - 1}`) })
   }
   return next
 }
@@ -135,11 +161,15 @@ function moveOn(current: Record<string, PropertyValue>, previous: Record<string,
  * (no completion date; the day's count and the Sky do not see it). Null when there is nothing to
  * skip to: the task is done, does not repeat, or this is its last time.
  */
-export function skipTaskValues(values: Readonly<Record<string, PropertyValue>> | undefined, now: Date): Required<TaskCompletion> | null {
+export function skipTaskValues(
+  values: Readonly<Record<string, PropertyValue>> | undefined,
+  now: Date,
+  fields: RepeatFields = TASK_FIELDS
+): Required<TaskCompletion> | null {
   const current: Record<string, PropertyValue> = values && typeof values === 'object' && !Array.isArray(values) ? { ...values } : {}
-  if (Object.hasOwn(current, TASK_PROPS.done) && current[TASK_PROPS.done] === true) return null
+  if (Object.hasOwn(current, fields.done) && current[fields.done] === true) return null
   const previous: Record<string, PropertyValue | undefined> = {}
-  const next = moveOn(current, previous, localMoment(now))
+  const next = moveOn(current, previous, localMoment(now), fields)
   return next ? { values: current, previous, next } : null
 }
 
@@ -147,23 +177,30 @@ export function skipTaskValues(values: Readonly<Record<string, PropertyValue>> |
  * The values of a task of the Tasks database once completed `now`; null when it is already done.
  * A repeating task moves on (its reminder moves by as many days as its due date); any other is done.
  */
-export function completeTaskValues(values: Readonly<Record<string, PropertyValue>> | undefined, now: Date): TaskCompletion | null {
+export function completeTaskValues(
+  values: Readonly<Record<string, PropertyValue>> | undefined,
+  now: Date,
+  fields: RepeatFields = TASK_FIELDS
+): TaskCompletion | null {
   const current: Record<string, PropertyValue> = values && typeof values === 'object' && !Array.isArray(values) ? { ...values } : {}
   const own = (id: string): PropertyValue | undefined => (Object.hasOwn(current, id) ? current[id] : undefined)
-  if (own(TASK_PROPS.done) === true) return null
+  if (own(fields.done) === true) return null
   const completedAt = localMoment(now)
-  const previous: Record<string, PropertyValue | undefined> = { [TASK_PROPS.completedAt]: own(TASK_PROPS.completedAt) }
-  current[TASK_PROPS.completedAt] = { start: completedAt }
+  const previous: Record<string, PropertyValue | undefined> = {}
+  if (fields.completedAt) {
+    previous[fields.completedAt] = own(fields.completedAt)
+    current[fields.completedAt] = { start: completedAt }
+  }
 
-  const next = moveOn(current, previous, completedAt)
+  const next = moveOn(current, previous, completedAt, fields)
   if (next) return { values: current, previous, next }
-  previous[TASK_PROPS.done] = own(TASK_PROPS.done)
-  current[TASK_PROPS.done] = true
+  previous[fields.done] = own(fields.done)
+  current[fields.done] = true
   return { values: current, previous }
 }
 
-/** The op that completes a row of the Tasks database `now`; none when it is already done. */
-export function completeTaskOps(row: Pick<Block, 'id' | 'props'>, now: Date): Op[] {
-  const result = completeTaskValues(row.props.values as Record<string, PropertyValue> | undefined, now)
+/** The op that completes a row `now` (of the Tasks database unless `fields` say otherwise); none when it is already done. */
+export function completeTaskOps(row: Pick<Block, 'id' | 'props'>, now: Date, fields: RepeatFields = TASK_FIELDS): Op[] {
+  const result = completeTaskValues(row.props.values as Record<string, PropertyValue> | undefined, now, fields)
   return result ? [{ op: 'update', id: row.id, patch: { props: { values: result.values } } }] : []
 }

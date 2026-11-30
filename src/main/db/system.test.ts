@@ -26,25 +26,57 @@ describe('shared helpers', () => {
 })
 
 describe('built-in databases', () => {
-  it('are created at the root, as pages or databases, with a known kind', () => {
+  it('are created at the root or in a note, as pages or databases, with a known kind', () => {
     const db = tasks()
     expect(db.props.system).toBe('tasks')
     expect(db.props.schema).toBeDefined()
     const parent = page('Inbox')
-    expect(() => repo.create({ type: 'database', parentId: parent.id, props: { system: 'tasks' } })).toThrow(/workspace root/)
+    const table = repo.create({ type: 'database', parentId: parent.id, props: { title: [['Table']] } })
+    const row = repo.create({ type: 'page', parentId: table.id, props: { title: [['Row']] } })
+    expect(() => repo.create({ type: 'database', parentId: table.id, props: { system: 'tasks' } })).toThrow(/root or in a page/)
+    expect(() => repo.create({ type: 'database', parentId: row.id, props: { system: 'tasks' } })).toThrow(/root or in a page/)
     expect(() => repo.create({ type: 'database', parentId: null, props: { system: 'anything' as never } })).toThrow(/Invalid built-in kind/)
   })
 
-  it('cannot be deleted, trashed for good or moved into a page', () => {
+  it('cannot be deleted or trashed for good', () => {
     const db = tasks()
-    const other = page('Other')
     expect(() => repo.delete(db.id)).toThrow(/cannot be deleted/)
     expect(() => repo.apply([{ op: 'delete', id: db.id }])).toThrow(/cannot be deleted/)
     expect(() => repo.deleteForever(db.id)).toThrow(/cannot be deleted/)
-    expect(() => repo.move(db.id, other.id)).toThrow(/cannot be moved/)
     const after = repo.get(db.id)
     expect(after?.trashedAt).toBeNull()
     expect(after?.parentId).toBeNull()
+  })
+
+  it('may move into a note, never into a database or a row', () => {
+    const db = tasks()
+    const note = page('Tarefas')
+    const sub = page('Sub', note.id)
+    const table = repo.create({ type: 'database', parentId: note.id, props: { title: [['Table']] } })
+    const row = repo.create({ type: 'page', parentId: table.id, props: { title: [['Row']] } })
+    expect(() => repo.move(db.id, table.id)).toThrow(/root or in a page/)
+    expect(() => repo.move(db.id, row.id)).toThrow(/root or in a page/)
+    repo.move(db.id, sub.id)
+    expect(repo.get(db.id)?.parentId).toBe(sub.id)
+    repo.move(db.id, null)
+    expect(repo.get(db.id)?.parentId).toBeNull()
+  })
+
+  it('leave the note that holds them for its place when the note goes to the trash', () => {
+    const before = page('Before')
+    const note = page('Tarefas')
+    const inner = page('Inner', note.id)
+    const db = tasks()
+    repo.move(db.id, inner.id)
+    repo.delete(note.id)
+    expect(repo.get(note.id)?.trashedAt).not.toBeNull()
+    const after = repo.get(db.id)
+    expect(after?.trashedAt).toBeNull()
+    expect(after?.parentId).toBeNull()
+    expect(repo.listRoot().map((b) => b.id)).toEqual([before.id, db.id])
+    // Back from the trash, the note is just a note.
+    repo.restore(note.id)
+    expect(repo.get(db.id)?.parentId).toBeNull()
   })
 
   it('may be reordered among the root pages', () => {
