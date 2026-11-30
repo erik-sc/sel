@@ -32,7 +32,9 @@ const EN: FailureCopy = {
     crashed: 'Something went wrong. Save your work and restart sel.',
     'seed-failed': 'The welcome page could not be created. sel will try again next time it starts.',
     'database-damaged':
-      'sel found a problem in its database file. Your pages are still open; to be safe, restore a recent backup in Settings → General → Data.'
+      'sel found a problem in its database file. Your pages are still open; to be safe, restore a recent backup in Settings → General → Data.',
+    'before-one-copy-failed':
+      'sel could not keep the copy of your notes from before 1.0.0 (sel-before-1.0.0.db). Your notes are intact; to have a copy, copy the sel data folder yourself.'
   },
   openBackups: 'Open backups',
   brokenTitle: 'Something went wrong',
@@ -50,7 +52,9 @@ const PT: FailureCopy = {
     crashed: 'Algo deu errado. Salve e reinicie o sel.',
     'seed-failed': 'Não foi possível criar a nota de boas-vindas. O sel tenta de novo na próxima vez que abrir.',
     'database-damaged':
-      'O sel encontrou um problema no arquivo do banco de dados. Suas notas continuam abertas; por segurança, ligue a sincronização em Ajustes ou copie a pasta de dados do sel, e reinicie o sel.'
+      'O sel encontrou um problema no arquivo do banco de dados. Suas notas continuam abertas; por segurança, ligue a sincronização em Ajustes ou copie a pasta de dados do sel, e reinicie o sel.',
+    'before-one-copy-failed':
+      'Não foi possível guardar a cópia das suas notas de antes da 1.0.0 (sel-before-1.0.0.db). Suas notas estão intactas; para ter uma cópia, copie você mesmo a pasta de dados do sel.'
   },
   openBackups: 'Abrir Ajustes',
   brokenTitle: 'Algo deu errado',

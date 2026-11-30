@@ -167,9 +167,11 @@ export interface Api {
  * `crashed`: an exception nobody caught, the app may be in a bad state. `seed-failed`: the
  * first-run welcome page could not be made (tried again on the next start). `database-damaged`:
  * SQLite's check of the database at start found a problem (see main/data/register.ts).
+ * `before-one-copy-failed`: the one copy of a workspace from before 1.0.0 could not be kept
+ * (main/data/beforeOne.ts).
  */
-export type AppNotice = 'crashed' | 'seed-failed' | 'database-damaged'
-export const APP_NOTICES: readonly AppNotice[] = ['crashed', 'seed-failed', 'database-damaged']
+export type AppNotice = 'crashed' | 'seed-failed' | 'database-damaged' | 'before-one-copy-failed'
+export const APP_NOTICES: readonly AppNotice[] = ['crashed', 'seed-failed', 'database-damaged', 'before-one-copy-failed']
 
 /** What `app.log` sends: strings only, capped by the main process. */
 export interface RendererLogEntry {

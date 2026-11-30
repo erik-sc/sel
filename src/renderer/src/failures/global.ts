@@ -34,7 +34,7 @@ function show(notice: AppNotice): void {
     return
   }
   // "Save and restart" stays until it is dismissed.
-  toast(copy.notice[notice], { kind: 'error', duration: notice === 'crashed' ? 0 : undefined })
+  toast(copy.notice[notice], { kind: 'error', duration: notice === 'crashed' || notice === 'before-one-copy-failed' ? 0 : undefined })
 }
 
 /** Settings → General, where the backups and the guided restore are. */

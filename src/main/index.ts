@@ -10,7 +10,7 @@ import { ensureTasksDatabase } from './db/tasks'
 import { handleFileProtocol, registerFileScheme } from './files'
 import { readTheme, registerIpc, type SyncHooks } from './ipc'
 import { adoptLegacyProfile, DB_FILE } from './legacy'
-import { copyBeforeOne } from './data/beforeOne'
+import { keepBeforeOne } from './data/beforeOne'
 import { revealFinance } from './data/financeLegacy'
 import { ensureBudgetSum, ensureFinanceNote, ensureTasksNote, repairTasksHome } from './data/notepad'
 import { startsHidden, startStayRunning, type StayRunning } from './stayRunning'
@@ -305,7 +305,8 @@ function scheduleHistoryMaintenance(store: Repository): void {
  */
 function openStore(): Repository | null {
   const userData = app.getPath('userData')
-  if (copyBeforeOne(userData, DB_FILE)) mark('copy before 1.0.0 kept')
+  // A copy that failed is told to the user by the first window (before any window exists here).
+  if (keepBeforeOne(userData, DB_FILE, (notice) => raiseNotice(notice, 'single'))) mark('copy before 1.0.0 kept')
   try {
     const opened = openDatabase(join(userData, DB_FILE))
     mark('db open')
