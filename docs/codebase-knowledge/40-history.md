@@ -35,6 +35,31 @@ matters more.
 | 24 | Selection in the Tasks lists (0.10.0 E1a) | Asked in docs/plans/release-0.10.0.md: the selection is a value kept by the Tasks screen (selection.ts, useTaskSelection.ts), never stored; keys act on it only from two rows and from a row in it; a change is one `editCells` batch with one Undo that rewrites the rows' old values (tasks/bulk.ts), because the database has no undo of its own. The state is told by the row's name and a tick, not `aria-selected`: ARIA does not allow it on a list item and axe fails it | branch team/0.10.0/select-keys |
 | 25 | The selection strip and Let go (0.10.0 E1b) | The strip (SelectionBar.tsx) is a sticky toolbar inside `.tasks-main`, so it never covers the add line at the top. It reuses the keys' functions (bulk.ts) and BulkPopover (now also for priority). Let go (`letGoTasks`, edit.ts) is not Delete and not done: it trashes only tasks present and not already trashed, so its Undo (`restoreRows`) cannot restore anything it did not trash. The Delete key stays single-task | branch team/0.10.0/select-strip |
 | 26 | 1.0.0, stage 1: removal | Asked in docs/superpowers/specs/2026-11-30-sel-1.0-notepad-design.md: everything not part of the notepad goes, never a user's block or value. A copy of the database is kept once before 1.0.0 (`sel-before-1.0.0.db`); the old Finance page shows as "Finanças (antigo)"; old Meditations and Sky pages are ordinary pages; settings of removed features are dropped on open (except `finance.household` and the Phrases database id); page history keeps recording because sync keeps conflicts there | branch release/1.0.0, docs/superpowers/plans/2026-11-30-sel-1.0-stage-1-removal.md |
+| 27 | 1.0.0, stage 2: the look | Asked in the 1.0.0 design: pastel, Apple-like (Notes/Reminders/Calendar), moss accent `#5f7346`/`#a8bb88`, system font stack, 34px titles; identicons from the note id; Reminders-style rows; macOS sidebar, iOS list under 700 px; sounds ("Sons", files outside the repository) | docs/superpowers/plans/2026-11-30-sel-1.0-stage-2-look.md |
+| 28 | 1.0.0, stage 3: the notepad model | Everything is a note: subpages as link rows, breadcrumbs from "Notas", Tasks becomes the note "Tarefas" (the system database keeps its mark and English property names), "Finanças" holds "Orçamento mensal"; Hoje is the agenda rule over every database with a checkbox and a date, read in main; the Tasks screen goes | docs/superpowers/plans/2026-11-30-sel-1.0-stage-3-notepad.md |
+| 29 | 1.0.0, stage 4: typing and dragging | A short pt-BR `/` menu, `# ` and `[] `, Backspace that removes an empty line; rows, cards and sidebar notes drag with "Desfazer" in a toast (database edits still have no Ctrl+Z) | docs/superpowers/plans/2026-11-30-sel-1.0-stage-4-typing-dragging.md |
+| 30 | 1.0.0, stage 5: tables and calendar | Footer calculations per column, stored in the view; the Calendar rewritten as Dia/Semana/Mês; Google Calendar read in main with OAuth for installed apps (loopback + PKCE), tokens sealed by safeStorage, client typed by the user; iCal stays under Avançado | docs/superpowers/plans/2026-11-30-sel-1.0-stage-5-tables-calendar.md |
+| 31 | 1.0.0, stage 6: Portuguese, docs and release | The whole interface in pt-BR (locale choosers forced, `APP_LOCALE` for dates and numbers in the windows, menus, palette with English keywords, Ajustes, dialogs, the phone's sign-in pages, a Portuguese first-run note); README, site and this knowledge base rewritten; version 1.0.0 | docs/superpowers/plans/2026-11-30-sel-1.0-stage-6-docs-release.md, docs/plans/release-1.0.0.md |
+
+## 1.0.0 — the notepad (2026-11-30)
+
+One release branch, `release/1.0.0`, in six stages (rows 26–31), each leaving the app working and
+each plan ending in its Rulings. What changed for the reader of the code:
+
+- **Gone** (code, settings, tests): `herman`, `ai` (chat, council, Apply; `aiPrivate` stays for
+  MCP), `sky`, `notebook`, `pomodoro`, `latex` (equation blocks still render), `templates`,
+  `feedback`, `appearance` presets, `activity` writes and Flows, `review`, `meetings`, `alarms`,
+  `routines`, the morning phrase, `finance` and `split` (data kept as "Finanças (antigo)"),
+  backups and restore, the version history screen, chart/gallery/calc views (they open as
+  tables), focus mode, block columns (old `beside` marks render stacked), the Tasks screen
+  (refine mode, selection strip, project plans), the old calendar screen's planner.
+- **New**: src/main/data/ (one-off data steps), src/main/google/ and src/shared/google.ts,
+  src/shared/database/agenda.ts and footer.ts, src/renderer/src/sound/, src/shared/locale.ts and
+  src/renderer/src/locale.ts, the identicon, the Apple-style Calendar.
+- **Migrations**: no schema migration; data steps at start with local marks and fixed ids
+  (`notepad.tasksNoteAt`, `notepad.financeNoteAt`, `notepad.budgetSumAt`), a one-time copy
+  `sel-before-1.0.0.db`, removed settings dropped on open.
+- **Language**: pt-BR everywhere a person reads; MCP and the formula language stay English.
 
 ## Hotspots (churn; say "repo is N days old" when churn is meaningless)
 

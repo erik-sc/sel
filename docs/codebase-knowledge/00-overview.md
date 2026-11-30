@@ -1,7 +1,8 @@
 # Overview
 
-sel ("selida", Greek for page) is a local-first desktop notes app: pages made of blocks,
-databases made of pages, one SQLite file on disk (README.md:5, README.md:40, README.md:101).
+sel ("selida", Greek for page) is a local-first desktop notepad: everything is a note, notes
+nest, databases are blocks inside notes, one SQLite file on disk; since 1.0.0 the interface is in
+Brazilian Portuguese (README.md).
 
 ## Hypothesis and beacons
 
@@ -22,23 +23,23 @@ features are vertical slices that exist once under `src/main/<feature>` and once
 
 ## Repository shape
 
-- 740 tracked files after the 1.0.0 removal (stage 1, 2026-11-30); TypeScript 576, CSS 30 (`git ls-files`).
-- Top-level: `src` 616 files, `docs` 86,
-  `scripts` 14, `.github` 5, `site` 2 (`git ls-files`).
-- `src/main` (Electron main process), `src/preload`, `src/renderer`, `src/shared` (README.md:73-76).
-- Since 0.7.0 each feature has a folder of its own in each process (`ls src/main src/renderer/src`);
-  see "Adicionar uma feature" in [Conventions](50-conventions.md).
-- 167 test files under `src` (`*.test.ts`, `*.test.tsx`) after the 1.0.0 removal (`git ls-files`).
-- Two runtime dependencies, `better-sqlite3` and `electron-updater` (package.json:22-25); React,
-  zustand, Electron, Vite 8 (Rolldown, through electron-vite 6), vitest, happy-dom, Biome and
-  Playwright are dev dependencies, and what the app runs is bundled at build time
-  (package.json:26-50, electron.vite.config.ts:77-79).
+- 682 tracked files at 1.0.0 (stage 6, 2026-11-30); TypeScript 571, CSS 24 (`git ls-files`).
+- Top-level: `src` 596 files, `docs` 48, `scripts` 14, `.github` 5, `site` 2 (`git ls-files`).
+- `src/main` (Electron main process), `src/preload`, `src/renderer`, `src/shared` (README.md, "Desenvolver").
+- Each feature has a folder of its own in each process (`ls src/main src/renderer/src`); the
+  registries are src/main/features.ts (sync, briefing, google, transfer, tasks, updates, mcp) and
+  src/renderer/src/features.ts (shell, sync, updates, home, briefing, tasks, transfer); see
+  "Adicionar uma feature" in [Conventions](50-conventions.md).
+- 170 test files under `src` (`*.test.ts`, `*.test.tsx`) at 1.0.0 (`git ls-files`).
+- Two runtime dependencies, `better-sqlite3` and `electron-updater` (package.json); React,
+  zustand, Electron, Vite 8 (Rolldown, through electron-vite 6), vitest, happy-dom and Biome are
+  dev dependencies, and what the app runs is bundled at build time (electron.vite.config.ts).
 
 ## Build, run, test
 
 | Fact | Status |
 |---|---|
-| Node.js 24 or newer is required (a chart test fails on Node 22) | verified in README.md:53 |
+| Node.js 24 or newer is required; on Node 22 (the cloud workspace) only src/main/sync/security.test.ts "only ever runs a real git executable found by absolute path" fails, a Windows path test | verified in README.md, stage 6 verification |
 | `npm run dev` runs `electron-vite dev` | verified in package.json:9 |
 | `npm run build` runs `electron-vite build`; output entry is `./out/main/index.js` | verified in package.json:10, package.json:5 |
 | `npm run typecheck` runs `tsc --noEmit` twice, for `tsconfig.node.json` and `tsconfig.web.json` | verified in package.json:12, tsconfig.node.json:20 |
@@ -62,5 +63,6 @@ features are vertical slices that exist once under `src/main/<feature>` and once
 | ipc | `registerIpc`: all `ipcMain.handle` registrations | src/main/ipc.ts:57 |
 | ui | Renderer HTML shell with the CSP | src/renderer/index.html:18-19 |
 | ui | Renderer bootstrap | src/renderer/src/main.tsx:23 |
-| job | Version-history housekeeping, 15 s after start | src/main/index.ts:281-299 |
+| job | Version-history housekeeping, 15 s after start (the store stays for sync; there is no history screen since 1.0.0) | src/main/index.ts |
+| job | 1.0.0 workspace steps on every start, each done once: Tasks database, note "Tarefas", note "Finanças" with "Orçamento mensal", its Soma | src/main/index.ts (`seedWorkspace`), src/main/data/notepad.ts |
 | job | First sync, 1.5 s after the first window is shown | src/main/index.ts:23, src/main/index.ts:357 |

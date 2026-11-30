@@ -1,5 +1,7 @@
 # Question log
 
+> At 1.0.0 (2026-11-30) several answers below describe features that were removed (the AI and Herman, version history screen, meetings, columns): questions 9–13 and those naming src/main/ai, src/main/herman or src/main/meetings are kept as history, not as the current code. See [History](40-history.md), "1.0.0 — the notepad".
+
 | # | Question | Conjecture | Status | Evidence |
 |---|---|---|---|---|
 | 1 | Which types represent the core domain? | `Block`, `Op`, `PropertySchema`, `DatabaseView` in one shared file | verified (code) | src/shared/types.ts:62-74, src/shared/types.ts:264 |

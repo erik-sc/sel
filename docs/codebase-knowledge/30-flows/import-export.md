@@ -1,7 +1,7 @@
 # Flow: importing from Notion or Obsidian, and exporting as a zip
 
 Since 0.8.0 (F1, F2). Feature `transfer`: contract src/shared/transfer.ts, words
-src/shared/transferCopy.ts (en, pt-BR, the language of backups), main src/main/transfer/,
+src/shared/transferCopy.ts (en and pt-BR tables; pt-BR is always chosen since 1.0.0), main src/main/transfer/,
 renderer src/renderer/src/transfer/. No dependency was added: the zip reader and writer are
 src/main/transfer/zip.ts on node:zlib.
 
