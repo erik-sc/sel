@@ -69,7 +69,8 @@ const EVENTS_TTL = 5 * 60_000
 const CALENDARS_TTL = 60 * 60_000
 const CACHE_CAP = 300
 
-const FAILURE_TEXT: Record<OAuthFailure | 'unconfigured' | 'store', string> = {
+const FAILURE_TEXT: Record<OAuthFailure | 'unconfigured' | 'store' | 'apiOff', string> = {
+  apiOff: 'Ative a Google Calendar API no seu projeto do Google Cloud e conecte de novo.',
   unconfigured: 'Informe o ID do cliente OAuth em Ajustes → Calendário → Avançado.',
   store: 'Este computador não tem onde guardar o acesso ao Google com segurança.',
   offline: 'Sem conexão com o Google. Verifique a internet e tente de novo.',
@@ -243,7 +244,20 @@ export class GoogleService {
       const tokens = await exchangeCode(this.deps.fetch, client, { code, verifier, redirectUri: loopback.redirectUri }, this.now())
       this.deps.store.write({ ...tokens, clientId: client.clientId })
       this.forget()
-      const items = await this.calendars(true)
+      let items: Record<string, unknown>[]
+      try {
+        items = await this.calendars(true)
+      } catch (error) {
+        // 403 on the first read: the Calendar API is not on in the user's Cloud project. The tokens
+        // just saved are dropped, so the account is not shown as connected with no calendars.
+        if (error instanceof GoogleHttpError && error.status === 403) {
+          this.deps.store.clear()
+          this.forget()
+          if (tokens.refreshToken) await revoke(this.deps.fetch, tokens.refreshToken)
+          throw new Error(FAILURE_TEXT.apiOff)
+        }
+        throw error
+      }
       // The account's own calendar has the account's address for its id.
       const email = items.find((item) => item['primary'] === true)?.['id']
       if (typeof email === 'string') this.deps.store.write({ ...tokens, clientId: client.clientId, email: email.slice(0, 300) })

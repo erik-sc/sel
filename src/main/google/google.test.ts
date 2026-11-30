@@ -14,6 +14,7 @@ import {
   base64url,
   exchangeCode,
   needsRefresh,
+  listenForCode,
   pkcePair,
   readRedirect,
   refreshAccess,
@@ -76,6 +77,25 @@ describe('PKCE and the sign-in address', () => {
     expect(readRedirect('/?state=s1&error=access_denied', 's1')).toEqual({ error: 'denied' })
     expect(readRedirect('/favicon.ico', 's1')).toBeNull()
     expect(readRedirect('/', 's1')).toBeNull()
+  })
+})
+
+describe('the loopback', () => {
+  it('answers a request with the wrong state with 404 and keeps listening for the right one', async () => {
+    const loop = await listenForCode('s1', 10_000)
+    try {
+      const wrong = await fetch(`${loop.redirectUri}/?state=forged&code=x`)
+      expect(wrong.status).toBe(404)
+      await wrong.arrayBuffer()
+      const right = await fetch(`${loop.redirectUri}/?state=s1&code=4%2Fabc`)
+      expect(right.status).toBe(200)
+      // The whole page arrives before the server goes away.
+      expect(await right.text()).toContain('Conectado')
+      await expect(loop.code).resolves.toBe('4/abc')
+      await expect(fetch(`${loop.redirectUri}/?state=s1&code=again`)).rejects.toThrow()
+    } finally {
+      loop.close()
+    }
   })
 })
 
@@ -404,6 +424,25 @@ describe('the Google service', () => {
     expect(new URL(opened[0]).searchParams.get('code_challenge_method')).toBe('S256')
     expect(store.saved).toMatchObject({ refreshToken: 'r-new', email: 'erik@gmail.com' })
     expect(status.state).toBe('connected')
+  })
+
+  it('does not stay connected when the Calendar API is off in the Cloud project (403), and says what to do', async () => {
+    let token = ''
+    const { google, store } = service({
+      saved: null,
+      answer: (url) => {
+        if (url === TOKEN_ENDPOINT) {
+          token = 'fresh'
+          return json(200, { access_token: token, expires_in: 3600, refresh_token: 'r-new' })
+        }
+        if (url.includes('/calendarList')) return json(403, { error: { code: 403, status: 'PERMISSION_DENIED' } })
+        return json(200, {})
+      }
+    })
+    await expect(google.connect()).rejects.toThrow('Ative a Google Calendar API no seu projeto do Google Cloud e conecte de novo.')
+    expect(token).toBe('fresh')
+    expect(store.saved).toBeNull()
+    expect((await google.status()).state).toBe('disconnected')
   })
 
   it('refuses to connect without a client id, in words', async () => {

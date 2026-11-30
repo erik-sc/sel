@@ -202,19 +202,23 @@ export function listenForCode(state: string, timeoutMs = 5 * 60_000): Promise<Lo
     let done = false
     const server: Server = createServer((request, response) => {
       const answer = done ? null : readRedirect(request.url ?? '/', state)
-      if (!answer) {
+      // Not the browser's way back for this sign-in (another page, or a forged or stale state):
+      // 404, and the flow keeps waiting for the real one.
+      if (!answer || ('error' in answer && answer.error === 'state')) {
         response.writeHead(404).end()
         return
       }
       done = true
       const ok = 'code' in answer
+      // Closed once the page has gone out, so the browser gets all of it.
+      response.on('finish', finish)
+      response.on('close', finish)
       response.writeHead(ok ? 200 : 400, { 'Content-Type': 'text/html; charset=utf-8', Connection: 'close' })
       response.end(
         ok
           ? PAGE('Conectado', 'Pode fechar esta aba e voltar ao sel.')
           : PAGE('Não conectou', 'O Google não autorizou o acesso. Volte ao sel para tentar de novo.')
       )
-      finish()
       if ('code' in answer) settle?.ok(answer.code)
       else settle?.fail(new OAuthError(answer.error))
     })
@@ -223,7 +227,10 @@ export function listenForCode(state: string, timeoutMs = 5 * 60_000): Promise<Lo
       finish()
       settle?.fail(new OAuthError('timeout'))
     }, timeoutMs)
+    let closed = false
     const finish = (): void => {
+      if (closed) return
+      closed = true
       clearTimeout(timer)
       server.close()
       server.closeAllConnections?.()
