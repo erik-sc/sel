@@ -4,7 +4,7 @@ import type { Block, PropertySchema } from '@shared/types'
 import { DragHandle } from '@/ui/icons'
 import * as L from '../logic'
 import { PropertyCell, type EditMove } from '../cells'
-import { RowIcon, beginDrag, type OpenModifiers, type ViewProps } from '../common'
+import { beginDrag, type OpenModifiers, type ViewProps } from '../common'
 
 /** Horizontal offset of the drag image under the pointer. */
 const DRAG_IMAGE_OFFSET_X = 20
@@ -111,7 +111,6 @@ export const TableRow = memo(function TableRow(p: TableRowProps): JSX.Element {
             data-cell={cellKey(row.id, prop.id)}
             onMouseDown={() => p.onFocusCell(row.id, prop.id)}
           >
-            {prop.type === 'title' && !editing && <RowIcon row={row} />}
             <PropertyCell
               databaseId={p.databaseId}
               row={row}

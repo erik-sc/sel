@@ -266,23 +266,23 @@
 
 .qa-token.is-priority {
   background: var(--c-red-bg);
-  color: var(--c-red);
+  color: var(--c-red-ink);
 }
 
 .qa-token.is-project {
   background: var(--c-green-bg);
-  color: var(--c-green);
+  color: var(--c-green-ink);
 }
 
 .qa-token.is-label {
   background: var(--c-blue-bg);
-  color: var(--c-blue);
+  color: var(--c-blue-ink);
 }
 
 .qa-token.is-recurrence,
 .qa-token.is-remind {
   background: var(--c-purple-bg);
-  color: var(--c-purple);
+  color: var(--c-purple-ink);
 }
 
 .qa-summary {

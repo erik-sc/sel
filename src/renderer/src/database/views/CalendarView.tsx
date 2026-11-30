@@ -1,3 +1,4 @@
+import { playSound } from '@/sound/player'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { JSX, KeyboardEvent } from 'react'
 import type { PropertySchema } from '@shared/types'
@@ -6,7 +7,7 @@ import { a11yCopy, announce } from '@/a11y/announce'
 import { takeMenuKey } from '@/a11y/keys'
 import * as L from '../logic'
 import * as actions from '../actions'
-import { RowIcon, RowTitleInput, beginDrag, draggedOf, endDrag, rowTitle, weekdayLabels, type ViewProps } from '../common'
+import { RowTitleInput, beginDrag, draggedOf, endDrag, rowTitle, weekdayLabels, type ViewProps } from '../common'
 
 /** How far a day key goes: a day sideways, a week up or down. */
 const DAY_STEP: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
@@ -205,6 +206,7 @@ export function CalendarView(p: ViewProps): JSX.Element {
               }}
               onDrop={(event) => {
                 event.preventDefault()
+                playSound('drop')
                 dropOn(day.date)
               }}
             >
@@ -240,7 +242,6 @@ export function CalendarView(p: ViewProps): JSX.Element {
                     }}
                     onContextMenu={(event) => p.onRowMenu(event, row.id)}
                   >
-                    <RowIcon row={row} size={12} />
                     {editing ? (
                       <RowTitleInput row={row} onDone={() => setEditingRowId(null)} />
                     ) : (

@@ -1,3 +1,4 @@
+import { playSound } from '@/sound/player'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { DragEvent, JSX, KeyboardEvent, MouseEvent as ReactMouseEvent } from 'react'
 import type { Block } from '@shared/types'
@@ -379,7 +380,10 @@ function PageEditorInner({ pageId, onOpenPage, bodyOnly = false }: PageEditorPro
     ctrl.dragIds = null
     ctrl.ui.setState({ drop: null })
     if (ids) {
-      if (drop) ctrl.moveTo(ids, drop)
+      if (drop) {
+        ctrl.moveTo(ids, drop)
+        playSound('drop')
+      }
     } else void ctrl.dropFiles(files, drop)
   }
 

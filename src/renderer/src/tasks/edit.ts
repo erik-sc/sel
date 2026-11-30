@@ -3,6 +3,7 @@
 // built from the row as the store has it when it lands (database/actions.ts), so two quick edits
 // never undo each other. On the Today screen and the calendar the row may not be in the store
 // yet: it is fetched first.
+import { playSound } from '../sound/player'
 import type { Block, PropertySchema, PropertyValue, SelectOption } from '@shared/types'
 import { TASK_PROPS, TASKS_DATABASE_ID } from '@shared/tasks'
 import type { TaskRecurrence } from '@shared/tasks/parse'
@@ -198,6 +199,7 @@ export function deleteTask(id: string): void {
     notifyError(words.gone)
     return
   }
+  playSound('delete')
   const owner = getBlock(TASKS_DATABASE_ID)
   const order = owner ? L.contentOf(owner) : []
   const title = L.titleOf(row) || words.untitled

@@ -8,6 +8,8 @@ import { Button } from '@/ui/Button'
 import { UpdatesGroup } from '@/updates/UpdatesSettings'
 import { importMarkdown } from './actions'
 import { Advanced } from '@/ui/Advanced'
+import { notifyError } from '@/ui/toast'
+import { HAS_SOUNDS, setSoundsEnabled, useSound } from '@/sound/player'
 
 const THEMES: { value: Theme; label: string }[] = [
   { value: 'light', label: 'Light' },
@@ -19,6 +21,38 @@ const ON_OFF: { value: 'on' | 'off'; label: string }[] = [
   { value: 'on', label: 'On' },
   { value: 'off', label: 'Off' }
 ]
+
+const LIGADO: { value: 'on' | 'off'; label: string }[] = [
+  { value: 'on', label: 'Ligado' },
+  { value: 'off', label: 'Desligado' }
+]
+
+/** "Sons": short sounds when a task is done, something is deleted, a sync ends… Synced, off by default. */
+function SoundRow() {
+  const enabled = useSound((state) => state.enabled)
+  return (
+    <div className="ap-row">
+      <div className="ap-row-text">
+        <span className="ap-row-label">Sons</span>
+        <span className="ap-row-help">
+          {HAS_SOUNDS
+            ? 'Sons curtos ao concluir, apagar, adicionar, soltar, sincronizar e em erros. Vale para todos os dispositivos.'
+            : 'Esta cópia do sel não tem arquivos de som: com a opção ligada, nada toca.'}
+        </span>
+      </div>
+      <div className="ap-row-control">
+        <Segmented
+          label="Sons"
+          value={enabled ? 'on' : 'off'}
+          options={LIGADO}
+          onChange={(value) =>
+            void setSoundsEnabled(value === 'on').catch((error) => notifyError('Não foi possível salvar os sons.', error))
+          }
+        />
+      </div>
+    </div>
+  )
+}
 
 export function GeneralSection() {
   const theme = useUi((state) => state.theme)
@@ -54,6 +88,15 @@ export function GeneralSection() {
               <Segmented label="Theme" value={theme} options={THEMES} onChange={(value) => setTheme(value)} />
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="ap-group">
+        <div className="ap-group-head">
+          <h3 className="ap-group-title">Sons</h3>
+        </div>
+        <div className="ap-list">
+          <SoundRow />
         </div>
       </section>
 

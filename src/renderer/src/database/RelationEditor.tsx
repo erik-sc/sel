@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { JSX, MouseEvent as ReactMouseEvent, KeyboardEvent as ReactKeyboardEvent } from 'react'
 import type { Block, PropertySchema } from '@shared/types'
-import { Check, Close, Page, Plus } from '@/ui/icons'
-import { IconGlyph } from '@/ui/IconGlyph'
+import { Check, Close, Plus } from '@/ui/icons'
+import { NoteIcon } from '@/ui/NoteIcon'
 import * as L from './logic'
 import * as actions from './actions'
 import { wantsNewTab } from './common'
@@ -24,7 +24,6 @@ function fold(text: string): string {
 export function RelationChip({ row, onRemove }: { row: Block; onRemove?: () => void }): JSX.Element {
   const { openPage } = useRelated()
   const title = L.titleOf(row) || 'Untitled'
-  const icon = L.iconOf(row)
   const open = (event: ReactMouseEvent | ReactKeyboardEvent, newTab: boolean): void => {
     if (!openPage) return
     event.preventDefault()
@@ -48,7 +47,9 @@ export function RelationChip({ row, onRemove }: { row: Block; onRemove?: () => v
         if (event.key === 'Enter') open(event, false)
       }}
     >
-      <span className="db-relation-icon">{icon ? <IconGlyph icon={icon} /> : <Page size={12} />}</span>
+      <span className="db-relation-icon">
+        <NoteIcon id={row.id} size={14} />
+      </span>
       <span className="db-relation-label">{title}</span>
       {onRemove && (
         <button
@@ -217,7 +218,9 @@ export function RelationEditor({ row, prop, onClose }: { row: Block; prop: Prope
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => toggle(b.id)}
           >
-            <span className="db-relation-icon">{L.iconOf(b) ? <IconGlyph icon={L.iconOf(b) as string} /> : <Page size={12} />}</span>
+            <span className="db-relation-icon">
+              <NoteIcon id={b.id} size={14} />
+            </span>
             <span className="db-relation-option">{L.titleOf(b) || 'Untitled'}</span>
             <span className="db-spacer" />
             {linkedIds.has(b.id) && <Check size={14} />}

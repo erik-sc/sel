@@ -12,6 +12,7 @@
 // changes (views -> the linked block, schema / rows / cells -> the source). While
 // the source is unavailable (loading, in the trash, deleted) nothing is written
 // (`setSchema`, `setViews` and `createRow` are the gates every edit passes).
+import { playSound } from '../sound/player'
 import type {
   Block,
   BlockProps,
@@ -761,6 +762,8 @@ export function editCells(rowIds: string[], prop: PropertySchema, change: L.Bulk
 
 export function toggleCheckbox(rowId: string, prop: PropertySchema): void {
   if (prop.type !== 'checkbox') return
+  const before = getBlock(rowId)
+  if (before && L.getCellValue(before, prop) !== true) playSound('done')
   // Done in the built-in Tasks database means what it means on the Tasks screen: a repeating
   // task moves on to its next date, and every completion is dated.
   const row = getBlock(rowId)
@@ -834,6 +837,7 @@ export function trashRows(databaseId: string, ids: string[]): void {
   const order = L.contentOf(getBlock(ownerId))
   const gone = [...new Set(ids)].filter((id) => getBlock(id))
   if (!gone.length) return
+  playSound('delete')
   deleteRows(gone)
   toast(gone.length === 1 ? 'Row moved to the trash' : `${gone.length} rows moved to the trash`, {
     action: { label: 'Undo', run: () => void restoreRows(ownerId, gone, order) }

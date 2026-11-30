@@ -7,7 +7,8 @@ import {
   parseMarkdownBlocks,
   parseMarkdownNodes
 } from './markdown'
-import { defaultDatabaseProps, filterSlashItems, isCssCover, COVER_PRESETS } from './blockTypes'
+import { defaultDatabaseProps,
+  taskListDatabaseProps, filterSlashItems, isCssCover, COVER_PRESETS } from './blockTypes'
 
 describe('detectBlockShortcut', () => {
   it('detects headings', () => {
@@ -255,14 +256,26 @@ describe('block catalogue', () => {
     const props = defaultDatabaseProps('board', () => `id${++n}`)
     const schema = Object.values(props.schema ?? {})
     expect(schema.map((p) => [p.name, p.type])).toEqual([
-      ['Name', 'title'],
+      ['Nome', 'title'],
       ['Status', 'select']
     ])
     const status = schema[1]
-    expect(status.options).toHaveLength(3)
+    expect(status.options?.map((o) => o.name)).toEqual(['A fazer', 'Fazendo', 'Feito'])
     expect(props.views).toHaveLength(1)
     expect(props.views?.[0]).toMatchObject({ type: 'board', groupBy: status.id, visibleProperties: ['title', status.id] })
     expect(defaultDatabaseProps('table', () => `x${++n}`).views?.[0].groupBy).toBeUndefined()
+  })
+
+  it('builds a task list: a list with a box to tick and a date, so its rows reach Today', () => {
+    let n = 0
+    const props = taskListDatabaseProps(() => `t${++n}`)
+    const schema = Object.values(props.schema ?? {})
+    expect(schema.map((p) => [p.name, p.type])).toEqual([
+      ['Nome', 'title'],
+      ['Feito', 'checkbox'],
+      ['Data', 'date']
+    ])
+    expect(props.views?.[0]).toMatchObject({ type: 'list', visibleProperties: ['title', schema[1].id, schema[2].id] })
   })
 
   it('recognises token-based covers only', () => {

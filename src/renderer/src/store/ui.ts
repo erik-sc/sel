@@ -19,6 +19,11 @@ interface UiState {
   renamingId: string | null
   /** The page's word count and reading time in the top bar. */
   wordCount: boolean
+  /**
+   * On a narrow window (as on a phone) one screen shows at a time: the list of notes, or the
+   * open note with a back button. Wider windows show both and ignore it.
+   */
+  narrowView: 'list' | 'note'
 }
 
 /** A section of Settings, from their list (shell/settingsSections.ts). */
@@ -41,8 +46,14 @@ export const useUi = create<UiState>(() => ({
   settingsSection: null,
   theme: 'system',
   renamingId: null,
-  wordCount: true
+  wordCount: true,
+  narrowView: 'list'
 }))
+
+/** Narrow windows: show the open note, or go back to the list of notes. */
+export function setNarrowView(view: 'list' | 'note'): void {
+  if (useUi.getState().narrowView !== view) useUi.setState({ narrowView: view })
+}
 
 function save(key: string, value: unknown): void {
   window.api.app.setSetting(key, value).catch((error) => notifyError('Your layout could not be saved.', error))

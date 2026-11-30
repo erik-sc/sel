@@ -5,14 +5,14 @@ import type { Block } from '@shared/types'
 import { getBlock } from '@/store/blocks'
 import { Popover } from '@/ui/Popover'
 import { LazyEmojiPicker, preloadEmojiPicker } from '@/ui/LazyEmojiPicker'
-import { ArrowUpRight, Check, Copy, Image as ImageIcon, Link as LinkIcon, Page as PageIcon } from '@/ui/icons'
+import { ArrowUpRight, Check, Copy, Image as ImageIcon, Link as LinkIcon } from '@/ui/icons'
 import { useEditor } from './context'
 import { CODE_LANGUAGES, DEFAULT_CALLOUT_ICON } from './blockTypes'
 import { EditableText } from './EditableText'
 import { textOf } from './richtext-dom'
 import { isSafeImageUrl, sanitizeHref } from './sanitize'
 import { TEXT_DEBOUNCE_MS, type Sel } from './types'
-import { IconGlyph } from '@/ui/IconGlyph'
+import { NoteIcon } from '@/ui/NoteIcon'
 
 /** How long the "Copied" confirmation stays on the copy button. */
 const COPIED_FEEDBACK_MS = 1200
@@ -363,7 +363,9 @@ export function PageLinkBlock({ block }: { block: Block }): JSX.Element {
         if (e.button === 1) onOpenPage(block.id, { newTab: true })
       }}
     >
-      <span className="blk-pagelink-icon">{block.props.icon ? <IconGlyph icon={block.props.icon} /> : <PageIcon size={16} />}</span>
+      <span className="blk-pagelink-icon">
+        <NoteIcon id={block.id} size={20} />
+      </span>
       <span className={title ? 'blk-pagelink-title' : 'blk-pagelink-title is-empty'}>{title || 'Untitled'}</span>
     </div>
   )

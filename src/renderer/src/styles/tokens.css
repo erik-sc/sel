@@ -3,93 +3,92 @@
  * user-editable (the Appearance settings and their presets were removed).
  * Theme is selected with <html data-theme="light|dark">.
  *
- * Default look: "Zen" — one quiet material. Warm paper in light, soft charcoal in dark; the
- * sidebar is the ground itself and the page is a sheet lying on it, told apart by a faint
- * tone shift instead of borders, blur and shadows. Ink text, a single indigo accent, earthy
- * tag colours, serif titles.
+ * The look of 1.0.0 (docs/superpowers/specs/2026-11-30-sel-1.0-notepad-design.md, "Look"):
+ * pastel and Apple-like, as in Notes, Reminders and Calendar. An iOS grouped grey ground with
+ * white sheets on it; the dark theme is the same at night (black ground, graphite sheets). One
+ * accent, moss green, with a soft fill of it for selection and "on" states; late things in a
+ * muted coral; no other saturated colour. The system font, 34px large titles.
  *
  * Two kinds of surface, both in global.css:
- *   .glass        the shell panels (sidebar, content sheet). They sit directly on the wallpaper,
- *                 which is frosted ONCE with --glass-blur / --glass-saturate (see `body::before`);
- *                 the panels themselves are fills with no live backdrop-filter.
- *   .glass-thick  overlays above content (popover, modal, toolbar, tooltip): a live
- *                 backdrop-filter with --glass-thick-blur, because what is behind them changes.
- * A live backdrop-filter costs a full-size GPU surface and a blur pass on every frame that
- * changes under it: keep it to overlays and to single sticky headers. Never put it on
- * repeated items (rows, cards, tags): use the --fill-* tokens for those.
+ *   .glass        the shell panels (sidebar, content sheet): flat fills on the ground.
+ *   .glass-thick  overlays above content (popover, modal, toolbar, tooltip).
+ * Never put a live backdrop-filter on repeated items (rows, cards, tags): use the --fill-*
+ * tokens for those.
  */
 :root {
-  /* ---- typography ---- */
-  --font-sans: 'IBM Plex Mono', 'SF Mono', 'Cascadia Code', Consolas, ui-monospace, monospace;
-  --font-display: Newsreader, 'Iowan Old Style', 'Sitka Heading', 'Palatino Linotype', Palatino, Georgia, serif;
-  --font-serif: Newsreader, 'Iowan Old Style', 'Sitka Text', 'Palatino Linotype', Palatino, Georgia, serif;
-  --font-mono: 'IBM Plex Mono', 'SF Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+  /* ---- typography: the system's own face ---- */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, 'Segoe UI Variable Text', 'Segoe UI', sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, system-ui, 'Segoe UI Variable Display', 'Segoe UI', sans-serif;
+  --font-serif: var(--font-sans);
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
 
   /* --font-scale multiplies every size below */
   --font-scale: 1;
-  --text-2xs: calc(10px * var(--font-scale));
-  --text-xs: calc(11px * var(--font-scale));
-  --text-sm: calc(12px * var(--font-scale));
+  --text-2xs: calc(11px * var(--font-scale));
+  --text-xs: calc(12px * var(--font-scale));
+  --text-sm: calc(13px * var(--font-scale));
   --text-md: calc(13px * var(--font-scale));
-  --text-ui: calc(13px * var(--font-scale));
-  --text-body: calc(17px * var(--font-scale));
-  --text-lg: calc(18px * var(--font-scale));
-  --text-h3: calc(20px * var(--font-scale));
-  --text-h2: calc(24px * var(--font-scale));
-  --text-h1: calc(30px * var(--font-scale));
-  --text-title: calc(40px * var(--font-scale));
+  --text-ui: calc(14px * var(--font-scale));
+  --text-body: calc(16px * var(--font-scale));
+  --text-lg: calc(17px * var(--font-scale));
+  --text-h3: calc(18px * var(--font-scale));
+  --text-h2: calc(22px * var(--font-scale));
+  --text-h1: calc(28px * var(--font-scale));
+  /* large titles, as in Notes and Reminders */
+  --text-title: calc(34px * var(--font-scale));
   --text-emoji-hero: calc(64px * var(--font-scale));
 
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
-  --weight-bold: 600;
-  --weight-title: 400;
+  --weight-bold: 700;
+  --weight-title: 700;
   /* block headings and dialog titles; see --weight-subheading in global.css */
-  --weight-heading: 500;
+  --weight-heading: 700;
   --leading-ui: 1.3;
-  --leading-body: 1.7;
-  --leading-title: 1.2;
+  --leading-body: 1.55;
+  --leading-title: 1.1;
   /* inline code size relative to the surrounding text */
   --code-scale: 0.88;
-  --tracking-title: -0.006em;
+  --tracking-title: -0.02em;
   --tracking-ui: 0em;
 
-  /* ---- shape ---- */
-  --radius-xs: 2px;
-  --radius-s: 0px;
-  --radius-m: 0px;
-  --radius-l: 0px;
-  --radius-xl: 0px;
-  --radius-pill: 0px;
-  --hairline: 0.5px;
+  /* ---- shape: soft, continuous corners ---- */
+  --radius-xs: 4px;
+  --radius-s: 6px;
+  --radius-m: 8px;
+  --radius-l: 12px;
+  --radius-xl: 14px;
+  --radius-pill: 999px;
+  --hairline: 1px;
 
   /* ---- layout & density ---- */
   --sidebar-width: 260px;
-  --topbar-height: 46px;
-  --tabbar-height: 40px;
-  --page-width: 560px;
-  --page-padding-x: 64px;
+  --topbar-height: 48px;
+  --tabbar-height: 38px;
+  --page-width: 720px;
+  --page-padding-x: 48px;
   /* how wide a database embedded in a page may grow; past --page-width it extends beyond the text */
   --database-width: 880px;
   /* the narrowest a column of blocks side by side gets (a database's keeps 240px) before the row wraps */
   --column-min: 160px;
   --cover-height: 200px;
-  --panel-gap: 8px;
+  --panel-gap: 0px;
   --control-height: 30px;
+  /* a row of the sidebar, as on macOS */
   --row-height: 32px;
-  --table-row-height: 36px;
-  --block-gap: 5px;
+  --table-row-height: 40px;
+  --block-gap: 4px;
   --indent: 26px;
 
   /* ---- glass ---- */
   --glass-blur: 0px;
   --glass-saturate: 100%;
-  --glass-thick-blur: 0px;
+  --glass-thick-blur: 20px;
 
   /* ---- charts (series colours are the named colours below, in a fixed order; a single series wears --accent) ---- */
   --chart-height: 300px;
-  --chart-bar-radius: 2px;
+  --chart-bar-radius: 4px;
   --chart-stroke-width: 1.5px;
   --chart-point-size: 2.5px;
   --chart-grid-opacity: 0.7;
@@ -99,182 +98,198 @@
 
   /* ---- motion ---- */
   --duration-fast: 150ms;
-  --duration: 300ms;
+  --duration: 250ms;
   --ease: cubic-bezier(0.25, 0.7, 0.2, 1);
 
-  /* ---- wallpaper (light): paper, with a light falloff too faint to name ---- */
-  --wall-base: #f0ede6;
-  --wall-1: #f7f4ee;
-  --wall-2: #f1eee7;
-  --wall-3: #e8e4da;
-  --wall-4: #eeeae2;
-  --wall-intensity: 0.9;
+  /* ---- ground (light): the iOS grouped grey, flat ---- */
+  --wall-base: #f2f2f7;
+  --wall-1: #f2f2f7;
+  --wall-2: #f2f2f7;
+  --wall-3: #f2f2f7;
+  --wall-4: #f2f2f7;
+  --wall-intensity: 0;
   /* css `url(...)` or `none`; when set it replaces the colour mesh */
   --wall-image: none;
 
   /* ---- surfaces (light) ---- */
-  --bg: #faf8f4;
-  --bg-sidebar: rgba(240, 237, 230, 0.5);
-  --bg-elevated: #fdfcfa;
-  --bg-solid: #faf8f4;
-  --glass-bg: rgba(250, 248, 244, 0.6);
-  --glass-thick-bg: #fdfcfa;
-  --glass-border: rgba(70, 58, 36, 0);
+  /* a white sheet: the page, a grouped list's cells */
+  --sheet: #ffffff;
+  --bg: #ffffff;
+  --bg-sidebar: #f8f7fb;
+  --bg-elevated: #ffffff;
+  --bg-solid: #ffffff;
+  --glass-bg: #ffffff;
+  --glass-thick-bg: rgba(255, 255, 255, 0.92);
+  --glass-border: rgba(60, 60, 67, 0);
   --glass-highlight: rgba(255, 255, 255, 0);
-  --bg-hover: rgba(84, 72, 48, 0.07);
-  --bg-active: rgba(84, 72, 48, 0.12);
-  /* the highlighted row of a menu: a tint, not a bar of accent */
-  --bg-menu-active: rgba(84, 72, 48, 0.12);
-  --text-menu-active: #24221d;
-  --bg-menu-danger: rgba(176, 67, 47, 0.13);
-  --text-menu-danger: #b0432f;
-  --fill-1: rgba(84, 72, 48, 0.16);
-  --fill-2: rgba(84, 72, 48, 0.12);
-  --fill-3: rgba(84, 72, 48, 0.09);
-  --fill-4: rgba(84, 72, 48, 0.05);
-  --bg-code: rgba(84, 72, 48, 0.08);
-  /* a surface pressed into the page: callouts, code, the ASCII well */
-  --bg-sunk: #ebe7de;
-  /* the dots of the ground behind the sidebar */
-  --grid-dot: rgba(70, 58, 36, 0.16);
-  --bg-selection: rgba(59, 79, 125, 0.2);
-  --scrim: rgba(38, 34, 26, 0.24);
+  --bg-hover: rgba(118, 118, 128, 0.08);
+  --bg-active: rgba(118, 118, 128, 0.14);
+  /* the highlighted row of a menu: the soft accent, not a bar of it */
+  --bg-menu-active: color-mix(in srgb, var(--accent) 14%, var(--sheet));
+  --text-menu-active: #1c1c1e;
+  --bg-menu-danger: rgba(207, 106, 108, 0.14);
+  --text-menu-danger: #b4494b;
+  --fill-1: rgba(118, 118, 128, 0.2);
+  --fill-2: rgba(118, 118, 128, 0.12);
+  --fill-3: rgba(118, 118, 128, 0.08);
+  --fill-4: rgba(118, 118, 128, 0.05);
+  --bg-code: rgba(118, 118, 128, 0.1);
+  /* a surface pressed into the page: callouts, code, grouped lists inside a sheet */
+  --bg-sunk: #f2f2f7;
+  --grid-dot: rgba(60, 60, 67, 0.12);
+  --bg-selection: rgba(95, 115, 70, 0.22);
+  --scrim: rgba(0, 0, 0, 0.2);
 
-  /* ---- text (light): ink, not black ---- */
-  --text: #24221d;
-  --text-secondary: #57534b;
-  --text-tertiary: #656056;
+  /* ---- text (light) ---- */
+  --text: #1c1c1e;
+  --text-secondary: #6c6c70;
+  /* the grey of metadata lines and labels (iOS secondary label) */
+  --text-tertiary: #727276;
   /* disabled text: exempt from contrast, quieter than --text-tertiary so a disabled control never looks active */
-  --text-disabled: #a19b8f;
-  --text-code: #8a4530;
+  --text-disabled: #b4b4b9;
+  --text-code: #8a5a3c;
   /* focus mode, when it fades the blocks other than the one being written */
   --text-faded-opacity: 0.32;
 
   /* ---- lines (light) ---- */
-  --border: rgba(70, 58, 36, 0.11);
-  --border-strong: rgba(70, 58, 36, 0.24);
+  --border: rgba(60, 60, 67, 0.14);
+  --border-strong: rgba(60, 60, 67, 0.26);
   /* the outline of a control (checkbox, secondary button, field): 3:1 on every surface it sits on */
-  --border-control: #87806e;
-  /* the solid 1px ink line around what floats (menus, dialogs, toasts) */
-  --frame: #24221d;
+  --border-control: #8e8e93;
+  /* the line around what floats (menus, dialogs, toasts) */
+  --frame: rgba(60, 60, 67, 0.16);
 
-  /* ---- accents (light): indigo ink ---- */
-  --accent: #3b4f7d;
-  --accent-text: #fbf9f4;
-  --accent-soft: rgba(59, 79, 125, 0.11);
-  --danger: #ac422f;
-  --success: #4e6c45;
-  /* The Sky: the lit part of the moon, and the moon in an eclipse. */
+  /* ---- accent (light): moss green ---- */
+  --accent: #5f7346;
+  --accent-text: #ffffff;
+  /* the soft fill of the accent: selection, "on" states */
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--sheet));
+  /* what is late: a muted coral */
+  --late: #b9585a;
+  --danger: #b9585a;
+  --success: #5f7346;
   --moon: rgba(196, 163, 58, 0.22);
-  /* the lit part of the moon in the Sky, drawn solid in pixels */
   --moon-lit: #d1b660;
   --copper: rgba(168, 84, 44, 0.32);
-  --focus-ring: rgba(59, 79, 125, 0.7);
+  --focus-ring: rgba(95, 115, 70, 0.6);
 
   /* ---- shadows (light) ---- */
-  --shadow-panel: 0 0 0 0 rgba(70, 58, 36, 0);
-  --shadow-card: 0 0 0 1px rgba(70, 58, 36, 0.24);
-  --shadow-popover: 0 0 0 1px #24221d, 3px 3px 0 0 #24221d;
-  --shadow-control: 0 0 0 1px rgba(70, 58, 36, 0.32);
+  --shadow-panel: 0 0 0 0 rgba(0, 0, 0, 0);
+  --shadow-card: 0 0 0 0.5px rgba(60, 60, 67, 0.18), 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-popover: 0 0 0 0.5px rgba(60, 60, 67, 0.18), 0 10px 30px rgba(0, 0, 0, 0.16);
+  --shadow-control: 0 0 0 1px rgba(60, 60, 67, 0.18);
 
-  /* ---- named colours: var(--c-<name>) for text, var(--c-<name>-bg) for fills/tags ---- */
-  --c-gray: #63605a;
-  --c-gray-bg: rgba(110, 104, 92, 0.14);
-  --c-brown: #7a5632;
-  --c-brown-bg: rgba(128, 98, 70, 0.19);
-  --c-orange: #8f4b15;
-  --c-orange-bg: rgba(206, 132, 50, 0.14);
-  --c-yellow: #75600c;
-  --c-yellow-bg: rgba(196, 163, 58, 0.22);
-  --c-green: #456a38;
-  --c-green-bg: rgba(98, 140, 80, 0.2);
-  --c-blue: #3e5c85;
-  --c-blue-bg: rgba(70, 112, 170, 0.13);
-  --c-purple: #6f528c;
-  --c-purple-bg: rgba(128, 94, 168, 0.18);
-  --c-pink: #9a4268;
-  --c-pink-bg: rgba(196, 100, 144, 0.18);
-  --c-red: #a03639;
-  --c-red-bg: rgba(196, 72, 72, 0.12);
+  /* ---- named colours, pastel: var(--c-<name>) for dots and text, var(--c-<name>-bg) for fills ---- */
+  --c-gray: #8e8e93;
+  --c-gray-bg: rgba(142, 142, 147, 0.16);
+  --c-brown: #b39274;
+  --c-brown-bg: rgba(179, 146, 116, 0.2);
+  --c-orange: #efb07f;
+  --c-orange-bg: rgba(239, 176, 127, 0.24);
+  --c-yellow: #e3c46a;
+  --c-yellow-bg: rgba(227, 196, 106, 0.26);
+  --c-green: #86cba6;
+  --c-green-bg: rgba(134, 203, 166, 0.24);
+  --c-blue: #8ab7ea;
+  --c-blue-bg: rgba(138, 183, 234, 0.24);
+  --c-purple: #9d9be3;
+  --c-purple-bg: rgba(157, 155, 227, 0.24);
+  --c-pink: #eaa0b6;
+  --c-pink-bg: rgba(234, 160, 182, 0.24);
+  --c-red: #e79a9c;
+  --c-red-bg: rgba(231, 154, 156, 0.24);
+
+  /* text in a named colour: the pastel deepened towards the ink, so it reads on its own fill */
+  --c-gray-ink: color-mix(in srgb, var(--c-gray) 55%, var(--text));
+  --c-brown-ink: color-mix(in srgb, var(--c-brown) 55%, var(--text));
+  --c-orange-ink: color-mix(in srgb, var(--c-orange) 55%, var(--text));
+  --c-yellow-ink: color-mix(in srgb, var(--c-yellow) 55%, var(--text));
+  --c-green-ink: color-mix(in srgb, var(--c-green) 55%, var(--text));
+  --c-blue-ink: color-mix(in srgb, var(--c-blue) 55%, var(--text));
+  --c-purple-ink: color-mix(in srgb, var(--c-purple) 55%, var(--text));
+  --c-pink-ink: color-mix(in srgb, var(--c-pink) 55%, var(--text));
+  --c-red-ink: color-mix(in srgb, var(--c-red) 55%, var(--text));
 }
 
 :root[data-theme='dark'] {
-  /* ---- wallpaper (dark): charcoal, warm, never pure black ---- */
-  --wall-base: #171614;
-  --wall-1: #1c1b19;
-  --wall-2: #181715;
-  --wall-3: #121110;
-  --wall-4: #161513;
-  --wall-intensity: 0.9;
+  /* ---- ground (dark): black, as iOS at night ---- */
+  --wall-base: #000000;
+  --wall-1: #000000;
+  --wall-2: #000000;
+  --wall-3: #000000;
+  --wall-4: #000000;
+  --wall-intensity: 0;
 
   --chart-series-strength: 100%;
 
-  --bg: #1d1c1a;
-  --bg-sidebar: rgba(23, 22, 20, 0.5);
-  --bg-elevated: #2b2927;
-  --bg-solid: #1d1c1a;
-  --glass-bg: rgba(29, 28, 26, 0.6);
-  --glass-thick-bg: #2b2927;
-  --glass-border: rgba(232, 222, 200, 0);
+  --sheet: #1c1c1e;
+  --bg: #1c1c1e;
+  --bg-sidebar: #121214;
+  --bg-elevated: #2c2c2e;
+  --bg-solid: #1c1c1e;
+  --glass-bg: #1c1c1e;
+  --glass-thick-bg: rgba(44, 44, 46, 0.94);
+  --glass-border: rgba(84, 84, 88, 0);
   --glass-highlight: rgba(255, 255, 255, 0);
-  --bg-hover: rgba(232, 222, 200, 0.06);
-  --bg-active: rgba(232, 222, 200, 0.11);
-  --bg-menu-active: rgba(232, 222, 200, 0.11);
-  --text-menu-active: #e8e3d9;
-  --bg-menu-danger: rgba(220, 122, 104, 0.16);
-  --text-menu-danger: #dc7a68;
-  --fill-1: rgba(232, 222, 200, 0.18);
-  --fill-2: rgba(232, 222, 200, 0.14);
-  --fill-3: rgba(232, 222, 200, 0.1);
-  --fill-4: rgba(232, 222, 200, 0.05);
-  --bg-code: rgba(232, 222, 200, 0.09);
-  --bg-sunk: #141311;
-  --grid-dot: rgba(232, 222, 200, 0.12);
-  --bg-selection: rgba(163, 177, 217, 0.28);
-  --scrim: rgba(0, 0, 0, 0.42);
+  --bg-hover: rgba(118, 118, 128, 0.16);
+  --bg-active: rgba(118, 118, 128, 0.26);
+  --bg-menu-active: color-mix(in srgb, var(--accent) 22%, var(--bg-elevated));
+  --text-menu-active: #f2f2f7;
+  --bg-menu-danger: rgba(238, 148, 150, 0.18);
+  --text-menu-danger: #ee9496;
+  --fill-1: rgba(118, 118, 128, 0.36);
+  --fill-2: rgba(118, 118, 128, 0.24);
+  --fill-3: rgba(118, 118, 128, 0.18);
+  --fill-4: rgba(118, 118, 128, 0.1);
+  --bg-code: rgba(118, 118, 128, 0.2);
+  --bg-sunk: #000000;
+  --grid-dot: rgba(235, 235, 245, 0.1);
+  --bg-selection: rgba(168, 187, 136, 0.3);
+  --scrim: rgba(0, 0, 0, 0.5);
 
-  --text: #e8e3d9;
-  --text-secondary: #c3beb3;
-  --text-tertiary: #aeaaa0;
-  --text-disabled: #6f6b63;
-  --text-code: #d99a82;
+  --text: #f2f2f7;
+  --text-secondary: #aeaeb2;
+  --text-tertiary: #98989f;
+  --text-disabled: #5c5c61;
+  --text-code: #e0a98a;
 
-  --border: rgba(232, 222, 200, 0.09);
-  --border-strong: rgba(232, 222, 200, 0.2);
-  --border-control: #8d887e;
-  --frame: #e8e3d9;
+  --border: rgba(84, 84, 88, 0.5);
+  --border-strong: rgba(84, 84, 88, 0.8);
+  --border-control: #8e8e93;
+  --frame: rgba(84, 84, 88, 0.6);
 
-  --accent: #a3b1d9;
-  --accent-text: #16181f;
-  --accent-soft: rgba(163, 177, 217, 0.15);
-  --danger: #df9686;
-  --success: #92b586;
+  --accent: #a8bb88;
+  --accent-text: #1c1c1e;
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--sheet));
+  --late: #ee9496;
+  --danger: #ee9496;
+  --success: #a8bb88;
   --moon: rgba(232, 214, 160, 0.3);
   --moon-lit: #d1b660;
   --copper: rgba(214, 120, 74, 0.34);
-  --focus-ring: rgba(163, 177, 217, 0.7);
+  --focus-ring: rgba(168, 187, 136, 0.7);
 
   --shadow-panel: 0 0 0 0 rgba(0, 0, 0, 0);
-  --shadow-card: 0 0 0 1px rgba(232, 222, 200, 0.2);
-  --shadow-popover: 0 0 0 1px #e8e3d9, 3px 3px 0 0 #000000;
-  --shadow-control: 0 0 0 1px rgba(232, 222, 200, 0.28);
+  --shadow-card: 0 0 0 0.5px rgba(84, 84, 88, 0.6), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-popover: 0 0 0 0.5px rgba(84, 84, 88, 0.7), 0 10px 30px rgba(0, 0, 0, 0.5);
+  --shadow-control: 0 0 0 1px rgba(84, 84, 88, 0.7);
 
-  --c-gray: #b0aba0;
-  --c-gray-bg: rgba(170, 164, 150, 0.16);
-  --c-brown: #c9a37e;
-  --c-brown-bg: rgba(160, 130, 104, 0.24);
-  --c-orange: #d9b082;
-  --c-orange-bg: rgba(214, 142, 60, 0.12);
-  --c-yellow: #d1b660;
-  --c-yellow-bg: rgba(204, 174, 76, 0.18);
-  --c-green: #9bbb8a;
-  --c-green-bg: rgba(120, 160, 100, 0.2);
-  --c-blue: #a4b7d0;
-  --c-blue-bg: rgba(96, 138, 190, 0.13);
-  --c-purple: #b3a0cc;
-  --c-purple-bg: rgba(146, 116, 184, 0.22);
-  --c-pink: #cf9aae;
-  --c-pink-bg: rgba(200, 112, 148, 0.2);
-  --c-red: #e4a09a;
-  --c-red-bg: rgba(210, 90, 90, 0.12);
+  --c-gray: #98989f;
+  --c-gray-bg: rgba(152, 152, 159, 0.2);
+  --c-brown: #c9a789;
+  --c-brown-bg: rgba(201, 167, 137, 0.22);
+  --c-orange: #f0b68a;
+  --c-orange-bg: rgba(240, 182, 138, 0.22);
+  --c-yellow: #e6cc7e;
+  --c-yellow-bg: rgba(230, 204, 126, 0.22);
+  --c-green: #94d1b0;
+  --c-green-bg: rgba(148, 209, 176, 0.22);
+  --c-blue: #97bfee;
+  --c-blue-bg: rgba(151, 191, 238, 0.22);
+  --c-purple: #aba9ea;
+  --c-purple-bg: rgba(171, 169, 234, 0.24);
+  --c-pink: #eeaabf;
+  --c-pink-bg: rgba(238, 170, 191, 0.22);
+  --c-red: #ee9496;
+  --c-red-bg: rgba(238, 148, 150, 0.2);
 }

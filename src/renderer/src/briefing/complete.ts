@@ -1,5 +1,6 @@
 // Ticking tasks from a list (Today, the calendar's day). Pure of the screens: a hook over the
 // settle timers, the briefing calls and the toast.
+import { playSound } from '@/sound/player'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { localDay, type BriefingTask } from '@shared/briefing'
 import { useHome } from '@/home/store'
@@ -79,6 +80,7 @@ export function useCompleteTask(options: { calm?: boolean } = {}): Completing {
         setPhase(key, null)
         pending.current.delete(key)
       }
+      playSound('done')
       if (calm) {
         setPhase(key, 'done')
         settler.current?.start(key)

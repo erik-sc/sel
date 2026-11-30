@@ -1,3 +1,4 @@
+import { playSound } from '@/sound/player'
 import type { Block } from '@shared/types'
 import { plainText, toRichText } from '@shared/richtext'
 import { isSystemBlock } from '@shared/system'
@@ -26,6 +27,7 @@ export function logError(action: string) {
 
 /** Creates an empty page (at the workspace root when parentId is null) and opens it. */
 export async function createPage(parentId: string | null, opts: { open?: boolean; newTab?: boolean } = {}): Promise<string> {
+  playSound('add')
   const id = newId()
   const done = applyOps([{ op: 'create', input: { id, type: 'page', parentId, props: {} } }])
   if (parentId) setExpanded(parentId, true)
@@ -58,6 +60,7 @@ export async function toggleFullWidth(id: string): Promise<void> {
 }
 
 export async function trashPage(id: string): Promise<void> {
+  playSound('delete')
   await applyOps([{ op: 'delete', id }])
   // The backend decides what happens to the parent's content; pick that up.
   const parentId = getBlock(id)?.parentId

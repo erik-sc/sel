@@ -386,17 +386,17 @@
 
 .ap-preview-tag.is-blue {
   background: var(--c-blue-bg);
-  color: var(--c-blue);
+  color: var(--c-blue-ink);
 }
 
 .ap-preview-tag.is-green {
   background: var(--c-green-bg);
-  color: var(--c-green);
+  color: var(--c-green-ink);
 }
 
 .ap-preview-tag.is-orange {
   background: var(--c-orange-bg);
-  color: var(--c-orange);
+  color: var(--c-orange-ink);
 }
 
 .ap-preview-card {

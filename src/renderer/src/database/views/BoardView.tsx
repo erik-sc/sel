@@ -1,3 +1,4 @@
+import { playSound } from '@/sound/player'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { DragEvent, FocusEvent, JSX, KeyboardEvent } from 'react'
 import type { Block, Op, PropertySchema } from '@shared/types'
@@ -8,7 +9,7 @@ import * as L from '../logic'
 import * as actions from '../actions'
 import { RowProps } from '../cells'
 import { OptionEditPane } from '../SelectEditor'
-import { Floating, OptionTag, RowIcon, RowTitleInput, beginDrag, draggedOf, endDrag, rowTitle, type ViewProps } from '../common'
+import { Floating, OptionTag, RowTitleInput, beginDrag, draggedOf, endDrag, rowTitle, type ViewProps } from '../common'
 import { useGap, useItemWindow, WINDOW_MIN_ITEMS } from './windowing'
 
 interface DropTarget {
@@ -154,6 +155,7 @@ export function BoardView(p: ViewProps): JSX.Element {
     if (!dragged) return
     event.preventDefault()
     endDrag()
+    playSound('drop')
     moveCard(dragged.id, group, target && target.group === group.key ? target.before : null)
   }
 
@@ -480,7 +482,6 @@ const BoardCard = memo(function BoardCard({
       onContextMenu={(event) => onRowMenu(event, row.id)}
     >
       <div className="db-card-title">
-        <RowIcon row={row} />
         {editing ? (
           <RowTitleInput row={row} onDone={onDoneEditing} />
         ) : (

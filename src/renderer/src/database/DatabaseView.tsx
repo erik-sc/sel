@@ -1,15 +1,15 @@
+import { playSound } from '@/sound/player'
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { JSX, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent } from 'react'
 import type { Block, DatabaseView as DatabaseViewModel, ViewType } from '@shared/types'
 import { useBlocks } from '@/store/blocks'
-import { IconGlyph } from '@/ui/IconGlyph'
-import { IconPicker } from '@/ui/IconPicker'
+import { NoteIcon } from '@/ui/NoteIcon'
 import { Menu, type MenuItem } from '@/ui/Menu'
 import { Tooltip } from '@/ui/Tooltip'
 import { notifyError, toast } from '@/ui/toast'
 import type { PopoverAnchor } from '@/ui/Popover'
 import { isMenuKeyEcho, keyboardAnchor } from '@/a11y/keys'
-import { ArrowUpRight, Close, Copy, Filter, MoreHorizontal, Plus, Search, Sort, Table, Trash, Undo } from '@/ui/icons'
+import { ArrowUpRight, Close, Copy, Filter, MoreHorizontal, Plus, Search, Sort, Trash, Undo } from '@/ui/icons'
 import * as L from './logic'
 import * as actions from './actions'
 import { Floating, ViewIcon, wantsNewTab, type OpenModifiers, type ViewProps } from './common'
@@ -37,7 +37,6 @@ import './database.css'
 
 const EMPTY: string[] = []
 const ICON_SIZE_PAGE = 28
-const ICON_SIZE_INLINE = 16
 /** Remembers the active view of each database for the lifetime of the window. */
 const activeViews = new Map<string, string>()
 const settingKey = (databaseId: string): string => `database.activeView.${databaseId}`
@@ -181,14 +180,12 @@ export function DatabaseView(props: {
   const [search, setSearch] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
   const [panel, setPanel] = useState<Panel | null>(null)
-  const [emojiOpen, setEmojiOpen] = useState(false)
   const [addViewOpen, setAddViewOpen] = useState(false)
   const [viewMenu, setViewMenu] = useState<{ viewId: string; anchor: HTMLElement; renaming: boolean } | null>(null)
   const [rowMenu, setRowMenu] = useState<{ rowId: string; anchor: PopoverAnchor } | null>(null)
   const [editingRowId, setEditingRowId] = useState<string | null>(null)
   const [linkPanel, setLinkPanel] = useState<LinkPanel | null>(null)
   const menuRef = useRef<HTMLButtonElement>(null)
-  const iconRef = useRef<HTMLButtonElement>(null)
   const filterRef = useRef<HTMLButtonElement>(null)
   const sortRef = useRef<HTMLButtonElement>(null)
   const propsRef = useRef<HTMLButtonElement>(null)
@@ -230,6 +227,7 @@ export function DatabaseView(props: {
   viewRef.current = view
   const onNewRow = useCallback(
     (input?: { values?: L.Values; afterId?: string | null }) => {
+      playSound('add')
       const id = actions.createRow(databaseId, { ...input, view: viewRef.current })
       setEditingRowId(id)
       return id
@@ -259,9 +257,8 @@ export function DatabaseView(props: {
     )
   }
 
-  // A linked view shows its source's title and icon unless it was given its own.
+  // A linked view shows its source's title unless it was given its own, and its source's identicon.
   const title = L.displayTitle(resolved)
-  const icon = L.displayIcon(resolved)
   const sourceTitle = L.titleOf(source) || 'Untitled'
   const hasOwnTitle = linked && L.titleOf(db) !== ''
   const commitTitle = (text: string): void => actions.setTitle(databaseId, text)
@@ -442,9 +439,12 @@ export function DatabaseView(props: {
   const content = (
     <div className={inline ? 'db-root is-inline' : 'db-root'} data-view-type={view.type}>
       <div className="db-header">
-        <button type="button" ref={iconRef} className="db-icon" aria-label="Change icon" onClick={() => setEmojiOpen((open) => !open)}>
-          {icon ? <IconGlyph icon={icon} /> : <Table size={inline ? ICON_SIZE_INLINE : ICON_SIZE_PAGE} />}
-        </button>
+        {/* A database opened as a page wears its identicon; one inside a note shows only its name. */}
+        {!inline && (
+          <span className="db-icon">
+            <NoteIcon id={rowsOwnerId} size={ICON_SIZE_PAGE} />
+          </span>
+        )}
         {linked && (
           <Tooltip label={`Linked view of ${sourceTitle}`}>
             <button
@@ -628,16 +628,6 @@ export function DatabaseView(props: {
       <div className="db-body">
         <Suspense fallback={<PartFallback kind="view" />}>{body}</Suspense>
       </div>
-
-      <Floating open={emojiOpen} anchor={iconRef.current} label="Database icon" onClose={() => setEmojiOpen(false)}>
-        <IconPicker
-          current={icon}
-          onPick={(shape) => {
-            actions.updateDatabase(databaseId, { icon: shape })
-            setEmojiOpen(false)
-          }}
-        />
-      </Floating>
 
       <Floating open={linkPanel === 'menu'} anchor={menuRef.current} placement="bottom-end" role="none" onClose={() => setLinkPanel(null)}>
         {/* The items that open another popover replace this one themselves: no close on select. */}

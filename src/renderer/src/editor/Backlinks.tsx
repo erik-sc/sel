@@ -2,8 +2,7 @@
 import { useEffect, useState } from 'react'
 import type { JSX } from 'react'
 import type { ChangeEvent, SearchResult } from '@shared/types'
-import { Page } from '@/ui/icons'
-import { IconGlyph } from '@/ui/IconGlyph'
+import { NoteIcon } from '@/ui/NoteIcon'
 import { useArchiveCopy } from '@/archive/locale'
 import { useEditor } from './context'
 
@@ -70,7 +69,9 @@ export function Backlinks({ pageId }: { pageId: string }): JSX.Element | null {
           }}
         >
           <span className="pe-backlink-head">
-            <span className="pe-backlink-icon">{page.icon ? <IconGlyph icon={page.icon} /> : <Page size={14} />}</span>
+            <span className="pe-backlink-icon">
+              <NoteIcon id={page.pageId} size={16} />
+            </span>
             <span className="pe-backlink-title">{page.title || 'Untitled'}</span>
             {page.archived && <span className="quickfind-badge">{archive.badge}</span>}
             {page.path.length > 0 && <span className="pe-backlink-path">{page.path.join(' / ')}</span>}

@@ -1,41 +1,78 @@
 import { memo, useCallback, useMemo, useRef } from 'react'
 import type { JSX } from 'react'
 import type { Block, PropertySchema } from '@shared/types'
-import { Page, Plus } from '@/ui/icons'
+import { Close, Plus } from '@/ui/icons'
 import * as L from '../logic'
-import { RowProps } from '../cells'
-import { RowTitleInput, rowTitle, type ViewProps } from '../common'
-import { IconGlyph } from '@/ui/IconGlyph'
+import * as actions from '../actions'
+import { CellDisplay, hasDisplayValue } from '../cells'
+import { colorName, RowTitleInput, rowTitle, type ViewProps } from '../common'
+import { useRelated } from '../related'
+import { dayTone, shortDay } from './meta'
 import { useItemWindow, WINDOW_MIN_ITEMS } from './windowing'
 
-/** A list row's height before it is measured (rows are one line: the table row token). */
-const ROW_ESTIMATE = 36
+/** A list row's height before it is measured (a title and a line of metadata). */
+const ROW_ESTIMATE = 52
+
+/** One value of the grey line under the title: a select as a colour dot and its name, a date in words. */
+function MetaValue({ row, prop, done, today }: { row: Block; prop: PropertySchema; done: boolean; today: string }): JSX.Element | null {
+  const value = L.getCellValue(row, prop)
+  if (prop.type === 'select' || prop.type === 'multi_select') {
+    const ids = prop.type === 'select' ? [value] : Array.isArray(value) ? value : []
+    const options = ids.map((id) => L.findOption(prop, id)).filter((option) => option !== undefined)
+    if (!options.length) return null
+    return (
+      <>
+        {options.map((option) => (
+          <span key={option.id} className="db-meta-option">
+            <i className="db-meta-dot" style={{ background: `var(--c-${colorName(option.color)})` }} aria-hidden="true" />
+            {option.name}
+          </span>
+        ))}
+      </>
+    )
+  }
+  if (prop.type === 'date' && L.isDateValue(value)) {
+    const tone = dayTone(value.start, today, done)
+    return <span className={tone ? `db-meta-date is-${tone}` : 'db-meta-date'}>{shortDay(value.start, today)}</span>
+  }
+  return <CellDisplay row={row} prop={prop} />
+}
 
 // Memoised: editing one row re-renders that row, not the whole list (a long list
 // used to spend a fifth of a second on every edit).
 const ListRow = memo(function ListRow({
+  databaseId,
   row,
   props,
+  check,
   editing,
   measureRef,
   onDoneEditing,
   onOpen,
   onRowMenu
 }: {
+  databaseId: string
   row: Block
   props: PropertySchema[]
+  /** The box to tick, when the database has one. */
+  check: PropertySchema | undefined
   editing: boolean
   measureRef: (el: HTMLElement | null) => (() => void) | undefined
   onDoneEditing: () => void
   onOpen: ViewProps['onOpen']
   onRowMenu: ViewProps['onRowMenu']
 }): JSX.Element {
+  // Reading the context re-renders the row when related rows change (it is memoised on its row).
+  const { cells } = useRelated()
   const title = rowTitle(row)
-  const icon = L.iconOf(row)
+  const done = !!check && L.getCellValue(row, check) === true
+  const today = L.todayISO()
+  const filled = props.filter((p) => hasDisplayValue(row, p, cells))
+  const empty = props.filter((p) => !hasDisplayValue(row, p, cells))
   return (
     <div
       ref={measureRef}
-      className="db-list-row"
+      className={done ? 'db-list-row is-done' : 'db-list-row'}
       onClick={(event) => {
         if (!editing) onOpen(row.id, event)
       }}
@@ -44,20 +81,65 @@ const ListRow = memo(function ListRow({
       }}
       onContextMenu={(event) => onRowMenu(event, row.id)}
     >
-      <span className="db-list-icon">{icon ? <IconGlyph icon={icon} /> : <Page size={16} />}</span>
-      {editing ? (
-        <RowTitleInput row={row} onDone={onDoneEditing} />
-      ) : (
-        <span className={title ? 'db-list-title' : 'db-list-title is-muted'}>{title || 'Untitled'}</span>
+      {check && (
+        <button
+          type="button"
+          className={done ? 'db-list-check is-checked' : 'db-list-check'}
+          role="checkbox"
+          aria-checked={done}
+          aria-label={done ? `Reabrir ${title || 'Sem título'}` : `Concluir ${title || 'Sem título'}`}
+          onClick={(event) => {
+            event.stopPropagation()
+            actions.toggleCheckbox(row.id, check)
+          }}
+        />
       )}
-      <RowProps row={row} props={props} className="db-list-props" />
+      <span className="db-list-body">
+        {editing ? (
+          <RowTitleInput row={row} onDone={onDoneEditing} />
+        ) : (
+          <span className={title ? 'db-list-title' : 'db-list-title is-muted'}>{title || 'Sem título'}</span>
+        )}
+        {(filled.length > 0 || empty.length > 0) && (
+          <span className="db-list-meta">
+            {filled.map((p) => (
+              <span key={p.id} className="db-meta-item" title={p.name}>
+                <MetaValue row={row} prop={p} done={done} today={today} />
+              </span>
+            ))}
+            {/* An empty field is only named on hover or focus (always on touch). */}
+            {empty.map((p) => (
+              <span key={p.id} className="db-meta-item is-ghost">
+                {p.name}
+              </span>
+            ))}
+          </span>
+        )}
+      </span>
+      <span className="db-list-actions">
+        <button
+          type="button"
+          className="db-list-action"
+          aria-label={`Apagar ${title || 'Sem título'}`}
+          title="Apagar"
+          onClick={(event) => {
+            event.stopPropagation()
+            actions.trashRows(databaseId, [row.id])
+          }}
+        >
+          <Close size={12} />
+        </button>
+      </span>
     </div>
   )
 })
 
 export function ListView(p: ViewProps): JSX.Element {
   const { schema, view, rows, editingRowId, setEditingRowId } = p
-  const props = useMemo(() => L.visibleProps(view, schema), [view, schema])
+  const visible = useMemo(() => L.visibleProps(view, schema), [view, schema])
+  // The first visible checkbox is the row's circle; the other fields make its grey line.
+  const check = useMemo(() => visible.find((prop) => prop.type === 'checkbox'), [visible])
+  const props = useMemo(() => visible.filter((prop) => prop.type !== 'title' && prop !== check), [visible, check])
   const onDoneEditing = useCallback(() => setEditingRowId(null), [setEditingRowId])
   // Long lists draw only the rows near the viewport, and always the one being edited.
   const listRef = useRef<HTMLDivElement>(null)
@@ -81,8 +163,10 @@ export function ListView(p: ViewProps): JSX.Element {
             .map((row) => (
               <ListRow
                 key={row.id}
+                databaseId={p.databaseId}
                 row={row}
                 props={props}
+                check={check}
                 editing={editingRowId === row.id}
                 measureRef={measure(row.id)}
                 onDoneEditing={onDoneEditing}
@@ -92,9 +176,9 @@ export function ListView(p: ViewProps): JSX.Element {
             ))
         )
       )}
-      {rows.length === 0 && <div className="db-empty-row">No rows{view.filters.length ? ' match the filters' : ''}</div>}
+      {rows.length === 0 && <div className="db-empty-row">Nada por aqui{view.filters.length ? ' com estes filtros' : ''}</div>}
       <button type="button" className="db-new-row" onClick={() => p.onNewRow()}>
-        <Plus size={14} /> New
+        <Plus size={14} /> Nova linha
       </button>
     </div>
   )

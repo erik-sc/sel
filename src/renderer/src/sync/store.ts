@@ -1,5 +1,6 @@
 // The state of sync as this window knows it. Small and always loaded: the indicator in the
 // sidebar reads it. The settings section (./SyncSettings.tsx) is loaded on demand.
+import { playSound } from '../sound/player'
 import { create } from 'zustand'
 // Relative imports: this module is unit-tested outside the bundler.
 import { emptySyncStatus, type SyncActivity, type SyncStatus } from '../../../shared/sync'
@@ -28,6 +29,8 @@ export function openSyncSettings(): void {
 
 function announce(status: SyncStatus, entry: SyncActivity | undefined): void {
   if (entry && entry.at > seenActivity) {
+    // A sync that went well and moved something; an idle sync every few minutes stays quiet.
+    if (!entry.error && entry.sent + entry.received > 0) playSound('sync')
     if (entry.conflicts.length) {
       toast(conflictMessage(entry), { duration: 12_000 })
     }

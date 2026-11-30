@@ -231,7 +231,7 @@
 
 /* Still open after its day: the ring says so, quietly. */
 .cal-item.is-overdue .cal-ring {
-  border-color: var(--c-red);
+  border-color: var(--c-red-ink);
 }
 
 .cal-more {
@@ -521,7 +521,7 @@
 }
 
 .cal-block.is-task.is-overdue .cal-ring {
-  border-color: var(--c-red);
+  border-color: var(--c-red-ink);
 }
 
 /* Where a dragged task lands in the week: a line at the quarter of an hour, with its time. */

@@ -7,6 +7,7 @@
 // The row is the list's item: one Tab stop per list (`useTaskRows`), arrows move along, and the
 // keys of `rowKeyAction` (model.ts) act on the focused row. The small buttons inside it are for
 // the pointer (tabIndex -1): the keyboard has keys and the menu for all of them.
+import { playSound } from '@/sound/player'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type {
   CSSProperties,
@@ -169,6 +170,7 @@ export function TaskRow(props: TaskRowProps): JSX.Element {
   const toggle = (): void => {
     // A calm row stays a moment: the focus moves on when it folds away (useTaskRows).
     if (!task.done && !calm) leave()
+    if (!task.done) playSound('done')
     onToggle(task)
   }
   const canSkip = !!task.recurrence && !task.done

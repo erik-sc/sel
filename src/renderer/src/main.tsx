@@ -20,6 +20,8 @@ import { openTodayOnLaunch } from './briefing/route'
 import { idleFeatures, initFeatures } from './features'
 import { routeTitle } from './screens'
 import { isQuickAddWindow } from './tasks/gate'
+import { initSound } from './sound/player'
+import { useSync } from './sync/store'
 
 bootMark('start')
 
@@ -47,6 +49,12 @@ else bootWorkspace()
 function bootWorkspace(): void {
   listenForNotices()
   void initTree()
+  // "Sons" syncs: a sync may have brought another device's choice.
+  initSound((reload) =>
+    useSync.subscribe((state, previous) => {
+      if (state.status.lastSyncAt !== previous.status.lastSyncAt) reload()
+    })
+  )
   // Each feature's start-up (features.ts): what it asks the main process for, what it listens to.
   initFeatures()
   void initTabs(initialPageId()).then(() => {

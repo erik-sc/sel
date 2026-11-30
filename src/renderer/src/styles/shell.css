@@ -831,7 +831,7 @@ body.is-resizing .sidebar {
 
 .topbar-actions .is-favorite,
 .topbar-actions .is-favorite:hover:not(:disabled) {
-  color: var(--c-yellow);
+  color: var(--c-yellow-ink);
 }
 
 .breadcrumb {

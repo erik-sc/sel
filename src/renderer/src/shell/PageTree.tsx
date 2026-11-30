@@ -1,3 +1,4 @@
+import { playSound } from '@/sound/player'
 import { memo, useEffect, useRef, useState } from 'react'
 import type { DragEvent, FocusEvent, KeyboardEvent, MouseEvent } from 'react'
 import { getBlock, useBlock } from '@/store/blocks'
@@ -7,23 +8,24 @@ import { create } from 'zustand'
 import { preloadDatabase } from '@/database/lazy'
 import { openPage, tabPage, useTabs } from '@/store/tabs'
 import { ROOT, loadTreeChildren, useTree } from '@/store/tree'
-import { setExpanded, setRenaming, useUi } from '@/store/ui'
+import { setExpanded, setNarrowView, setRenaming, useUi } from '@/store/ui'
 import { IconButton } from '@/ui/Button'
 import { Menu } from '@/ui/Menu'
 import { Popover, type PopoverAnchor } from '@/ui/Popover'
-import { ChevronDown, ChevronRight, MoreHorizontal, Plus } from '@/ui/icons'
+import { ChevronRight, MoreHorizontal, Plus } from '@/ui/icons'
 import { createPage, dropPage, isAncestorOrSelf, movePageToRoot, pageTitle, renamePage, reportError, type DropPosition } from './actions'
 import { usePageTitle } from './linked'
 import { PageIcon } from './PageIcon'
 import { sidebarPageMenu } from './pageMenu'
 import { PrivateLock } from '@/ai/PrivateLock'
+import { useSidebarCopy } from './sidebarLayout'
 
 const DRAG_TYPE = 'application/x-sel-page'
 /** Left padding of a root row, and how much each level adds, in px. */
 const ROW_PADDING = 6
 const INDENT = 14
 /** Width of the icon slot, which the "No pages inside" note lines up after. */
-const LEAD_WIDTH = 24
+const LEAD_WIDTH = 46
 /** The top and bottom slices of a row that mean "drop before / after" rather than "inside". */
 const DROP_EDGE = 0.28
 
@@ -125,6 +127,16 @@ function RenameInput({ id, initial }: { id: string; initial: string }) {
   )
 }
 
+/** What a note is under its name in the narrow list: a database, or when it was last changed. */
+function RowSubtitle({ block }: { block: { type: string; updatedAt: number } }) {
+  const copy = useSidebarCopy()
+  const text =
+    block.type === 'database'
+      ? copy.database
+      : copy.edited(new Date(block.updatedAt).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', ''))
+  return <small className="tree-subtitle">{text}</small>
+}
+
 interface PageRowProps {
   id: string
   depth: number
@@ -179,6 +191,7 @@ export const PageRow = memo(function PageRow({ id, depth, flat }: PageRowProps) 
 
   const onClick = (event: MouseEvent): void => {
     openPage(id, { newTab: event.ctrlKey || event.metaKey })
+    setNarrowView('note')
   }
 
   const onDragStart = (event: DragEvent): void => {
@@ -220,7 +233,9 @@ export const PageRow = memo(function PageRow({ id, depth, flat }: PageRowProps) 
     event.stopPropagation()
     setDrop(null)
     setDragId(null)
-    if (target?.id === id) void dropPage(dragId, id, target.position).catch(reportError('move the page'))
+    if (target?.id !== id) return
+    playSound('drop')
+    void dropPage(dragId, id, target.position).catch(reportError('move the page'))
   }
 
   /** Alt+Shift+arrows: up or down among its siblings, inside the page above, or out of its parent. */
@@ -336,25 +351,35 @@ export const PageRow = memo(function PageRow({ id, depth, flat }: PageRowProps) 
         onDragOver={flat ? undefined : onDragOver}
         onDrop={flat ? undefined : onDrop}
       >
-        <span className="tree-lead">
-          <PageIcon block={block} />
+        {/* The disclosure triangle, for the pointer: the keyboard opens and closes with Right and Left. */}
+        <span className="tree-disc">
           {expandable && (
-            // For the pointer: the keyboard opens and closes with Right and Left.
             <button
               type="button"
-              className="tree-toggle"
+              className={expanded ? 'tree-toggle is-open' : 'tree-toggle'}
               tabIndex={-1}
-              aria-label={expanded ? 'Collapse' : 'Expand'}
+              aria-label={expanded ? 'Recolher' : 'Expandir'}
               onClick={(event) => {
                 event.stopPropagation()
                 setExpanded(id, !expanded)
               }}
             >
-              {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+              <ChevronRight size={12} />
             </button>
           )}
         </span>
-        {renaming ? <RenameInput id={id} initial={ownTitle === 'Untitled' ? '' : ownTitle} /> : <span className="tree-title">{title}</span>}
+        <span className="tree-lead">
+          <PageIcon block={block} />
+        </span>
+        {renaming ? (
+          <RenameInput id={id} initial={ownTitle === 'Untitled' ? '' : ownTitle} />
+        ) : (
+          <span className="tree-text">
+            <span className="tree-title">{title}</span>
+            {/* Only shown on a narrow window, where the list is a grouped list as on iOS. */}
+            <RowSubtitle block={block} />
+          </span>
+        )}
         {!renaming && <PrivateLock id={id} />}
         {!renaming && (
           <span className="tree-actions" onClick={(event) => event.stopPropagation()}>
@@ -392,7 +417,7 @@ export const PageRow = memo(function PageRow({ id, depth, flat }: PageRowProps) 
         <div role="group">
           {childIds === undefined ? null : childIds.length === 0 ? (
             <div className="tree-empty" style={{ paddingLeft: ROW_PADDING + (depth + 1) * INDENT + LEAD_WIDTH }}>
-              No pages inside
+              Nenhuma subpágina
             </div>
           ) : (
             childIds.map((childId) => <PageRow key={childId} id={childId} depth={depth + 1} />)
@@ -433,13 +458,14 @@ export function PageTree() {
         event.preventDefault()
         setDragId(null)
         setDrop(null)
+        playSound('drop')
         void movePageToRoot(id).catch(reportError('move the page'))
       }}
     >
       {(rootIds ?? []).map((id) => (
         <PageRow key={id} id={id} depth={0} />
       ))}
-      {loaded && rootIds?.length === 0 && <div className="tree-empty tree-empty-root">No pages yet</div>}
+      {loaded && rootIds?.length === 0 && <div className="tree-empty tree-empty-root">Nenhuma nota</div>}
       <div className="tree-tail" />
     </div>
   )

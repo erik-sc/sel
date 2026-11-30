@@ -26,6 +26,39 @@ function make(body: ReactNode, filled = false) {
 
 export const Plus = make(<path d="M8 3v10M3 8h10" />)
 
+/** Compose: a square and a pencil, as in Notes. */
+export const Compose = make(
+  <>
+    <path d="M7.2 2.8H4.4a1.6 1.6 0 0 0-1.6 1.6v7.2a1.6 1.6 0 0 0 1.6 1.6h7.2a1.6 1.6 0 0 0 1.6-1.6V8.8" />
+    <path d="M11.7 2.3a1.3 1.3 0 0 1 1.9 1.9L8 9.7l-2.4.6.6-2.4z" />
+  </>
+)
+
+/** The note toolbar: text, heading, task list, table, sub-page (as in the POC). */
+export const TextStyle = make(
+  <path d="M2.4 12 5.6 4l3.2 8M3.6 9.2h4M10.4 7.6c.4-.8 1-1.2 1.8-1.2 1.1 0 1.8.6 1.8 1.8V12M14 9.6c-2.2 0-3.6.5-3.6 1.4 0 .6.5 1.1 1.3 1.1 1.3 0 2.3-1 2.3-2.5" />
+)
+export const Heading = make(<path d="M4 3.2v9.6M12 3.2v9.6M4 8h8" />)
+export const TaskList = make(
+  <>
+    <circle cx="4" cy="4.8" r="1.4" />
+    <circle cx="4" cy="11.2" r="1.4" />
+    <path d="M7.6 4.8h6M7.6 11.2h6" />
+  </>
+)
+export const TableGrid = make(
+  <>
+    <rect x="2.4" y="3.2" width="11.2" height="9.6" rx="1.6" />
+    <path d="M2.4 6.8h11.2M6.4 6.8v6" />
+  </>
+)
+export const SubPage = make(
+  <>
+    <path d="M9.2 2.4H4.8a1.6 1.6 0 0 0-1.6 1.6v8a1.6 1.6 0 0 0 1.6 1.6h6.4a1.6 1.6 0 0 0 1.6-1.6V6z" />
+    <path d="M9.2 2.4V6h3.6M8 8v3.2M6.4 9.6h3.2" />
+  </>
+)
+
 /** A column (the line) with a new one added on its left, or on its right. */
 export const InsertLeft = make(<path d="M12 3v10M2 8h6M5 5v6" />)
 export const InsertRight = make(<path d="M4 3v10M8 8h6M11 5v6" />)

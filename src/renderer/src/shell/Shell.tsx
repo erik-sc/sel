@@ -1,9 +1,9 @@
-import { Fragment, Suspense } from 'react'
+import { Fragment, Suspense, useEffect, useRef } from 'react'
 import type { ComponentType, CSSProperties } from 'react'
 import type { Overlay } from '@/feature'
 import { FEATURES } from '@/features'
 import { tabPage, useActiveTab, useTabs } from '@/store/tabs'
-import { useUi } from '@/store/ui'
+import { setNarrowView, useUi } from '@/store/ui'
 import { Toaster } from '@/ui/Toaster'
 import { screenOf } from '@/screens'
 import { CommandPalette } from '@/commands/Palette'
@@ -59,8 +59,18 @@ export function Shell() {
   const tab = useActiveTab()
   const pageId = tabPage(tab)
   const screen = screenOf(pageId)
+  const narrowView = useUi((state) => state.narrowView)
 
-  const classes = ['shell', `platform-${window.api.app.platform}`]
+  // On a narrow window, opening something (a note, Today, the calendar) shows it in place of
+  // the list. The page restored at start-up does not: the list comes first, as on a phone.
+  const shown = useRef(pageId)
+  useEffect(() => {
+    if (shown.current === pageId) return
+    shown.current = pageId
+    if (pageId) setNarrowView('note')
+  }, [pageId])
+
+  const classes = ['shell', `platform-${window.api.app.platform}`, `is-narrow-${narrowView}`]
   if (sidebarCollapsed) classes.push('is-sidebar-collapsed')
 
   // A width the user dragged wins over the `--sidebar-width` appearance token; without one

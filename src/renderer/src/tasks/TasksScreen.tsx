@@ -389,7 +389,7 @@ export function TasksScreen(): JSX.Element {
                   { kind: 'label', id: option.id },
                   option.name,
                   counts.get(`label:${option.id}`),
-                  <span className="tasks-nav-at" style={{ color: `var(--c-${option.color})` }} aria-hidden="true">
+                  <span className="tasks-nav-at" style={{ color: `var(--c-${option.color}-ink)` }} aria-hidden="true">
                     @
                   </span>
                 )

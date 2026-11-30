@@ -43,16 +43,16 @@
 }
 
 .mcp-light.is-on .mcp-light-dot {
-  border-color: var(--c-green);
+  border-color: var(--c-green-ink);
   background: var(--c-green);
 }
 
 .mcp-light.is-local .mcp-light-dot {
-  border-color: var(--c-green);
+  border-color: var(--c-green-ink);
 }
 
 .mcp-light.is-problem {
-  color: var(--c-orange);
+  color: var(--c-orange-ink);
 }
 
 .mcp-light.is-problem .mcp-light-dot {

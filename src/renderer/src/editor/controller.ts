@@ -8,12 +8,13 @@
 //   typingHooks.ts  pending marks, Markdown shortcuts, slash menu
 //   paste.ts        copy, paste, duplicate, file drops
 //   clipboard.ts    clipboard formats and their validation (pure)
+import { playSound } from '@/sound/player'
 import { createStore, type StoreApi } from 'zustand/vanilla'
 import type { BlockProps, BlockType, Mark, Op, RichText } from '@shared/types'
 import { applyOps, getBlock, loadTree, newId } from '@/store/blocks'
 import { notifyWriteFailed } from '@/failures/notify'
 import { a11yCopy, announce } from '@/a11y/announce'
-import { isPlainTextType, isTextType, type SlashItem } from './blockTypes'
+import { defaultDatabaseProps, isPlainTextType, isTextType, taskListDatabaseProps, type SlashItem, type ToolbarInsert } from './blockTypes'
 import { History } from './history'
 import { invertOps } from './ops'
 import * as paste from './paste'
@@ -422,6 +423,7 @@ export class EditorController {
     let after: Sel = null
     if (prev && pb) after = prev === this.pageId || isEditable(pb) ? textSel(prev, END) : { kind: 'blocks', ids: [prev] }
     this.clearBlockSelection()
+    playSound('delete')
     this.commit(
       tops.map((id): Op => ({ op: 'delete', id })),
       { before: { kind: 'blocks', ids: tops }, after }
@@ -440,6 +442,40 @@ export class EditorController {
     return id
   }
 
+  /**
+   * The note toolbar: inserts a block after the block being edited, or at the end of the page.
+   * An empty paragraph being edited becomes the text or heading instead of gaining a sibling.
+   * A sub-page is opened as soon as it exists.
+   */
+  insertFromToolbar(kind: ToolbarInsert): string | null {
+    this.flushAll()
+    const key = this.focusedKey()
+    const focused = key && key !== this.pageId ? getBlock(key) : undefined
+    const anchor = focused && focused.parentId ? focused.id : key === this.pageId ? null : this.lastBlock()
+    const emptyText = focused?.type === 'text' && rtLength(focused.props.title) === 0 && focused.content.length === 0
+    if ((kind === 'text' || kind === 'heading') && emptyText && focused) {
+      if (kind === 'heading')
+        this.commit([{ op: 'update', id: focused.id, patch: { type: 'heading_2' } }], { after: textSel(focused.id, 0) })
+      else this.focusBlock(focused.id, 0)
+      return focused.id
+    }
+    switch (kind) {
+      case 'text':
+        return this.insertAfter(anchor, 'text')
+      case 'heading':
+        return this.insertAfter(anchor, 'heading_2')
+      case 'tasks':
+        return this.insertAfter(anchor, 'database', taskListDatabaseProps(newId))
+      case 'table':
+        return this.insertAfter(anchor, 'database', defaultDatabaseProps('table', newId))
+      case 'subpage': {
+        const id = this.insertAfter(anchor, 'page', { title: [] })
+        this.onOpenPage(id)
+        return id
+      }
+    }
+  }
+
   /** Click below the last block: focus a trailing empty text block, creating it if needed. */
   focusTail(): void {
     const lastId = this.lastBlock()
@@ -456,7 +492,9 @@ export class EditorController {
 
   toggleChecked(id: string): void {
     const b = getBlock(id)
-    if (b) this.update(id, { checked: !b.props.checked }, { silent: true })
+    if (!b) return
+    if (!b.props.checked) playSound('done')
+    this.update(id, { checked: !b.props.checked }, { silent: true })
   }
 
   toggleCollapsed(id: string): void {

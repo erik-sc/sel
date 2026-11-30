@@ -13,6 +13,9 @@ import { openTasks, preloadTasks } from '@/tasks/gate'
 import { initRefining, useRefining } from '@/tasks/refining'
 import { MOD_KEY } from '@/ui/platform'
 import { useTree } from '@/store/tree'
+import { tabPage, useTabs } from '@/store/tabs'
+import { CalendarIcon, TodayIcon } from '@/ui/NoteIcon'
+import { CALENDAR_ROUTE, TODAY_ROUTE } from '@/routes'
 import { SyncIndicator } from '@/sync/SyncIndicator'
 import { SyncDone } from '@/sync/icons'
 import { ArchiveButton } from '@/archive/ArchiveButton'
@@ -36,10 +39,31 @@ export interface SidebarItemDef {
 const newRootPage = (): void => void createPage(null).catch(reportError('create the page'))
 
 /** A row of the sidebar that does one thing. */
-function Action({ id, icon, onClick, preload }: { id: SidebarItemId; icon: ReactNode; onClick: () => void; preload?: () => void }) {
+function Action({
+  id,
+  icon,
+  onClick,
+  preload,
+  route
+}: {
+  id: SidebarItemId
+  icon: ReactNode
+  onClick: () => void
+  preload?: () => void
+  /** The screen it opens: the row is the selected one while that screen is shown. */
+  route?: string
+}) {
   const copy = useSidebarCopy()
+  const active = useTabs((state) => !!route && tabPage(state.tabs.find((t) => t.id === state.activeId)) === route)
   return (
-    <button type="button" className="sidebar-action" onPointerEnter={preload} onFocus={preload} onClick={onClick}>
+    <button
+      type="button"
+      className={active ? 'sidebar-action is-active is-place' : route ? 'sidebar-action is-place' : 'sidebar-action'}
+      aria-current={active ? 'page' : undefined}
+      onPointerEnter={preload}
+      onFocus={preload}
+      onClick={onClick}
+    >
       {icon}
       <span>{copy.items[id]}</span>
     </button>
@@ -144,8 +168,16 @@ function SettingsItem() {
 export const SIDEBAR_ITEM_DEFS: Record<SidebarItemId, SidebarItemDef> = {
   search: { id: 'search', icon: <Search />, Render: SearchItem },
   home: { id: 'home', icon: <Home />, Render: HomeButton },
-  today: { id: 'today', icon: <Clock />, Render: () => <Action id="today" icon={<Clock />} onClick={openToday} /> },
-  calendar: { id: 'calendar', icon: <Calendar />, Render: () => <Action id="calendar" icon={<Calendar />} onClick={openCalendar} /> },
+  today: {
+    id: 'today',
+    icon: <Clock />,
+    Render: () => <Action id="today" icon={<TodayIcon />} route={TODAY_ROUTE} onClick={openToday} />
+  },
+  calendar: {
+    id: 'calendar',
+    icon: <Calendar />,
+    Render: () => <Action id="calendar" icon={<CalendarIcon />} route={CALENDAR_ROUTE} onClick={openCalendar} />
+  },
   tasks: { id: 'tasks', icon: <Check />, Render: TasksItem },
   'new-page': { id: 'new-page', icon: <Plus />, Render: NewPageButton },
   favorites: { id: 'favorites', icon: <Star />, Render: FavoritesItem },

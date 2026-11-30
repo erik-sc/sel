@@ -290,19 +290,19 @@ export const CODE_LANGUAGES = [
 /** Default schema for a database created from the slash menu. */
 export function defaultDatabaseProps(view: ViewType, newId: () => string): BlockProps {
   const statusId = newId()
-  const label = view === 'board' ? 'Board' : view === 'list' ? 'List' : 'Table'
+  const label = view === 'board' ? 'Quadro' : view === 'list' ? 'Lista' : 'Tabela'
   return {
     title: [],
     schema: {
-      title: { id: 'title', name: 'Name', type: 'title' },
+      title: { id: 'title', name: 'Nome', type: 'title' },
       [statusId]: {
         id: statusId,
         name: 'Status',
         type: 'select',
         options: [
-          { id: newId(), name: 'Not started', color: 'gray' },
-          { id: newId(), name: 'In progress', color: 'blue' },
-          { id: newId(), name: 'Done', color: 'green' }
+          { id: newId(), name: 'A fazer', color: 'gray' },
+          { id: newId(), name: 'Fazendo', color: 'blue' },
+          { id: newId(), name: 'Feito', color: 'green' }
         ]
       }
     },
@@ -319,6 +319,36 @@ export function defaultDatabaseProps(view: ViewType, newId: () => string): Block
     ]
   }
 }
+
+/**
+ * A task list (the note toolbar's "Lista de tarefas"): a database in the list view whose rows have
+ * a box to tick and a date, so that they show in Today.
+ */
+export function taskListDatabaseProps(newId: () => string): BlockProps {
+  const doneId = newId()
+  const dateId = newId()
+  return {
+    title: [['Tarefas']],
+    schema: {
+      title: { id: 'title', name: 'Nome', type: 'title' },
+      [doneId]: { id: doneId, name: 'Feito', type: 'checkbox' },
+      [dateId]: { id: dateId, name: 'Data', type: 'date' }
+    },
+    views: [
+      {
+        id: newId(),
+        name: 'Lista',
+        type: 'list',
+        visibleProperties: ['title', doneId, dateId],
+        filters: [],
+        sorts: []
+      }
+    ]
+  }
+}
+
+/** What the note toolbar inserts (editor/NoteToolbar.tsx). */
+export type ToolbarInsert = 'text' | 'heading' | 'tasks' | 'table' | 'subpage'
 
 /** Cover presets, built only from design tokens. */
 export const COVER_PRESETS: string[] = [

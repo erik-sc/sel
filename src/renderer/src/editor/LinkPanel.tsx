@@ -5,7 +5,7 @@ import type { SearchResult } from '@shared/types'
 import { pageLink, parsePageLink } from '@shared/pageLink'
 import { plainText } from '@shared/richtext'
 import { Page } from '@/ui/icons'
-import { IconGlyph } from '@/ui/IconGlyph'
+import { NoteIcon } from '@/ui/NoteIcon'
 import { useArchiveCopy } from '@/archive/locale'
 import { PAGE_SUGGESTIONS, pageSuggestions, readLinkInput } from './pageLinks'
 
@@ -148,7 +148,9 @@ export function LinkPanel({ value, invalid, hasLink, pageId, onChange, onApply, 
             }}
             onClick={() => onApply(pageLink(page.pageId))}
           >
-            <span className="pe-tb-page-icon">{page.icon ? <IconGlyph icon={page.icon} /> : <Page size={14} />}</span>
+            <span className="pe-tb-page-icon">
+              <NoteIcon id={page.pageId} size={16} />
+            </span>
             <span className="pe-tb-page-title">{page.title || 'Untitled'}</span>
             {page.archived && <span className="quickfind-badge">{archive.badge}</span>}
             {page.path.length > 0 && <span className="pe-tb-page-path">{page.path.join(' / ')}</span>}

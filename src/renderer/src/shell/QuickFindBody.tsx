@@ -4,11 +4,11 @@ import type { KeyboardEvent } from 'react'
 import type { SearchResult } from '@shared/types'
 import { openPage } from '@/store/tabs'
 import { setQuickFindOpen } from '@/store/ui'
-import { Page, Search } from '@/ui/icons'
+import { Search } from '@/ui/icons'
 import { MOD_KEY } from '@/ui/platform'
 import { logError, pageTitle, reportError } from './actions'
 import { isLinkedView } from './linked'
-import { IconGlyph } from '@/ui/IconGlyph'
+import { NoteIcon } from '@/ui/NoteIcon'
 import { useArchiveCopy } from '@/archive/locale'
 
 const DEBOUNCE_MS = 120
@@ -145,7 +145,9 @@ export function QuickFindBody() {
               if (event.button === 1) choose(item, true)
             }}
           >
-            <span className="quickfind-icon">{item.icon ? <IconGlyph icon={item.icon} /> : <Page />}</span>
+            <span className="quickfind-icon">
+              <NoteIcon id={item.pageId} size={20} />
+            </span>
             <span className="quickfind-text">
               <span className="quickfind-title">
                 {item.title || 'Untitled'}

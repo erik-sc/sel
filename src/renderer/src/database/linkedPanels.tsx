@@ -5,10 +5,10 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { JSX, KeyboardEvent, ReactNode } from 'react'
 import type { Block, BlockProps, ViewType } from '@shared/types'
 import { fetchBlocks, getBlock, newId } from '@/store/blocks'
-import { ArrowUpRight, Database, Page, Search } from '@/ui/icons'
+import { ArrowUpRight, Search } from '@/ui/icons'
 import * as L from './logic'
 import './linked.css'
-import { IconGlyph } from '@/ui/IconGlyph'
+import { NoteIcon } from '@/ui/NoteIcon'
 
 const storeLookup: L.BlockLookup = { get: (id) => getBlock(id) }
 
@@ -54,15 +54,10 @@ async function loadPaths(ids: readonly string[]): Promise<Map<string, string>> {
 }
 
 function ItemGlyph({ item }: { item: PickItem }): JSX.Element {
-  if (item.icon)
-    return (
-      <span className="db-pick-icon is-emoji">
-        <IconGlyph icon={item.icon} />
-      </span>
-    )
   return (
     <span className="db-pick-icon">
-      {item.kind === 'page' ? <Page size={14} /> : item.kind === 'linked' ? <ArrowUpRight size={14} /> : <Database size={14} />}
+      <NoteIcon id={item.id} size={16} />
+      {item.kind === 'linked' && <ArrowUpRight size={10} className="db-pick-linked" />}
     </span>
   )
 }

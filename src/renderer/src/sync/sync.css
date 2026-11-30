@@ -43,7 +43,7 @@
 
 .sync-indicator.is-attention {
   background: var(--c-orange-bg);
-  color: var(--c-orange);
+  color: var(--c-orange-ink);
 }
 
 .sync-spin {
@@ -271,7 +271,7 @@
 
 .sync-state.is-attention {
   background: var(--c-orange-bg);
-  color: var(--c-orange);
+  color: var(--c-orange-ink);
 }
 
 .sync-fact {

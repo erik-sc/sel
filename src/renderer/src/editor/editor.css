@@ -1091,39 +1091,39 @@ span[class*='rt-bg-'] {
 
 .rt-fg-gray,
 .blk-fg-gray {
-  color: var(--c-gray);
+  color: var(--c-gray-ink);
 }
 .rt-fg-brown,
 .blk-fg-brown {
-  color: var(--c-brown);
+  color: var(--c-brown-ink);
 }
 .rt-fg-orange,
 .blk-fg-orange {
-  color: var(--c-orange);
+  color: var(--c-orange-ink);
 }
 .rt-fg-yellow,
 .blk-fg-yellow {
-  color: var(--c-yellow);
+  color: var(--c-yellow-ink);
 }
 .rt-fg-green,
 .blk-fg-green {
-  color: var(--c-green);
+  color: var(--c-green-ink);
 }
 .rt-fg-blue,
 .blk-fg-blue {
-  color: var(--c-blue);
+  color: var(--c-blue-ink);
 }
 .rt-fg-purple,
 .blk-fg-purple {
-  color: var(--c-purple);
+  color: var(--c-purple-ink);
 }
 .rt-fg-pink,
 .blk-fg-pink {
-  color: var(--c-pink);
+  color: var(--c-pink-ink);
 }
 .rt-fg-red,
 .blk-fg-red {
-  color: var(--c-red);
+  color: var(--c-red-ink);
 }
 
 .rt-bg-gray,

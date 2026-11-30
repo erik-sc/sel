@@ -2,6 +2,7 @@
 // parser recognises is highlighted while typing; a click on a highlight, or Backspace right after
 // one, keeps those words as text. `#` and `@` offer the projects and labels there are, and make
 // a new one on Enter. Used by the Tasks screen (and by anything else that wants to add a task).
+import { playSound } from '@/sound/player'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { JSX, KeyboardEvent as ReactKeyboardEvent } from 'react'
 import type { SelectOption } from '@shared/types'
@@ -139,6 +140,7 @@ export function QuickAdd(props: QuickAddProps): JSX.Element {
     }
     const project = parsed.project ? optionId(TASK_PROPS.project, parsed.project) : null
     const labelIds = parsed.labels.map((name) => optionId(TASK_PROPS.labels, name)).filter((id): id is string => !!id)
+    playSound('add')
     const id = actions.createRow(TASKS_DATABASE_ID, {
       title: parsed.title,
       values: taskValues(parsed, { project, labels: labelIds }, { ...listDefaults(list, today), ...defaults })

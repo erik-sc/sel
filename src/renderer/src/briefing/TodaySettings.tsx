@@ -17,7 +17,7 @@ import { Button } from '@/ui/Button'
 import { notifyError } from '@/ui/toast'
 import { updatedLabel } from './format'
 import './settings.css'
-import { IconGlyph } from '@/ui/IconGlyph'
+import { NoteIcon } from '@/ui/NoteIcon'
 import { FeedSettings } from '@/tasks/FeedSettings'
 import { Advanced } from '@/ui/Advanced'
 
@@ -76,7 +76,7 @@ function ColorDots({
           aria-label={color}
           title={color}
           className={color === value ? 'ts-color is-selected' : 'ts-color'}
-          style={{ color: `var(--c-${color})` }}
+          style={{ color: `var(--c-${color}-ink)` }}
           onClick={() => onChange(color)}
         />
       ))}
@@ -494,11 +494,9 @@ export function TodaySection(): JSX.Element {
                 />
                 <span className="ap-row-text">
                   <span className="ap-row-label">
-                    {database.icon && (
-                      <span className="ts-check-icon">
-                        <IconGlyph icon={database.icon} />
-                      </span>
-                    )}
+                    <span className="ts-check-icon">
+                      <NoteIcon id={database.id} size={16} />
+                    </span>
                     {database.name}
                   </span>
                   {!database.detected && (

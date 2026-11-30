@@ -2,6 +2,7 @@
 // goes through `editCells` (database/actions.ts), so it is one write: a repeating task moves on to
 // its next date, a completion is dated, and nothing is written for a task the change does not
 // touch. One toast says what was done and offers one Undo, which puts every task's values back.
+import { playSound } from '../sound/player'
 import type { Op } from '@shared/types'
 import { TASK_PROPS, TASKS_DATABASE_ID } from '@shared/tasks'
 import { quickDate, type QuickDate } from '@shared/tasks/dates'
@@ -119,6 +120,7 @@ export function toggleDoneMany(ids: readonly string[]): void {
   const words = copy()
   const rows = present(ids)
   const reopen = rows.length > 0 && rows.every((id) => valuesOf(id)[TASK_PROPS.done] === true)
+  if (!reopen && rows.length) playSound('done')
   applyMany(ids, TASK_PROPS.done, reopen ? { kind: 'clear' } : { kind: 'set', value: true }, (count) =>
     reopen ? words.manyReopened(count) : words.manyCompleted(count)
   )

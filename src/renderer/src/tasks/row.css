@@ -156,15 +156,15 @@
 }
 
 .task-chip.is-p1 {
-  color: var(--c-red);
+  color: var(--c-red-ink);
 }
 
 .task-chip.is-p2 {
-  color: var(--c-orange);
+  color: var(--c-orange-ink);
 }
 
 .task-chip.is-p3 {
-  color: var(--c-blue);
+  color: var(--c-blue-ink);
 }
 
 /* A field the task has not got yet, offered as a chip ("+ Date"). */

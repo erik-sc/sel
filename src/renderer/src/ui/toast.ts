@@ -2,6 +2,7 @@
  * Transient notifications. `toast()` can be called from anywhere (stores, event handlers,
  * promise callbacks); <Toaster /> (mounted once by the shell) renders whatever is queued.
  */
+import { playSound } from '../sound/player'
 import { create } from 'zustand'
 
 export type ToastKind = 'info' | 'success' | 'error'
@@ -64,6 +65,8 @@ export function toast(message: string, options: ToastOptions = {}): string {
   const { toasts } = useToasts.getState()
   let item = toasts.find((entry) => entry.kind === kind && entry.message === text)
   if (!item) {
+    // A new error on screen (not the same one again) sounds, when Sons is on.
+    if (kind === 'error') playSound('error')
     item = { id: `toast-${++nextId}`, kind, message: text }
     if (options.action) item.action = options.action
     if (options.actions?.length) item.actions = options.actions

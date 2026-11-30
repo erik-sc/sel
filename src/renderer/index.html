@@ -6,7 +6,8 @@
     <!--
       Deny by default. Scripts only from the bundle; inline styles are needed by React and
       the appearance editor. Images may be local (sel-file:, data:, blob:) or remote over
-      https (image blocks, bookmarks, covers) - the main process additionally cancels every
+      https (image blocks, bookmarks, covers). Audio only from the bundle (the UI sounds of
+      src/renderer/src/sound/, small ones inlined as data:) - the main process additionally cancels every
       other network request and strips cookies and referrers (src/main/security.ts).
       `connect-src` is relaxed for the dev server only, by electron.vite.config.ts.
       frame-ancestors and sandbox cannot be set from a meta tag; the page is loaded from
@@ -14,7 +15,7 @@
     -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: sel-file:; font-src 'self' data:; connect-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: sel-file:; font-src 'self' data:; media-src 'self' data:; connect-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <meta name="referrer" content="no-referrer" />
   </head>

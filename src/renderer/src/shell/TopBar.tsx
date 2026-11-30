@@ -10,6 +10,11 @@ import { usePageTitle } from './linked'
 import { PageIcon } from './PageIcon'
 import { topBarPageMenu } from './pageMenu'
 import { WordCount } from './WordCount'
+import { setNarrowView } from '@/store/ui'
+import { useSidebarCopy } from './sidebarLayout'
+
+/** Where an open note puts its toolbar (editor/NoteToolbar.tsx), at the right of the top bar. */
+export const NOTE_TOOLS_ID = 'note-tools'
 
 function Crumb({ id, current }: { id: string; current?: boolean }) {
   const block = useBlock(id)
@@ -111,9 +116,15 @@ export const TopBar = memo(function TopBar() {
   const moreRef = useRef<HTMLButtonElement>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const isPage = !!block && (block.type === 'page' || block.type === 'database')
+  const copy = useSidebarCopy()
 
   return (
     <div className="topbar">
+      {/* Only on a narrow window: back from the note to the list of notes. */}
+      <button type="button" className="topbar-back" onClick={() => setNarrowView('list')}>
+        <ChevronLeft size={18} />
+        {copy.back}
+      </button>
       <div className="topbar-nav">
         <IconButton label="Back" disabled={!canGoBack(tab)} onClick={goBack}>
           <ChevronLeft />
@@ -124,6 +135,7 @@ export const TopBar = memo(function TopBar() {
       </div>
       {pageId && isPage ? <Breadcrumb pageId={pageId} /> : <div className="breadcrumb" />}
       {pageId && block?.type === 'page' && <WordCount pageId={pageId} />}
+      <div className="topbar-tools" id={NOTE_TOOLS_ID} />
       {pageId && isPage && block && (
         <div className="topbar-actions">
           <IconButton

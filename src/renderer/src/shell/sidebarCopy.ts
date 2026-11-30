@@ -15,6 +15,13 @@ export interface SidebarCopy {
   /** The heading over the page tree. */
   privatePages: string
   addPage: string
+  /** The compose button at the top: a new note at the root. */
+  newNote: string
+  /** On a narrow window, the button that goes back from a note to the list. */
+  back: string
+  /** Under a note's name on a narrow window: when it was last changed, or what it is. */
+  edited: (date: string) => string
+  database: string
   closeSidebar: string
   /** The right-click menu of an item. */
   hide: string
@@ -64,8 +71,12 @@ export const SIDEBAR_COPY: Record<SidebarLocale, SidebarCopy> = {
       off: 'MCP off',
       open: 'Open the MCP settings'
     },
-    privatePages: 'Private',
-    addPage: 'Add a page',
+    privatePages: 'Notes',
+    addPage: 'Add a note',
+    newNote: 'New note',
+    back: 'Notes',
+    edited: (date) => `Edited ${date}`,
+    database: 'Database',
     closeSidebar: 'Close sidebar',
     hide: 'Hide from the sidebar',
     customize: 'Customize the sidebar…',
@@ -110,8 +121,12 @@ export const SIDEBAR_COPY: Record<SidebarLocale, SidebarCopy> = {
       off: 'MCP desligado',
       open: 'Abrir as configurações do MCP'
     },
-    privatePages: 'Privadas',
-    addPage: 'Adicionar uma página',
+    privatePages: 'Notas',
+    addPage: 'Adicionar uma nota',
+    newNote: 'Nova nota',
+    back: 'Notas',
+    edited: (date) => `Editada em ${date}`,
+    database: 'Banco de dados',
     closeSidebar: 'Fechar a barra lateral',
     hide: 'Esconder da barra lateral',
     customize: 'Personalizar barra lateral…',

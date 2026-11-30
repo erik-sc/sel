@@ -13,7 +13,6 @@ import { Popover, type PopoverProps } from '@/ui/Popover'
 import * as L from './logic'
 import * as actions from './actions'
 import { useCommitOnUnmount } from './hooks'
-import { IconGlyph } from '@/ui/IconGlyph'
 
 export function TypeIcon({ type, size = 14 }: { type: PropertyType; size?: number }): JSX.Element {
   switch (type) {
@@ -71,7 +70,7 @@ export function colorName(color: string | undefined): string {
 
 export function tagStyle(color: string | undefined): CSSProperties {
   const c = colorName(color)
-  return { background: `var(--c-${c}-bg)`, color: `var(--c-${c})` }
+  return { background: `var(--c-${c}-bg)`, color: `var(--c-${c}-ink)` }
 }
 
 export function OptionTag({ option, onRemove }: { option: SelectOption; onRemove?: () => void }): JSX.Element {
@@ -224,16 +223,6 @@ export function RowTitleInput({ row, onDone }: { row: Block; onDone: () => void 
       }}
       onBlur={() => finish(true)}
     />
-  )
-}
-
-export function RowIcon({ row, size = 14 }: { row: Block; size?: number }): JSX.Element | null {
-  const icon = L.iconOf(row)
-  if (!icon) return null
-  return (
-    <span className="db-row-icon" style={{ fontSize: size }}>
-      <IconGlyph icon={icon} />
-    </span>
   )
 }
 

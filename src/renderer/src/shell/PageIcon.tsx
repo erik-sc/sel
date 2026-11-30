@@ -1,32 +1,23 @@
 import type { Block } from '@shared/types'
-import { ArrowUpRight, Database, DatabaseLinked, Page } from '@/ui/icons'
-import { IconGlyph } from '@/ui/IconGlyph'
-import { sourceIdOf, useSource } from './linked'
+import { ArrowUpRight } from '@/ui/icons'
+import { NoteIcon } from '@/ui/NoteIcon'
+import { sourceIdOf } from './linked'
 
 /**
- * A page's icon, or a generic page/database glyph when it has none. A linked view
- * shows its source's icon unless it has its own, and is always marked as a link
- * (its own glyph, or a small arrow on the icon) so that it reads as a view of a
+ * A page's or database's icon: the identicon of its id (see ui/identicon.ts). Since 1.0.0 an
+ * icon is never chosen: one stored by an older version is kept in the data but not drawn. A
+ * linked view wears its source's identicon with a small arrow, so that it reads as a view of a
  * database rather than as the database.
  */
 export function PageIcon({ block, size = 16 }: { block: Block | undefined | null; size?: number }) {
-  const linked = sourceIdOf(block) !== null
-  const source = useSource(block)
-  const icon = block?.props.icon || (linked ? source?.props.icon : undefined)
-  if (icon) {
-    return (
-      <span
-        className={linked ? 'page-icon is-emoji is-linked' : 'page-icon is-emoji'}
-        style={{ fontSize: size, width: size + 2, height: size + 2 }}
-      >
-        <IconGlyph icon={icon} />
-        {linked && <ArrowUpRight className="page-icon-link" size={Math.round(size / 2)} />}
-      </span>
-    )
-  }
+  if (!block) return <span className="note-icon is-empty" style={{ width: size + 2, height: size + 2 }} aria-hidden="true" />
+  const source = sourceIdOf(block)
+  const tile = size + 4
+  if (source === null) return <NoteIcon id={block.id} size={tile} />
   return (
-    <span className={linked ? 'page-icon is-linked' : 'page-icon'} style={{ width: size + 2, height: size + 2 }}>
-      {linked ? <DatabaseLinked size={size} /> : block?.type === 'database' ? <Database size={size} /> : <Page size={size} />}
+    <span className="page-icon is-linked" style={{ width: tile, height: tile }}>
+      <NoteIcon id={source} size={tile} />
+      <ArrowUpRight className="page-icon-link" size={Math.round(size / 2)} />
     </span>
   )
 }

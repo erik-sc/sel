@@ -5,13 +5,14 @@ import { SIDEBAR_MAX, SIDEBAR_MIN, setSidebarWidth, toggleSidebar, useUi } from 
 import { IconButton } from '@/ui/Button'
 import { Menu } from '@/ui/Menu'
 import { Popover } from '@/ui/Popover'
-import { ChevronLeft } from '@/ui/icons'
+import { ChevronLeft, Compose } from '@/ui/icons'
 import { ArchivePopover } from '@/archive/ArchivePopover'
 import { TrashPopover } from './TrashPopover'
 import { SIDEBAR_ITEM_DEFS, useAvailableItem } from './sidebarItems'
 import { McpLight } from '@/external/McpLight'
 import { customizeSidebar, setSidebarItemHidden, useLayout, useSidebarCopy } from './sidebarLayout'
 import { closeSidebarPanel, useSidebarPanel } from './sidebarPanels'
+import { createPage, reportError } from './actions'
 import './sidebar.css'
 
 /** Pixels the divider moves per arrow key press. */
@@ -143,9 +144,16 @@ export const Sidebar = memo(function Sidebar() {
     <aside className={collapsed ? 'sidebar glass is-collapsed' : 'sidebar glass'} aria-hidden={collapsed} inert={collapsed}>
       <div className="sidebar-inner">
         <header className="sidebar-header">
-          <span className="sidebar-header-space" />
-          <IconButton label={copy.closeSidebar} onClick={toggleSidebar}>
+          <h1 className="sidebar-title">Sel</h1>
+          <IconButton label={copy.closeSidebar} className="sidebar-collapse" onClick={toggleSidebar}>
             <ChevronLeft />
+          </IconButton>
+          <IconButton
+            label={copy.newNote}
+            className="sidebar-compose"
+            onClick={() => void createPage(null).catch(reportError('create the page'))}
+          >
+            <Compose size={18} />
           </IconButton>
         </header>
 
