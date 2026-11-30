@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Block, BlockProps, BlockType, Op } from '@shared/types'
 import { applyOpsToMap, type BlockMap } from '../store/ops'
 import { invertOps } from './ops'
+import { END } from './types'
 import {
   backspacePlan,
   deleteForwardPlan,
@@ -286,10 +287,41 @@ describe('backspacePlan / deleteForwardPlan (merge)', () => {
     const w = world()
     w.page = { ...w.page, content: ['a', 'd', 'z'] }
     expect(backspacePlan(treeOf(w), 'z')).toEqual({ do: 'focus', id: 'd', where: 'end' })
+  })
+
+  it('removes an empty block under a non-text one and goes to the text block before it', () => {
+    const w = world()
+    w.page = { ...w.page, content: ['a', 'd', 'z'] }
     const empty: BlockMap = { ...w, z: block('z', 'text', 'page') }
     const plan = committed(backspacePlan(treeOf(empty), 'z'))
     expect(plan.ops).toEqual([{ op: 'delete', id: 'z' }])
-    expect(plan.after).toEqual({ kind: 'blocks', ids: ['d'] })
+    expect(plan.after).toEqual({ kind: 'text', blockId: 'a', start: END, end: END })
+    // No text block above: the caret goes to the title.
+    const lone: BlockMap = { ...empty, page: { ...w.page, content: ['d', 'z'] } }
+    expect(committed(backspacePlan(treeOf(lone), 'z')).after).toEqual({ kind: 'text', blockId: 'page', start: END, end: END })
+  })
+
+  it('removes an empty heading at once, as an empty paragraph', () => {
+    const w = world()
+    w.page = { ...w.page, content: ['a', 'h'] }
+    const h: BlockMap = { ...w, h: block('h', 'heading_2', 'page') }
+    const plan = committed(backspacePlan(treeOf(h), 'h'))
+    expect(plan.ops).toEqual([{ op: 'delete', id: 'h' }])
+    expect(plan.after).toEqual({ kind: 'text', blockId: 'a', start: 5, end: 5 })
+    // A heading with text still turns into text first.
+    const full: BlockMap = { ...h, h: block('h', 'heading_2', 'page', [], { title: [['Seção']] }) }
+    expect(backspacePlan(treeOf(full), 'h')).toEqual({ do: 'turnText' })
+  })
+
+  it('removes an empty first block when others follow, and goes to the title', () => {
+    const w = world()
+    const first: BlockMap = { ...w, a: block('a', 'text', 'page') }
+    const plan = committed(backspacePlan(treeOf(first), 'a'))
+    expect(plan.ops).toEqual([{ op: 'delete', id: 'a' }])
+    expect(plan.after).toEqual({ kind: 'text', blockId: 'page', start: END, end: END })
+    // The only block of the note stays: the caret just goes up to the title.
+    const only: BlockMap = { page: block('page', 'page', null, ['a']), a: block('a', 'text', 'page') }
+    expect(backspacePlan(treeOf(only), 'a')).toEqual({ do: 'focus', id: 'page', where: 'end' })
   })
 
   it('first turns a styled block into text, and lifts the last nested block out', () => {
@@ -478,6 +510,17 @@ describe('moveToOps (drag & drop)', () => {
     expect(after.b.content).toEqual(['b1', 'z', 'b2'])
     const inside = applyAndUndo(w, moveToOps(treeOf(w), ['z'], { id: 'a', pos: 'inside' }).ops)
     expect(inside.a.content).toEqual(['z'])
+  })
+
+  it('never sets blocks side by side: a block from an old column loses its mark when moved', () => {
+    const w = world()
+    const old: BlockMap = { ...w, z: block('z', 'text', 'page', [], { title: [['Zulu']], beside: true }) }
+    const { ops } = moveToOps(treeOf(old), ['z'], { id: 'a', pos: 'after' })
+    expect(ops).toContainEqual({ op: 'update', id: 'z', patch: { props: { beside: null } } })
+    const after = applyAndUndo(old, ops)
+    expect(after.z.props.beside).toBeUndefined()
+    // Nothing a drop can say puts a block beside another.
+    for (const op of moveToOps(treeOf(w), ['z'], { id: 'a', pos: 'after' }).ops) expect(op.op).toBe('move')
   })
 
   it('refuses to drop a block into itself or any of its descendants', () => {

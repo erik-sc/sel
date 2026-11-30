@@ -1,6 +1,6 @@
 // Slash menu, source picker and block (handle) menu.
 import { Fragment, useEffect, useId, useRef, useState } from 'react'
-import type { JSX, SyntheticEvent } from 'react'
+import type { JSX, ReactNode, SyntheticEvent } from 'react'
 import { useStore } from 'zustand'
 import { getBlock } from '@/store/blocks'
 import { SourcePicker, preloadSourcePicker } from '@/database/lazy'
@@ -8,12 +8,40 @@ import { Popover } from '@/ui/Popover'
 import { Menu, type MenuItem } from '@/ui/Menu'
 import type { Block } from '@shared/types'
 import { pageLink } from '@shared/pageLink'
-import { Copy, Link as LinkIcon, Trash } from '@/ui/icons'
+import {
+  Calendar,
+  Code,
+  Copy,
+  DatabaseLinked,
+  Heading,
+  Image,
+  Link as LinkIcon,
+  List,
+  SubPage,
+  TableGrid,
+  TaskList,
+  TextStyle,
+  Trash
+} from '@/ui/icons'
 import { useEditor } from './context'
 import { TURN_INTO, filterSlashItems, isPlainTextType, isTextType, slashListId, slashOptionId } from './blockTypes'
 import { useA11yCopy } from '@/a11y/announce'
 import { COLOR_NAMES } from './richtext-dom'
 import { MAX_ALT_LENGTH } from './blocks'
+
+/** The drawn icon of a slash item, as in the note toolbar; the others show their glyph. */
+const SLASH_ICONS: Record<string, ReactNode> = {
+  text: <TextStyle size={18} />,
+  title: <Heading size={18} />,
+  tasks: <TaskList size={18} />,
+  table: <TableGrid size={18} />,
+  subpage: <SubPage size={18} />,
+  today: <Calendar size={18} />,
+  bullet: <List size={18} />,
+  image: <Image size={18} />,
+  code: <Code size={18} />,
+  'db-linked': <DatabaseLinked size={18} />
+}
 
 export function SlashMenu(): JSX.Element | null {
   const { ctrl } = useEditor()
@@ -46,12 +74,12 @@ export function SlashMenu(): JSX.Element | null {
       >
         {items.length === 0 && (
           <>
-            <div className="pe-slash-header">Blocks</div>
-            <div className="pe-slash-empty">No results</div>
+            <div className="pe-slash-header">Blocos</div>
+            <div className="pe-slash-empty">Nenhum resultado</div>
           </>
         )}
         {items.map((item, i) => {
-          const group = 'Blocks'
+          const group = 'Blocos'
           const first = i === 0
           return (
             <Fragment key={item.id}>
@@ -71,7 +99,9 @@ export function SlashMenu(): JSX.Element | null {
                 }}
                 onClick={() => ctrl.runSlash(item)}
               >
-                <span className="pe-slash-glyph">{item.glyph}</span>
+                <span className="pe-slash-glyph" aria-hidden="true">
+                  {SLASH_ICONS[item.id] ?? item.glyph}
+                </span>
                 <span className="pe-slash-text">
                   <span className="pe-slash-label">{item.label}</span>
                   <span className="pe-slash-hint">{item.hint}</span>

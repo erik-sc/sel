@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Block, BlockProps, BlockType, RichText } from '@shared/types'
 import { MAX_INLINE_MARKDOWN_LENGTH, parseInlineMarkdown } from './markdown'
-import { applyPendingMarks, blockShortcutOps, inlineShortcut, toggleMarkIn } from './typing'
+import { applyPendingMarks, blockShortcutOps, inlineShortcut, taskListShortcut, toggleMarkIn } from './typing'
 
 function block(id: string, type: BlockType, parentId: string | null, props: BlockProps = {}): Block {
   return { id, type, parentId, content: [], props, createdAt: 1, updatedAt: 1, trashedAt: null }
@@ -106,11 +106,13 @@ describe('blockShortcutOps', () => {
 
   it('turns the block into the shortcut type, keeping the text after the caret', () => {
     expect(blockShortcutOps(b, [['# Title']], 2, ' ', null, ids)).toEqual([
-      { op: 'update', id: 'x', patch: { type: 'heading_1', props: { title: [['Title']] } } }
+      { op: 'update', id: 'x', patch: { type: 'heading_2', props: { title: [['Title']] } } }
     ])
-    expect(blockShortcutOps(b, [['[x] done']], 4, ' ', null, ids)).toEqual([
-      { op: 'update', id: 'x', patch: { type: 'to_do', props: { checked: true, title: [['done']] } } }
+    expect(blockShortcutOps(b, [['- item']], 2, ' ', null, ids)).toEqual([
+      { op: 'update', id: 'x', patch: { type: 'bulleted_list', props: { title: [['item']] } } }
     ])
+    // "[] " is the task list's (taskListShortcut), not a to-do.
+    expect(blockShortcutOps(b, [['[] ']], 3, ' ', null, ids)).toBeNull()
   })
 
   it('code drops marks; a divider is inserted above', () => {
@@ -128,6 +130,36 @@ describe('blockShortcutOps', () => {
     expect(blockShortcutOps(b, [['# ']], 2, 'a', null, ids)).toBeNull()
     expect(blockShortcutOps(b, [['a # ']], 4, ' ', null, ids)).toBeNull()
     expect(blockShortcutOps(block('orphan', 'text', null), [['# ']], 2, ' ', null, ids)).toBeNull()
+  })
+})
+
+describe('taskListShortcut', () => {
+  const b = block('x', 'text', 'page')
+  let n = 0
+  const ids = (): string => `n${++n}`
+
+  it('puts a task list where the empty paragraph was', () => {
+    n = 0
+    const r = taskListShortcut(b, [['[] ']], 3, ' ', 'prev', ids)
+    expect(r?.databaseId).toBe('n1')
+    expect(r?.ops[0]).toMatchObject({ op: 'create', input: { id: 'n1', type: 'database', parentId: 'page', afterId: 'prev' } })
+    expect(r?.ops[0].op === 'create' && r.ops[0].input.props?.views?.[0].type).toBe('list')
+    expect(r?.ops[1]).toEqual({ op: 'delete', id: 'x' })
+    expect(taskListShortcut(b, [['[ ] ']], 4, ' ', null, ids)?.ops[0]).toMatchObject({ input: { afterId: null } })
+  })
+
+  it('keeps the text after the caret in the paragraph, below the list', () => {
+    n = 0
+    const r = taskListShortcut(b, [['[] buy milk']], 3, ' ', null, ids)
+    expect(r?.ops[1]).toEqual({ op: 'update', id: 'x', patch: { props: { title: [['buy milk']] } } })
+  })
+
+  it('fires only at the start of a plain paragraph, on the space', () => {
+    expect(taskListShortcut(b, [['[]']], 2, ']', null, ids)).toBeNull()
+    expect(taskListShortcut(b, [['a [] ']], 5, ' ', null, ids)).toBeNull()
+    expect(taskListShortcut(b, [['[x] ']], 4, ' ', null, ids)).toBeNull()
+    expect(taskListShortcut(block('h', 'heading_2', 'page'), [['[] ']], 3, ' ', null, ids)).toBeNull()
+    expect(taskListShortcut(block('o', 'text', null), [['[] ']], 3, ' ', null, ids)).toBeNull()
   })
 })
 

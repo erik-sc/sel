@@ -1,7 +1,8 @@
 // What typing triggers besides inserting a character: pending marks and
 // Markdown shortcuts. Pure; unit tested.
 import type { Block, Mark, Op, RichText } from '@shared/types'
-import { applyInlineShortcut, detectBlockShortcut, detectInlineShortcut } from './markdown'
+import { applyInlineShortcut, detectBlockShortcut, detectInlineShortcut, isTaskListShortcut } from './markdown'
+import { taskListDatabaseProps } from './blockTypes'
 import { concat, markKind, marksAt, marksEqual, normalizeMarks, slice, textOf } from './richtext-dom'
 
 /**
@@ -68,6 +69,33 @@ export function blockShortcutOps(
     return [{ op: 'update', id: b.id, patch: { type: sc.type, props: { title: plain ? [[plain]] : [] } } }]
   }
   return [{ op: 'update', id: b.id, patch: { type: sc.type, props: { ...sc.props, title: rest } } }]
+}
+
+/**
+ * `[] ` or `[ ] ` typed at the start of a paragraph: a task list database takes the paragraph's
+ * place; text after the caret stays in the paragraph, below the list. Null when nothing matches.
+ */
+export function taskListShortcut(
+  b: Block,
+  rt: RichText,
+  caret: number,
+  data: string,
+  prevSiblingId: string | null,
+  newId: () => string
+): { ops: Op[]; databaseId: string } | null {
+  if (b.type !== 'text' || !b.parentId || data !== ' ') return null
+  if (!isTaskListShortcut(textOf(rt).slice(0, caret))) return null
+  const databaseId = newId()
+  const rest = slice(rt, caret)
+  const ops: Op[] = [
+    {
+      op: 'create',
+      input: { id: databaseId, type: 'database', parentId: b.parentId, afterId: prevSiblingId, props: taskListDatabaseProps(newId) }
+    }
+  ]
+  if (textOf(rest).length === 0 && b.content.length === 0) ops.push({ op: 'delete', id: b.id })
+  else ops.push({ op: 'update', id: b.id, patch: { props: { title: rest } } })
+  return { ops, databaseId }
 }
 
 export interface InlineShortcutResult {

@@ -3,10 +3,11 @@
 import type { Block, BlockProps, BlockType, Mark, Op, RichText } from '@shared/types'
 import { getBlock, newId } from '@/store/blocks'
 import type { EditorController } from './controller'
-import { defaultDatabaseProps, filterSlashItems, type SlashItem } from './blockTypes'
+import { defaultDatabaseProps, filterSlashItems, isTextType, taskListDatabaseProps, todayInWords, type SlashItem } from './blockTypes'
+import { requestQuickAdd } from '@/database/quickAddFocus'
 import { caretRect, marksAt, replaceRange, rtLength, textOf } from './richtext-dom'
 import { prevSibling, turnIntoPatch } from './structure'
-import { applyPendingMarks, blockShortcutOps, inlineShortcut, toggleMarkIn, type PendingMarks } from './typing'
+import { applyPendingMarks, blockShortcutOps, inlineShortcut, taskListShortcut, toggleMarkIn, type PendingMarks } from './typing'
 import { textSel, type Sel } from './types'
 
 /** The slash menu closes once the query is this long... */
@@ -68,6 +69,14 @@ export class TypingHooks {
       const f = ctrl.focusable(id)
       if (f && textOf(rt)[caret - 1] === '/') this.openSlash(id, caret - 1, true, caretRect(f.el))
       return false
+    }
+    const tasks = taskListShortcut(b, rt, caret, data, prevSibling(ctrl.tree, id), newId)
+    if (tasks) {
+      // Commit what was typed first, so undo brings the literal "[] " back.
+      ctrl.flush(id)
+      ctrl.commit(tasks.ops, { after: { kind: 'blocks', ids: [tasks.databaseId] }, silent: true })
+      requestQuickAdd(tasks.databaseId)
+      return true
     }
     const blockOps = blockShortcutOps(b, rt, caret, data, prevSibling(ctrl.tree, id), newId)
     if (blockOps) {
@@ -131,6 +140,11 @@ export class TypingHooks {
     return false
   }
 
+  /**
+   * Runs the chosen item. In an empty paragraph the chosen block takes its place (a text, heading,
+   * list or code block turns it; anything else replaces it); in a block with text the new block goes
+   * after it. "Data de hoje" writes the date where the slash was.
+   */
   runSlash(item: SlashItem): void {
     const { ctrl } = this
     const s = ctrl.ui.getState().slash
@@ -142,10 +156,23 @@ export class TypingHooks {
     if (!b || !b.parentId) return
     const cut = s.from + (s.hasSlash ? 1 : 0) + s.query.length
     const cleaned = replaceRange(b.props.title, s.from, cut, [])
+    if (item.make === 'today') {
+      const date = todayInWords()
+      const before = textOf(cleaned).slice(0, s.from)
+      const after = textOf(cleaned).slice(s.from)
+      const text = `${before && !/\s$/.test(before) ? ' ' : ''}${date}${after.startsWith(' ') ? '' : ' '}`
+      const title = replaceRange(cleaned, s.from, s.from, [[text, marksAt(cleaned, s.from)]])
+      ctrl.update(id, { title }, { after: textSel(id, s.from + text.length) })
+      return
+    }
+    const emptyParagraph = isTextType(b.type) && rtLength(cleaned) === 0 && b.content.length === 0
     if (item.kind === 'turn') {
-      ctrl.commit([{ op: 'update', id, patch: { type: item.type, props: turnIntoPatch(b, item.type, cleaned) } }], {
-        after: textSel(id, s.from)
-      })
+      if (emptyParagraph && item.type === b.type) ctrl.focusBlock(id, 0)
+      else if (emptyParagraph) {
+        ctrl.commit([{ op: 'update', id, patch: { type: item.type, props: turnIntoPatch(b, item.type, cleaned) } }], {
+          after: textSel(id, 0)
+        })
+      } else this.insertBlock(b, cleaned, item.type, {}, { caret: true })
       return
     }
     if (item.linked) {
@@ -155,17 +182,26 @@ export class TypingHooks {
       return
     }
     let props: BlockProps = {}
-    if (item.type === 'database') props = defaultDatabaseProps(item.view ?? 'table', newId)
+    if (item.make === 'tasks') props = taskListDatabaseProps(newId)
+    else if (item.type === 'database') props = defaultDatabaseProps(item.view ?? 'table', newId)
     else if (item.type === 'page') props = { title: [] }
-    const id2 = this.insertBlock(b, cleaned, item.type, props)
+    // A new task list hands the caret to its "Novo item" line once it is drawn.
+    const id2 = this.insertBlock(b, cleaned, item.type, props, { silent: item.make === 'tasks' })
     if (item.type === 'page') ctrl.onOpenPage(id2)
+    if (item.make === 'tasks') requestQuickAdd(id2)
   }
 
   /**
    * Inserts a new block after `b`, whose text becomes `cleaned` (the slash query
    * removed); an empty text block is replaced instead. Returns the new block's id.
    */
-  private insertBlock(b: Block, cleaned: RichText, type: BlockType, props: BlockProps): string {
+  private insertBlock(
+    b: Block,
+    cleaned: RichText,
+    type: BlockType,
+    props: BlockProps,
+    opts: { caret?: boolean; silent?: boolean } = {}
+  ): string {
     const { ctrl } = this
     const id = b.id
     const id2 = newId()
@@ -173,13 +209,13 @@ export class TypingHooks {
     const replace = b.type === 'text' && rtLength(cleaned) === 0 && b.content.length === 0
     if (replace) ops.push({ op: 'delete', id })
     else ops.unshift({ op: 'update', id, patch: { props: { title: cleaned } } })
-    let after: Sel = { kind: 'blocks', ids: [id2] }
+    let after: Sel = opts.caret ? textSel(id2, 0) : { kind: 'blocks', ids: [id2] }
     if (type === 'divider') {
       const id3 = newId()
       ops.push({ op: 'create', input: { id: id3, type: 'text', parentId: b.parentId, afterId: id2, props: {} } })
       after = textSel(id3, 0)
     }
-    ctrl.commit(ops, { after })
+    ctrl.commit(ops, { after, silent: opts.silent })
     return id2
   }
 

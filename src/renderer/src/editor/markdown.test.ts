@@ -3,33 +3,48 @@ import {
   applyInlineShortcut,
   detectBlockShortcut,
   detectInlineShortcut,
+  isTaskListShortcut,
   parseInlineMarkdown,
   parseMarkdownBlocks,
   parseMarkdownNodes
 } from './markdown'
-import { defaultDatabaseProps, taskListDatabaseProps, filterSlashItems, isCssCover, COVER_PRESETS } from './blockTypes'
+import {
+  defaultDatabaseProps,
+  taskListDatabaseProps,
+  filterSlashItems,
+  isCssCover,
+  COVER_PRESETS,
+  PLACEHOLDERS,
+  SLASH_ITEMS,
+  TURN_INTO,
+  todayInWords
+} from './blockTypes'
 
 describe('detectBlockShortcut', () => {
   it('detects headings', () => {
-    expect(detectBlockShortcut('# ')).toEqual({ type: 'heading_1' })
+    // "# " makes the note's one heading, "Título" (heading 2), as the menu and the toolbar do.
+    expect(detectBlockShortcut('# ')).toEqual({ type: 'heading_2' })
     expect(detectBlockShortcut('## ')).toEqual({ type: 'heading_2' })
     expect(detectBlockShortcut('### ')).toEqual({ type: 'heading_3' })
     expect(detectBlockShortcut('#### ')).toBeNull()
   })
 
-  it('detects lists and to-dos', () => {
+  it('detects lists', () => {
     expect(detectBlockShortcut('- ')?.type).toBe('bulleted_list')
     expect(detectBlockShortcut('* ')?.type).toBe('bulleted_list')
     expect(detectBlockShortcut('1. ')?.type).toBe('numbered_list')
     expect(detectBlockShortcut('12. ')?.type).toBe('numbered_list')
-    expect(detectBlockShortcut('[] ')).toEqual({ type: 'to_do', props: { checked: false } })
-    expect(detectBlockShortcut('[ ] ')).toEqual({ type: 'to_do', props: { checked: false } })
-    expect(detectBlockShortcut('[x] ')).toEqual({ type: 'to_do', props: { checked: true } })
   })
 
-  it('detects quote, toggle, code and divider', () => {
-    expect(detectBlockShortcut('> ')?.type).toBe('quote')
-    expect(detectBlockShortcut('>> ')?.type).toBe('toggle')
+  it('leaves "[] " to the task list and no longer makes the retired types', () => {
+    expect(isTaskListShortcut('[] ')).toBe(true)
+    expect(isTaskListShortcut('[ ] ')).toBe(true)
+    expect(isTaskListShortcut('[x] ')).toBe(false)
+    expect(isTaskListShortcut('a[] ')).toBe(false)
+    for (const s of ['[] ', '[ ] ', '[x] ', '> ', '" ', '>> ']) expect(detectBlockShortcut(s)).toBeNull()
+  })
+
+  it('detects code and divider', () => {
     expect(detectBlockShortcut('```')?.type).toBe('code')
     expect(detectBlockShortcut('---')?.type).toBe('divider')
   })
@@ -216,38 +231,60 @@ describe('parseMarkdownNodes', () => {
 })
 
 describe('block catalogue', () => {
-  it('filters slash items by label and keyword', () => {
-    expect(filterSlashItems('').length).toBeGreaterThan(15)
-    expect(filterSlashItems('h1')[0].type).toBe('heading_1')
-    expect(filterSlashItems('todo')[0].type).toBe('to_do')
-    expect(filterSlashItems('data').map((i) => i.view ?? i.id)).toEqual(['table', 'board', 'list', 'db-linked'])
-    // The linked view is found by each of its keywords, and by its label.
-    for (const query of ['linked', 'source', 'view', 'database', 'Linked database']) {
-      expect(filterSlashItems(query).some((i) => i.linked)).toBe(true)
-    }
-    expect(filterSlashItems('linked')[0].id).toBe('db-linked')
-    expect(filterSlashItems('zzzz')).toEqual([])
+  it('offers the notepad set first, then the kept block types, in Portuguese', () => {
+    expect(SLASH_ITEMS.map((i) => i.label)).toEqual([
+      'Texto',
+      'Título',
+      'Lista de tarefas',
+      'Tabela',
+      'Subpágina',
+      'Data de hoje',
+      'Lista com marcadores',
+      'Lista numerada',
+      'Imagem',
+      'Código',
+      'Divisor',
+      'Visão vinculada'
+    ])
+    for (const item of SLASH_ITEMS) expect(item.hint.length).toBeGreaterThan(3)
+    // Retired types are not offered (they still render when a note has them).
+    const types = SLASH_ITEMS.map((i) => i.type)
+    for (const retired of ['toggle', 'quote', 'callout', 'to_do', 'bookmark', 'heading_1', 'heading_3', 'equation'])
+      expect(types).not.toContain(retired)
+    expect(SLASH_ITEMS.find((i) => i.id === 'title')?.type).toBe('heading_2')
+    expect(SLASH_ITEMS.find((i) => i.id === 'tasks')?.make).toBe('tasks')
+    expect(SLASH_ITEMS.find((i) => i.id === 'today')?.make).toBe('today')
+    expect(TURN_INTO.map((i) => i.type)).toEqual(['text', 'heading_2', 'bulleted_list', 'numbered_list', 'code'])
   })
 
-  it('finds slash items by their Portuguese words, accents and case aside', () => {
-    const first = (query: string): string | undefined => filterSlashItems(query)[0]?.id
-    expect(first('titulo')).toBe('h1')
-    expect(first('Título')).toBe('h1')
-    expect(first('subtitulo')).toBe('h2')
-    expect(first('tarefa')).toBe('todo')
-    expect(first('citacao')).toBe('quote')
-    expect(first('imagem')).toBe('image')
-    expect(first('codigo')).toBe('code')
-    expect(first('divisor')).toBe('divider')
-    expect(
-      filterSlashItems('lista')
-        .map((i) => i.id)
-        .slice(0, 3)
-    ).toEqual(['bullet', 'number', 'todo'])
-    expect(filterSlashItems('banco de dados').map((i) => i.id)).toEqual(['db-table', 'db-board', 'db-list', 'db-linked'])
-    // English stays as it was: an item whose label starts with the query comes first.
-    expect(first('to')).toBe('todo')
-    expect(first('c')).toBe('callout')
+  it('filters as you type, in Portuguese or English, accents and case aside', () => {
+    const ids = (query: string): string[] => filterSlashItems(query).map((i) => i.id)
+    expect(filterSlashItems('')).toHaveLength(SLASH_ITEMS.length)
+    expect(ids('ta')[0]).toBe('table')
+    expect(ids('tabela')).toEqual(['table'])
+    expect(ids('titulo')[0]).toBe('title')
+    expect(ids('Título')[0]).toBe('title')
+    expect(ids('tarefa')[0]).toBe('tasks')
+    expect(ids('todo')[0]).toBe('tasks')
+    expect(ids('data')[0]).toBe('today')
+    expect(ids('hoje')).toEqual(['today'])
+    expect(ids('sub')[0]).toBe('subpage')
+    expect(ids('imagem')).toEqual(['image'])
+    expect(ids('codigo')).toEqual(['code'])
+    expect(ids('heading')[0]).toBe('title')
+    expect(ids('lista').slice(0, 3)).toEqual(['tasks', 'bullet', 'number'])
+    expect(ids('vinculada')).toEqual(['db-linked'])
+    expect(ids('zzzz')).toEqual([])
+  })
+
+  it('writes today in words, as Brazilians do', () => {
+    expect(todayInWords(new Date(2026, 10, 30))).toBe('30 de novembro de 2026')
+    expect(todayInWords(new Date(2027, 0, 1))).toBe('1 de janeiro de 2027')
+  })
+
+  it('invites to write in an empty paragraph', () => {
+    expect(PLACEHOLDERS.text).toBe('Escreva, ou digite / para inserir')
+    expect(PLACEHOLDERS.heading_2).toBe('Título')
   })
 
   it('builds a default database schema', () => {

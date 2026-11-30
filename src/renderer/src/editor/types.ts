@@ -61,8 +61,8 @@ export interface SourcePickerState {
 }
 
 /**
- * Where a drop lands relative to its target: above or below it, as its last child, or beside it
- * in its row (`left` and `right`, layout.ts), which only a block at the top of a page offers.
+ * Where a drop lands relative to its target: above or below it, or as its last child. There is no
+ * "beside": block columns were removed in 1.0.0.
  */
 export type DropPos = 'before' | 'after' | 'inside'
 

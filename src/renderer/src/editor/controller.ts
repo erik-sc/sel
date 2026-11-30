@@ -9,6 +9,7 @@
 //   paste.ts        copy, paste, duplicate, file drops
 //   clipboard.ts    clipboard formats and their validation (pure)
 import { playSound } from '@/sound/player'
+import { requestQuickAdd } from '@/database/quickAddFocus'
 import { createStore, type StoreApi } from 'zustand/vanilla'
 import type { BlockProps, BlockType, Mark, Op, RichText } from '@shared/types'
 import { applyOps, getBlock, loadTree, newId } from '@/store/blocks'
@@ -464,8 +465,11 @@ export class EditorController {
         return this.insertAfter(anchor, 'text')
       case 'heading':
         return this.insertAfter(anchor, 'heading_2')
-      case 'tasks':
-        return this.insertAfter(anchor, 'database', taskListDatabaseProps(newId))
+      case 'tasks': {
+        const id = this.insertAfter(anchor, 'database', taskListDatabaseProps(newId))
+        requestQuickAdd(id)
+        return id
+      }
       case 'table':
         return this.insertAfter(anchor, 'database', defaultDatabaseProps('table', newId))
       case 'subpage': {

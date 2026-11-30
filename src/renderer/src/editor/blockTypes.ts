@@ -32,16 +32,16 @@ export function continuesOnEnter(type: BlockType): boolean {
 }
 
 export const PLACEHOLDERS: Partial<Record<BlockType, string>> = {
-  text: "Type '/' for commands",
-  heading_1: 'Heading 1',
-  heading_2: 'Heading 2',
-  heading_3: 'Heading 3',
-  bulleted_list: 'List',
-  numbered_list: 'List',
-  to_do: 'To-do',
-  toggle: 'Toggle',
-  quote: 'Quote',
-  callout: 'Callout'
+  text: 'Escreva, ou digite / para inserir',
+  heading_1: 'Título 1',
+  heading_2: 'Título',
+  heading_3: 'Título 3',
+  bulleted_list: 'Lista',
+  numbered_list: 'Lista',
+  to_do: 'Tarefa',
+  toggle: 'Alternância',
+  quote: 'Citação',
+  callout: 'Destaque'
 }
 
 export const DEFAULT_CALLOUT_ICON = '\u{1F4A1}'
@@ -50,14 +50,21 @@ export interface SlashItem {
   id: string
   label: string
   hint: string
+  /** Text shown in the icon tile when no drawn icon is known for `id` (editor/menus.tsx). */
   glyph: string
+  /** Words that find the item, English and Portuguese. */
   keywords: string
-  /** `turn` converts the current block; `insert` adds a new block. */
+  /**
+   * `turn` converts the current block when it is an empty paragraph (and in "Turn into");
+   * `insert` adds a new block. Either way, a block with text keeps it and the new one goes after.
+   */
   kind: 'turn' | 'insert'
   type: BlockType
   view?: ViewType
   /** Opens the picker of source databases and inserts a linked view of the chosen one (showing it as `view`). */
   linked?: boolean
+  /** Not a plain block: a task list database (`taskListDatabaseProps`), or today's date written as text. */
+  make?: 'tasks' | 'today'
 }
 
 /** The slash menu's list, opened from the block `blockId` (one menu at a time, one block per id). */
@@ -70,138 +77,121 @@ export function slashOptionId(blockId: string, index: number): string {
   return `pe-slash-${blockId}-${index}`
 }
 
+/**
+ * The `/` menu: the POC's six first (Texto, Título, Lista de tarefas, Tabela, Subpágina, Data de
+ * hoje), then the block types 1.0.0 keeps. Toggle, quote, callout, to-do, bookmark and the other
+ * headings are no longer offered; notes that have them still show them.
+ */
 export const SLASH_ITEMS: SlashItem[] = [
-  { id: 'text', label: 'Text', hint: 'Plain paragraph', glyph: 'Aa', keywords: 'text paragraph plain', kind: 'turn', type: 'text' },
   {
-    id: 'h1',
-    label: 'Heading 1',
-    hint: 'Large section heading',
-    glyph: 'H1',
-    keywords: 'heading1 h1 title #',
+    id: 'text',
+    label: 'Texto',
+    hint: 'Parágrafo',
+    glyph: 'Aa',
+    keywords: 'text paragraph plain texto paragrafo simples',
     kind: 'turn',
-    type: 'heading_1'
+    type: 'text'
   },
   {
-    id: 'h2',
-    label: 'Heading 2',
-    hint: 'Medium section heading',
-    glyph: 'H2',
-    keywords: 'heading2 h2 subtitle ##',
+    id: 'title',
+    label: 'Título',
+    hint: 'Cabeçalho de seção',
+    glyph: 'H',
+    keywords: 'heading title h1 h2 # titulo cabecalho secao',
     kind: 'turn',
     type: 'heading_2'
   },
   {
-    id: 'h3',
-    label: 'Heading 3',
-    hint: 'Small section heading',
-    glyph: 'H3',
-    keywords: 'heading3 h3 ###',
-    kind: 'turn',
-    type: 'heading_3'
-  },
-  {
-    id: 'bullet',
-    label: 'Bulleted list',
-    hint: 'Simple bulleted list',
-    glyph: '•',
-    keywords: 'bulleted list unordered ul',
-    kind: 'turn',
-    type: 'bulleted_list'
-  },
-  {
-    id: 'number',
-    label: 'Numbered list',
-    hint: 'List with numbering',
-    glyph: '1.',
-    keywords: 'numbered list ordered ol',
-    kind: 'turn',
-    type: 'numbered_list'
-  },
-  {
-    id: 'todo',
-    label: 'To-do list',
-    hint: 'Track tasks with checkboxes',
+    id: 'tasks',
+    label: 'Lista de tarefas',
+    hint: 'Caixinha e data, entra no Hoje',
     glyph: '☑',
-    keywords: 'todo to-do task checkbox check',
-    kind: 'turn',
-    type: 'to_do'
-  },
-  {
-    id: 'toggle',
-    label: 'Toggle',
-    hint: 'Collapsible content',
-    glyph: '▸',
-    keywords: 'toggle collapse details',
-    kind: 'turn',
-    type: 'toggle'
-  },
-  { id: 'quote', label: 'Quote', hint: 'Capture a quote', glyph: '”', keywords: 'quote blockquote citation', kind: 'turn', type: 'quote' },
-  {
-    id: 'callout',
-    label: 'Callout',
-    hint: 'Make text stand out',
-    glyph: '!',
-    keywords: 'callout note info tip',
-    kind: 'turn',
-    type: 'callout'
-  },
-  { id: 'code', label: 'Code', hint: 'Code snippet', glyph: '</>', keywords: 'code snippet pre', kind: 'turn', type: 'code' },
-  {
-    id: 'divider',
-    label: 'Divider',
-    hint: 'Visually divide blocks',
-    glyph: '—',
-    keywords: 'divider line hr separator ---',
+    keywords: 'todo to-do tasks checklist checkbox tarefa tarefas afazer caixa marcar',
     kind: 'insert',
-    type: 'divider'
+    type: 'database',
+    view: 'list',
+    make: 'tasks'
   },
-  { id: 'image', label: 'Image', hint: 'Upload an image', glyph: '▣', keywords: 'image picture photo img', kind: 'insert', type: 'image' },
   {
-    id: 'bookmark',
-    label: 'Bookmark',
-    hint: 'Save a link as a card',
-    glyph: '↗',
-    keywords: 'bookmark link url web',
-    kind: 'insert',
-    type: 'bookmark'
-  },
-  { id: 'page', label: 'Page', hint: 'Embed a sub-page', glyph: '□', keywords: 'page subpage document', kind: 'insert', type: 'page' },
-  {
-    id: 'db-table',
-    label: 'Database – table',
-    hint: 'Inline table database',
+    id: 'table',
+    label: 'Tabela',
+    hint: 'Colunas com cálculo no rodapé',
     glyph: '▦',
-    keywords: 'database table grid',
+    keywords: 'table database grid tabela planilha banco de dados',
     kind: 'insert',
     type: 'database',
     view: 'table'
   },
   {
-    id: 'db-board',
-    label: 'Database – board',
-    hint: 'Inline kanban board',
-    glyph: '▥',
-    keywords: 'database board kanban',
+    id: 'subpage',
+    label: 'Subpágina',
+    hint: 'Uma nota dentro desta',
+    glyph: '□',
+    keywords: 'page subpage note pagina nota documento',
     kind: 'insert',
-    type: 'database',
-    view: 'board'
+    type: 'page'
   },
   {
-    id: 'db-list',
-    label: 'Database – list',
-    hint: 'Inline list database',
-    glyph: '☰',
-    keywords: 'database list',
+    id: 'today',
+    label: 'Data de hoje',
+    hint: 'Insere a data no texto',
+    glyph: '📅',
+    keywords: 'date today data hoje dia',
     kind: 'insert',
-    type: 'database',
-    view: 'list'
+    type: 'text',
+    make: 'today'
+  },
+  {
+    id: 'bullet',
+    label: 'Lista com marcadores',
+    hint: 'Itens com marcadores',
+    glyph: '•',
+    keywords: 'bulleted list unordered ul marcadores topicos',
+    kind: 'turn',
+    type: 'bulleted_list'
+  },
+  {
+    id: 'number',
+    label: 'Lista numerada',
+    hint: 'Itens numerados',
+    glyph: '1.',
+    keywords: 'numbered list ordered ol numerada ordenada numeros',
+    kind: 'turn',
+    type: 'numbered_list'
+  },
+  {
+    id: 'image',
+    label: 'Imagem',
+    hint: 'Uma imagem do computador',
+    glyph: '▣',
+    keywords: 'image picture photo img foto figura',
+    kind: 'insert',
+    type: 'image'
+  },
+  {
+    id: 'code',
+    label: 'Código',
+    hint: 'Trecho de código',
+    glyph: '</>',
+    keywords: 'code snippet pre trecho programa',
+    kind: 'turn',
+    type: 'code'
+  },
+  {
+    id: 'divider',
+    label: 'Divisor',
+    hint: 'Uma linha entre blocos',
+    glyph: '—',
+    keywords: 'divider line hr separator --- linha separador',
+    kind: 'insert',
+    type: 'divider'
   },
   {
     id: 'db-linked',
-    label: 'Linked database view',
-    hint: 'Show an existing database here',
+    label: 'Visão vinculada',
+    hint: 'Mostra aqui uma tabela que já existe',
     glyph: '↗',
-    keywords: 'linked source view database',
+    keywords: 'linked view source database vinculado vinculada fonte banco de dados',
     kind: 'insert',
     type: 'database',
     linked: true
@@ -210,32 +200,6 @@ export const SLASH_ITEMS: SlashItem[] = [
 
 /** Entries offered by "Turn into". */
 export const TURN_INTO: SlashItem[] = SLASH_ITEMS.filter((i) => i.kind === 'turn')
-
-/**
- * Portuguese words that find each slash item, kept apart from the catalogue so that an
- * entry added there needs no line here. Labels stay as they are; only the search widens.
- */
-export const SLASH_KEYWORDS_PT: Readonly<Record<string, string>> = {
-  text: 'texto parágrafo simples',
-  h1: 'título cabeçalho título1 seção',
-  h2: 'título2 subtítulo cabeçalho',
-  h3: 'título3 cabeçalho',
-  bullet: 'lista marcadores tópicos',
-  number: 'lista numerada ordenada números',
-  todo: 'tarefa tarefas lista de tarefas caixa marcar afazer',
-  toggle: 'alternância recolher expandir sanfona detalhes',
-  quote: 'citação aspas',
-  callout: 'destaque aviso nota dica observação',
-  code: 'código trecho programa',
-  divider: 'divisor linha separador',
-  image: 'imagem foto figura',
-  bookmark: 'favorito marcador link endereço site',
-  page: 'página subpágina documento',
-  'db-table': 'banco de dados tabela planilha',
-  'db-board': 'banco de dados quadro kanban',
-  'db-list': 'banco de dados lista',
-  'db-linked': 'banco de dados vinculado vinculada visão fonte'
-}
 
 /** Lower case without accents: `Citação` and `citacao` are the same query. */
 export function foldSearch(text: string): string {
@@ -255,12 +219,17 @@ export function filterSlashItems(query: string): SlashItem[] {
   const contains: SlashItem[] = []
   for (const item of all) {
     const name = foldSearch(item.label)
-    const keywords = foldSearch(`${item.keywords} ${SLASH_KEYWORDS_PT[item.id] ?? ''}`)
+    const keywords = foldSearch(item.keywords)
     if (name.startsWith(q)) label.push(item)
     else if (keywords.split(' ').some((k) => k.startsWith(q))) word.push(item)
     else if (name.includes(q) || keywords.includes(q)) contains.push(item)
   }
   return [...label, ...word, ...contains]
+}
+
+/** "30 de novembro de 2026": what "Data de hoje" writes. */
+export function todayInWords(date: Date = new Date()): string {
+  return date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
 export const CODE_LANGUAGES = [

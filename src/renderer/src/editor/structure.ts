@@ -218,14 +218,22 @@ export function hoistChildrenOps(b: Block): Op[] {
 export function backspacePlan(tree: Tree, id: string): Plan {
   const b = tree.get(id)
   if (!b) return null
-  if (b.type !== 'text') return { do: 'turnText' }
+  const mine = titleOf(b)
+  const empty = rtLength(mine) === 0
+  // An empty heading goes as an empty paragraph does; one with text first turns into text.
+  const heading = b.type === 'heading_1' || b.type === 'heading_2' || b.type === 'heading_3'
+  if (b.type !== 'text' && !(heading && empty && b.content.length === 0)) return { do: 'turnText' }
   if (b.parentId !== tree.pageId && !nextSibling(tree, id)) return { do: 'outdent' }
   const prev = prevVisible(tree, id)
   if (!prev) return null
   const pb = prev === tree.pageId ? undefined : tree.get(prev)
-  const mine = titleOf(b)
-  const empty = rtLength(mine) === 0
-  if (prev === tree.pageId) return { do: 'focus', id: prev, where: 'end' }
+  if (prev === tree.pageId) {
+    // The first block: an empty one goes when others follow it, and the caret goes to the title.
+    if (empty && b.content.length === 0 && liveChildren(tree, tree.get(tree.pageId)).length > 1) {
+      return { do: 'commit', ops: [{ op: 'delete', id }], after: textSel(prev, END) }
+    }
+    return { do: 'focus', id: prev, where: 'end' }
+  }
   if (!pb) return null
   if (isTextType(pb.type)) {
     const theirs = titleOf(pb)
@@ -235,11 +243,15 @@ export function backspacePlan(tree: Tree, id: string): Plan {
     return { do: 'commit', ops, after: textSel(prev, rtLength(theirs)) }
   }
   if (empty && b.content.length === 0) {
-    return {
-      do: 'commit',
-      ops: [{ op: 'delete', id }],
-      after: isPlainTextType(pb.type) ? textSel(prev, END) : { kind: 'blocks', ids: [prev] }
+    // Removed, and the caret goes to the end of the nearest text block above (a database, an image
+    // or a divider in between is skipped, not selected), or to the title.
+    let target: string | null = prev
+    while (target && target !== tree.pageId) {
+      const tb = tree.get(target)
+      if (tb && isEditable(tb)) break
+      target = prevVisible(tree, target)
     }
+    return { do: 'commit', ops: [{ op: 'delete', id }], after: textSel(target ?? tree.pageId, END) }
   }
   return { do: 'focus', id: prev, where: 'end' }
 }
@@ -381,6 +393,9 @@ export function moveToOps(tree: Tree, ids: readonly string[], drop: DropTarget):
   let after = place.afterId
   for (const id of tops) {
     ops.push({ op: 'move', id, parentId: place.parentId, afterId: after })
+    // Columns are gone (1.0.0): a block a version before set beside another loses the mark when it
+    // moves, so that an older sel does not set it beside its new neighbour.
+    if (tree.get(id)?.props.beside === true) ops.push({ op: 'update', id, patch: { props: { beside: null } } })
     after = id
   }
   return { ops, moved: tops }

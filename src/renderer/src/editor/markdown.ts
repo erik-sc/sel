@@ -9,20 +9,23 @@ export interface BlockShortcut {
   props?: BlockProps
 }
 
+/** `[] ` or `[ ] ` at the start of a paragraph: a task list (typing.ts `taskListShortcut`). */
+export function isTaskListShortcut(before: string): boolean {
+  return /^\[ ?\] $/.test(before)
+}
+
 /**
  * `before` is the block text from its start up to the caret, right after a key
  * was typed. Returns the block type to convert to when it is exactly a trigger.
+ * Since 1.0.0 the shortcuts make only types the `/` menu offers: to-do, quote and toggle are retired.
  */
 export function detectBlockShortcut(before: string): BlockShortcut | null {
-  if (before === '# ') return { type: 'heading_1' }
+  // The note's one heading ("Título"), as the `/` menu and the toolbar make it.
+  if (before === '# ') return { type: 'heading_2' }
   if (before === '## ') return { type: 'heading_2' }
   if (before === '### ') return { type: 'heading_3' }
   if (/^[-*+] $/.test(before)) return { type: 'bulleted_list' }
   if (/^\d{1,3}\. $/.test(before)) return { type: 'numbered_list' }
-  if (/^\[ ?\] $/.test(before)) return { type: 'to_do', props: { checked: false } }
-  if (/^\[x\] $/i.test(before)) return { type: 'to_do', props: { checked: true } }
-  if (before === '>> ') return { type: 'toggle' }
-  if (before === '> ' || before === '" ') return { type: 'quote' }
   if (before === '```') return { type: 'code' }
   if (before === '---') return { type: 'divider' }
   return null
