@@ -998,38 +998,42 @@ span[class*='rt-bg-'] {
   white-space: nowrap;
 }
 
+/* A subpage inside its parent: a link row (identicon, title, grey line, chevron), hairlines between. */
 .blk-pagelink {
   display: flex;
   flex: 1;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   min-width: 0;
-  min-height: var(--row-height);
-  padding: 0 10px 0 6px;
-  border-radius: var(--radius-s);
-  background: var(--fill-4);
+  padding: 10px 2px;
+  border-top: var(--hairline) solid var(--border);
+  border-bottom: var(--hairline) solid var(--border);
   cursor: pointer;
-  transition: background var(--duration-fast) var(--ease);
 }
 
-.blk-pagelink:hover {
-  background: var(--bg-hover);
+.blk-pagelink:hover .blk-pagelink-title {
+  color: var(--accent);
 }
 
 .blk-pagelink-icon {
   display: inline-flex;
-  flex: 0 0 22px;
+  flex: none;
   align-items: center;
   justify-content: center;
-  color: var(--text-secondary);
   line-height: 1;
+}
+
+.blk-pagelink-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .blk-pagelink-title {
   overflow: hidden;
-  font-size: var(--text-ui);
-  font-weight: var(--weight-medium);
-  letter-spacing: var(--tracking-ui);
+  font-size: 16px;
+  font-weight: 600;
   line-height: var(--leading-ui);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1037,6 +1041,19 @@ span[class*='rt-bg-'] {
 
 .blk-pagelink-title.is-empty {
   color: var(--text-secondary);
+}
+
+.blk-pagelink-subtitle {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.blk-pagelink-chevron {
+  flex: none;
+  color: var(--text-tertiary);
 }
 
 .blk-database-box {

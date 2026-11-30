@@ -192,10 +192,16 @@ describe('cell edits are built from the store at commit time', () => {
     try {
       const weekly = JSON.stringify({ rule: 'FREQ=WEEKLY', from: 'due', text: 'toda semana' })
       const agenda = { ...schema, 'agenda.recurrence': { id: 'agenda.recurrence', name: 'Repetição', type: 'text' } } as L.Schema
-      seed([page('rep', 'Regar', { date: { start: '2026-11-30' }, 'agenda.recurrence': weekly }), page('once', 'Ligar', { date: { start: '2026-11-30' } })], {
-        schema: agenda,
-        views: [tableView]
-      })
+      seed(
+        [
+          page('rep', 'Regar', { date: { start: '2026-11-30' }, 'agenda.recurrence': weekly }),
+          page('once', 'Ligar', { date: { start: '2026-11-30' } })
+        ],
+        {
+          schema: agenda,
+          views: [tableView]
+        }
+      )
       toasts.length = 0
       actions.toggleCheckbox('rep', schema.chk)
       expect(valuesOf('rep')).toEqual({ date: { start: '2026-12-07' }, 'agenda.recurrence': weekly })

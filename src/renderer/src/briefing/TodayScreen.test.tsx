@@ -28,7 +28,18 @@ const LIST: TodayList = {
       project: { name: 'Jardim', color: 'green' }
     }
   ],
-  today: [{ id: 'r2', title: 'Pagar conta', databaseId: 'tasks', databaseTitle: 'Tarefas', noteId: 'tarefas', date: '2026-11-30T18:00', late: false, repeats: false }]
+  today: [
+    {
+      id: 'r2',
+      title: 'Pagar conta',
+      databaseId: 'tasks',
+      databaseTitle: 'Tarefas',
+      noteId: 'tarefas',
+      date: '2026-11-30T18:00',
+      late: false,
+      repeats: false
+    }
+  ]
 }
 
 const completeTask = vi.fn()
@@ -39,7 +50,9 @@ function api(): unknown {
   return new Proxy(base, {
     get: (target, prop) =>
       prop === 'briefing'
-        ? new Proxy(target.briefing, { get: (b, key) => (key === 'completeTask' ? completeTask : (b as Record<string | symbol, unknown>)[key]) })
+        ? new Proxy(target.briefing, {
+            get: (b, key) => (key === 'completeTask' ? completeTask : (b as Record<string | symbol, unknown>)[key])
+          })
         : (target as Record<string | symbol, unknown>)[prop]
   })
 }

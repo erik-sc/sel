@@ -202,3 +202,8 @@
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
+
+/* A note without subpages has no disclosure (its place is kept, so titles stay aligned). */
+.tree-toggle.is-empty {
+  visibility: hidden;
+}

@@ -1,11 +1,11 @@
 // Non rich-text block bodies: code, image, bookmark, sub-page link, callout icon.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { JSX, KeyboardEvent } from 'react'
 import type { Block } from '@shared/types'
-import { getBlock } from '@/store/blocks'
+import { getBlock, useBlocks } from '@/store/blocks'
 import { Popover } from '@/ui/Popover'
 import { LazyEmojiPicker, preloadEmojiPicker } from '@/ui/LazyEmojiPicker'
-import { ArrowUpRight, Check, Copy, Image as ImageIcon, Link as LinkIcon } from '@/ui/icons'
+import { ArrowUpRight, Check, ChevronRight, Copy, Image as ImageIcon, Link as LinkIcon } from '@/ui/icons'
 import { useEditor } from './context'
 import { CODE_LANGUAGES, DEFAULT_CALLOUT_ICON } from './blockTypes'
 import { EditableText } from './EditableText'
@@ -13,6 +13,7 @@ import { textOf } from './richtext-dom'
 import { isSafeImageUrl, sanitizeHref } from './sanitize'
 import { TEXT_DEBOUNCE_MS, type Sel } from './types'
 import { NoteIcon } from '@/ui/NoteIcon'
+import { pageLinkSubtitle } from './pageLinkSubtitle'
 
 /** How long the "Copied" confirmation stays on the copy button. */
 const COPIED_FEEDBACK_MS = 1200
@@ -345,9 +346,19 @@ export function BookmarkBlock({ block }: { block: Block }): JSX.Element {
   )
 }
 
+/** The children a subpage's link row looks at for its subtitle: enough to count subpages and find text. */
+const LINK_CHILDREN = 40
+
+/**
+ * A subpage inside its parent: a link row, as in the POC — the identicon, the title, a grey line
+ * (how many subpages it holds, else how it starts) and a chevron.
+ */
 export function PageLinkBlock({ block }: { block: Block }): JSX.Element {
   const { onOpenPage } = useEditor()
   const title = textOf(block.props.title)
+  const childIds = useMemo(() => block.content.slice(0, LINK_CHILDREN), [block.content])
+  const children = useBlocks(childIds)
+  const subtitle = pageLinkSubtitle(children)
   return (
     <div
       className="blk-pagelink"
@@ -364,9 +375,13 @@ export function PageLinkBlock({ block }: { block: Block }): JSX.Element {
       }}
     >
       <span className="blk-pagelink-icon">
-        <NoteIcon id={block.id} size={20} />
+        <NoteIcon id={block.id} size={28} />
       </span>
-      <span className={title ? 'blk-pagelink-title' : 'blk-pagelink-title is-empty'}>{title || 'Untitled'}</span>
+      <span className="blk-pagelink-text">
+        <span className={title ? 'blk-pagelink-title' : 'blk-pagelink-title is-empty'}>{title || 'Sem título'}</span>
+        {subtitle && <span className="blk-pagelink-subtitle">{subtitle}</span>}
+      </span>
+      <ChevronRight size={14} className="blk-pagelink-chevron" aria-hidden="true" />
     </div>
   )
 }

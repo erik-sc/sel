@@ -6,7 +6,13 @@ const now = new Date(2026, 10, 30, 10)
 
 describe('"Novo item"', () => {
   it('reads dates, a project and a repetition in a database that has a project', () => {
-    const parsed = readQuickAdd('revisar PR amanhã #Estudos toda semana', { projects: ['Estudos'], labels: [], hasProject: true, isTasks: false, now })
+    const parsed = readQuickAdd('revisar PR amanhã #Estudos toda semana', {
+      projects: ['Estudos'],
+      labels: [],
+      hasProject: true,
+      isTasks: false,
+      now
+    })
     expect(parsed.title).toBe('revisar PR')
     expect(parsed.due).toBe('2026-12-01')
     expect(parsed.project).toBe('Estudos')

@@ -64,11 +64,11 @@ afterEach(() => {
 })
 
 describe('the page tree', () => {
-  it('lists the root without the built-in blocks, and the favourites, and caches what it read', async () => {
+  it('lists the root (the built-in Tasks database too), and the favourites, and caches what it read', async () => {
     await tree.initTree()
     const state = tree.useTree.getState()
     expect(state.loaded).toBe(true)
-    expect(state.children[tree.ROOT]).toEqual(['projects', 'notes'])
+    expect(state.children[tree.ROOT]).toEqual(['projects', 'notes', 'tasks-db'])
     expect(state.favorites).toEqual(['notes'])
     expect(blocks.getBlock('projects')).toEqual(projects)
     expect(blocks.getBlock('tasks-db')).toEqual(tasks)
@@ -91,7 +91,7 @@ describe('the page tree', () => {
     api.pages.listChildren.mockRejectedValue(new Error('disk'))
     api.pages.listRoot.mockRejectedValue(new Error('disk'))
     await tree.refreshTree()
-    expect(tree.useTree.getState().children[tree.ROOT]).toEqual(['projects', 'notes'])
+    expect(tree.useTree.getState().children[tree.ROOT]).toEqual(['projects', 'notes', 'tasks-db'])
     expect(tree.useTree.getState().children['projects']).toEqual(['launch', 'ideas'])
   })
 
@@ -127,7 +127,7 @@ describe('the page tree', () => {
     release([projects])
     await first
     expect(api.pages.listRoot).toHaveBeenCalledTimes(2)
-    expect(tree.useTree.getState().children[tree.ROOT]).toEqual(['projects', 'notes'])
+    expect(tree.useTree.getState().children[tree.ROOT]).toEqual(['projects', 'notes', 'tasks-db'])
   })
 })
 

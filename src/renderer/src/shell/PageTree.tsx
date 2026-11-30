@@ -1,6 +1,7 @@
 import { playSound } from '@/sound/player'
 import { memo, useEffect, useRef, useState } from 'react'
 import type { DragEvent, FocusEvent, KeyboardEvent, MouseEvent } from 'react'
+import type { Block } from '@shared/types'
 import { getBlock, useBlock } from '@/store/blocks'
 import { a11yCopy, announce } from '@/a11y/announce'
 import { isMenuKeyEcho, keyboardAnchor, moveFocusAmong, takeMenuKey } from '@/a11y/keys'
@@ -179,9 +180,10 @@ export const PageRow = memo(function PageRow({ id, depth, flat }: PageRowProps) 
     rowRef.current.focus()
   }, [pending])
 
+  // The notes inside are read even while closed: the disclosure shows only on a note that has some.
   useEffect(() => {
-    if (expanded && expandable && childIds === undefined) {
-      loadTreeChildren(id).catch(reportError('load the pages inside'))
+    if (expandable && childIds === undefined) {
+      loadTreeChildren(id).catch(expanded ? reportError('load the pages inside') : () => undefined)
     }
   }, [expanded, expandable, childIds, id])
 
@@ -356,7 +358,7 @@ export const PageRow = memo(function PageRow({ id, depth, flat }: PageRowProps) 
           {expandable && (
             <button
               type="button"
-              className={expanded ? 'tree-toggle is-open' : 'tree-toggle'}
+              className={`tree-toggle${expanded ? ' is-open' : ''}${childIds?.length === 0 ? ' is-empty' : ''}`}
               tabIndex={-1}
               aria-label={expanded ? 'Recolher' : 'Expandir'}
               onClick={(event) => {
@@ -429,7 +431,32 @@ export const PageRow = memo(function PageRow({ id, depth, flat }: PageRowProps) 
 })
 
 /** The workspace page tree with drag & drop reordering / re-parenting. */
+/** The pages to open in the tree so that a note shows: those above it (a database above a row does not open). */
+export function ancestorsToOpen(ancestors: readonly Pick<Block, 'id' | 'type'>[]): string[] {
+  return ancestors.filter((block) => block.type === 'page').map((block) => block.id)
+}
+
+/** Opening a note opens the notes above it in the tree, so that it shows there (as in Notes). */
+function useRevealActive(): void {
+  const pageId = useTabs((state) => tabPage(state.tabs.find((t) => t.id === state.activeId)))
+  useEffect(() => {
+    // Screens (Hoje, Calendário) have routes, not block ids.
+    if (!pageId || pageId.startsWith('_')) return
+    let alive = true
+    window.api.pages
+      .ancestors(pageId)
+      .then((ancestors) => {
+        if (alive) for (const id of ancestorsToOpen(ancestors)) setExpanded(id, true)
+      })
+      .catch(() => undefined)
+    return () => {
+      alive = false
+    }
+  }, [pageId])
+}
+
 export function PageTree() {
+  useRevealActive()
   const rootIds = useTree((state) => state.children[ROOT])
   const loaded = useTree((state) => state.loaded)
   // A drop target with the ROOT id means "append to the workspace root".
@@ -440,7 +467,7 @@ export function PageTree() {
     <div
       className={rootDrop ? 'tree is-drop-root' : 'tree'}
       role="tree"
-      aria-label="Pages"
+      aria-label="Notas"
       {...entry}
       onDragOver={(event) => {
         // Only reached when not over a row (rows stop propagation).

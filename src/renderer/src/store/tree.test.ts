@@ -78,8 +78,8 @@ describe('tree refresh on change events', () => {
   })
 })
 
-describe('what the root of the sidebar leaves out', () => {
-  it('keeps the built-in blocks out of the tree, and shows the old Finance page', async () => {
+describe('what the root of the sidebar shows', () => {
+  it('shows every note, the built-in Tasks database and the old Finance page among them', async () => {
     // The page the Finance block made (removed in 1.0.0) is an ordinary page now.
     const oldFinance = 'f17a2ce0-f17a-4f17-8f17-f17a2ce00001'
     api.pages.listRoot.mockResolvedValueOnce([
@@ -88,6 +88,7 @@ describe('what the root of the sidebar leaves out', () => {
       block(oldFinance, 'page', null)
     ])
     await tree.loadTreeChildren(tree.ROOT)
-    expect(tree.useTree.getState().children[tree.ROOT]).toEqual(['notes', oldFinance])
+    // Everything is a note since 1.0.0: the Tasks database shows too (in "Tarefas", or here if taken out).
+    expect(tree.useTree.getState().children[tree.ROOT]).toEqual(['notes', 'tasks', oldFinance])
   })
 })

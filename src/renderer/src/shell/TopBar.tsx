@@ -10,7 +10,7 @@ import { usePageTitle } from './linked'
 import { PageIcon } from './PageIcon'
 import { topBarPageMenu } from './pageMenu'
 import { WordCount } from './WordCount'
-import { setNarrowView } from '@/store/ui'
+import { setNarrowView, toggleSidebar, useUi } from '@/store/ui'
 import { useSidebarCopy } from './sidebarLayout'
 
 /** Where an open note puts its toolbar (editor/NoteToolbar.tsx), at the right of the top bar. */
@@ -35,6 +35,26 @@ function Crumb({ id, current }: { id: string; current?: boolean }) {
     >
       <PageIcon block={block} size={14} />
       <span className="crumb-title">{title}</span>
+    </button>
+  )
+}
+
+/**
+ * "Notas", the first crumb: the list of notes. On a narrow window it goes back to the list; on a
+ * wide one it shows the sidebar (if it was hidden) and puts the focus in the tree.
+ */
+function NotesCrumb() {
+  return (
+    <button
+      type="button"
+      className="crumb is-root"
+      onClick={() => {
+        setNarrowView('list')
+        if (useUi.getState().sidebarCollapsed) toggleSidebar()
+        requestAnimationFrame(() => document.querySelector<HTMLElement>('.tree[role="tree"]')?.focus())
+      }}
+    >
+      <span className="crumb-title">Notas</span>
     </button>
   )
 }
@@ -68,7 +88,9 @@ function Breadcrumb({ pageId }: { pageId: string }) {
   const tail = long ? ids.slice(-1) : []
 
   return (
-    <nav className="breadcrumb" aria-label="Breadcrumb">
+    <nav className="breadcrumb" aria-label="Caminho">
+      <NotesCrumb />
+      <span className="crumb-sep">/</span>
       {head.map((id) => (
         <Fragment key={id}>
           <Crumb id={id} />
@@ -80,7 +102,7 @@ function Breadcrumb({ pageId }: { pageId: string }) {
           <button
             type="button"
             className="crumb is-more"
-            aria-label="Show hidden pages"
+            aria-label="Mostrar as notas escondidas"
             aria-haspopup="dialog"
             aria-expanded={!!hiddenAnchor}
             onClick={(event) => setHiddenAnchor(hiddenAnchor ? null : event.currentTarget)}
@@ -88,7 +110,7 @@ function Breadcrumb({ pageId }: { pageId: string }) {
             …
           </button>
           <span className="crumb-sep">/</span>
-          <Popover open={!!hiddenAnchor} anchor={hiddenAnchor} label="Pages above" onClose={() => setHiddenAnchor(null)}>
+          <Popover open={!!hiddenAnchor} anchor={hiddenAnchor} label="Notas acima" onClose={() => setHiddenAnchor(null)}>
             <div className="crumb-menu" onClick={() => setHiddenAnchor(null)}>
               {hidden.map((id) => (
                 <Crumb key={id} id={id} />
